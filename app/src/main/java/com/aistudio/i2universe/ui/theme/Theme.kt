@@ -57,7 +57,9 @@ private fun ColorScheme.withAppleNeutrals(dark: Boolean): ColorScheme {
             outline = Color(0xFF545458),
             outlineVariant = Color(0xFF38383A),
             primaryContainer = primary.copy(alpha = 0.18f).compositeOver(card),
-            secondaryContainer = secondary.copy(alpha = 0.18f).compositeOver(card),
+            // Tonal buttons and selected chips: accent-tinted, like iOS tinted buttons.
+            secondaryContainer = primary.copy(alpha = 0.18f).compositeOver(card),
+            onSecondaryContainer = primary,
             tertiaryContainer = tertiary.copy(alpha = 0.22f).compositeOver(card),
         )
     } else {
@@ -77,7 +79,9 @@ private fun ColorScheme.withAppleNeutrals(dark: Boolean): ColorScheme {
             outline = Color(0xFFC6C6C8),
             outlineVariant = Color(0xFFE0E0E5),
             primaryContainer = primary.copy(alpha = 0.10f).compositeOver(card),
-            secondaryContainer = secondary.copy(alpha = 0.12f).compositeOver(card),
+            // Tonal buttons and selected chips: accent-tinted, like iOS tinted buttons.
+            secondaryContainer = primary.copy(alpha = 0.10f).compositeOver(card),
+            onSecondaryContainer = primary,
             tertiaryContainer = tertiary.copy(alpha = 0.16f).compositeOver(card),
         )
     }

@@ -333,7 +333,7 @@ fun AuthScreen(
                     textAlign = TextAlign.Center
                 )
                 Text(
-                    text = "Two personalities. One story. Infinite discoveries.\nSign in with Google to unlock encrypted workspace sync, wake alarms, shared milestones, and optional Gemini companion ideas.",
+                    text = "Two personalities. One story. Infinite discoveries.\nSign in with your username to open your private space.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center

@@ -319,7 +319,7 @@ fun HomeScreen(
                         ) {
                             Icon(Icons.Filled.Favorite, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Calm & Radar", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                            Text("Calm", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                         }
                     }
                 }

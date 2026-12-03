@@ -112,7 +112,7 @@ fun WakeAlarmStudioCard(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Text("${streaks.mutualStreak}d Together", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text("${streaks.mutualStreak}d", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                 }
             }

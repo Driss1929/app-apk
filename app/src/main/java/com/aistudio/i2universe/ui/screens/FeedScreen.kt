@@ -297,12 +297,19 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
 
         // ---------- Filters ----------
         item {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FeedFilter.entries.forEach { f ->
-                    FilterChip(
-                        selected = filter == f,
-                        onClick = { filter = f },
-                        label = { Text(if (f == FeedFilter.ALL && unread > 0) "${f.label} · $unread new" else f.label) }
+            // One scrolling row of pills, like Bluesky's feed switcher.
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(FeedFilter.entries) { f ->
+                    val active = filter == f
+                    Text(
+                        if (f == FeedFilter.ALL && unread > 0) "${f.label} · $unread new" else f.label,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
+                            .clickable { filter = f }
+                            .padding(horizontal = 14.dp, vertical = 8.dp)
                     )
                 }
             }
