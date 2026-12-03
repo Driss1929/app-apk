@@ -152,7 +152,8 @@ class UniverseViewModel(
         val raw = slice.raw
         val viewer = raw.activeViewer
         val partner = viewer.partner()
-        val lang = raw.workspace.perUserLanguage[viewer] ?: LanguageCode.EN
+        // The app is English-only; stored language preferences are ignored.
+        val lang = LanguageCode.EN
         val expMode = raw.workspace.perUserMode[viewer] ?: ExperienceMode.UNIVERSE
         val connMode = raw.workspace.perUserConnectionMode[viewer] ?: ConnectionMode.TOGETHER
         val preset = raw.workspace.perUserThemePreset[viewer] ?: ThemePreset.ROMANTIC_CREAM

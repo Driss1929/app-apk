@@ -47,7 +47,7 @@ object GameEngine {
     )
     private val pgTruthOrDares = listOf(
         "Truth: What song reminds you of our best afternoon?",
-        "Dare: Send a 10-second voice note saying a sweet Darija phrase!",
+        "Dare: Send a 10-second voice note saying something sweet!",
         "Truth: What small habit of mine secretly makes you smile?",
         "Dare: Draw a tiny heart or sun on the Live Widget right now!"
     )

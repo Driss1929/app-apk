@@ -114,7 +114,7 @@ fun ChatScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTabStrip(
-            tabs = listOf("messages" to "Private Chat", "links" to "Shared Links", "stickers" to "Darija Stickers"),
+            tabs = listOf("messages" to "Messages", "links" to "Shared Links"),
             selectedKey = subTab,
             onSelect = { subTab = it },
             modifier = Modifier.padding(vertical = 8.dp)
@@ -125,15 +125,6 @@ fun ChatScreen(
             return
         }
 
-        if (subTab == "stickers") {
-            DarijaStickersTab(
-                onSendSticker = { txt ->
-                    repo.sendMessage(viewer, "sticker", txt)
-                    subTab = "messages"
-                }
-            )
-            return
-        }
 
         // ---------- Header (Telegram / iMessage) ----------
         val partner = uiState.partner
@@ -234,7 +225,7 @@ fun ChatScreen(
                     TextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Search (EN, FR, Darija: 3afak, atay…)") },
+                        placeholder = { Text("Search messages") },
                         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
@@ -360,11 +351,6 @@ fun ChatScreen(
                                 text = { Text("Poll") },
                                 leadingIcon = { Icon(Icons.Filled.Poll, null) },
                                 onClick = { attachOpen = false; showPollDialog = true }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Stickers") },
-                                leadingIcon = { Icon(Icons.Filled.EmojiEmotions, null) },
-                                onClick = { attachOpen = false; subTab = "stickers" }
                             )
                             DropdownMenuItem(
                                 text = { Text(if (viewOnceMode) "View once: on" else "View once") },
@@ -585,33 +571,6 @@ private fun SharedLinksTab(uiState: UniverseUiState, repo: com.aistudio.i2univer
     }
 }
 
-@Composable
-private fun DarijaStickersTab(onSendSticker: (String) -> Unit) {
-    val packs = listOf(
-        "❤️ Kanbghik bzaf!",
-        "🫂 Twahechtek bzaf!",
-        "🫖 Atay time m3ak?",
-        "☀️ Sbah l-khir hbibi",
-        "🌙 Tsbah 3la khir & sweet dreams",
-        "🥹 3afak don't stay mad",
-        "😂 Mati9ch f hadchi hhh",
-        "🧿 Allah yhfdek liya",
-        "🫶 Dimam3ak f kolchi"
-    )
-    LazyColumn(
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item {
-            SectionHeader("Moroccan & Darija Sticker Pack", "Tap any card to drop straight into chat")
-        }
-        items(packs) { st ->
-            WarmElevatedCard(onClick = { onSendSticker(st) }) {
-                Text(st, style = MaterialTheme.typography.titleMedium)
-            }
-        }
-    }
-}
 
 @Composable
 private fun CreatePollDialog(onDismiss: () -> Unit, onCreate: (String, String, String, String) -> Unit) {

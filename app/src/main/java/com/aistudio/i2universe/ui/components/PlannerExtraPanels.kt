@@ -241,30 +241,3 @@ fun RamadanModeCard(
     }
 }
 
-@Composable
-fun DarijaPhrasebookCard() {
-    val phrases = listOf(
-        Triple("Sbah l-khir", "Good morning / Bonjour", "صباح الخير"),
-        Triple("Tsbah 3la khir", "Good night / Bonne nuit", "تصبح على خير"),
-        Triple("Twahechtek bzaf", "I miss you so much", "توحشتك بزاف"),
-        Triple("Allah yhfdek liya", "May God protect you for me", "الله يحفظك ليا"),
-        Triple("Ncharbo atay?", "Shall we drink mint tea?", "نشربو أتاي؟"),
-        Triple("Bsahtek!", "Enjoy / Blessings to you!", "بصحتك")
-    )
-    WarmElevatedCard {
-        SectionHeader("Darija ↔ EN ↔ FR Phrasebook", "Essential Moroccan expressions for everyday warmth")
-        Spacer(Modifier.height(8.dp))
-        phrases.forEach { (darija, enFr, arabic) ->
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(darija, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                    Text(enFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Text(arabic, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            }
-        }
-    }
-}

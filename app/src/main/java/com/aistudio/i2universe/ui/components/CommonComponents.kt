@@ -164,32 +164,7 @@ fun UniverseTopBar(
                     Text(viewer.displayName, style = MaterialTheme.typography.labelMedium)
                 }
 
-                Box {
-                    TextButton(
-                        onClick = { langExpanded = true },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                        modifier = Modifier
-                            .heightIn(min = 40.dp)
-                            .testTag("language_picker_button")
-                    ) {
-                        Text(lang.label, style = MaterialTheme.typography.labelLarge)
-                    }
-                    DropdownMenu(
-                        expanded = langExpanded,
-                        onDismissRequest = { langExpanded = false }
-                    ) {
-                        LanguageCode.entries.forEach { code ->
-                            DropdownMenuItem(
-                                text = { Text(code.label) },
-                                onClick = {
-                                    langExpanded = false
-                                    onSelectLanguage(code)
-                                }
-                            )
-                        }
-                    }
-                }
-
+                // English-only app: no language picker.
                 IconButton(
                     onClick = onToggleDark,
                     modifier = Modifier

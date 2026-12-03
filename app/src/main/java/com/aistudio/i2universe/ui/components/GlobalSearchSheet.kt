@@ -76,7 +76,7 @@ fun GlobalSearchDialog(
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Global Search (EN / FR / Darija / AR)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Search", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Close") }
                 }
                 OutlinedTextField(
@@ -88,7 +88,7 @@ fun GlobalSearchDialog(
                     singleLine = true
                 )
                 if (query.trim().length < 2) {
-                    Text("Type at least 2 characters — Arabizi (3/7/9) and Arabic script are normalized automatically.", style = MaterialTheme.typography.bodySmall)
+                    Text("Type at least 2 characters.", style = MaterialTheme.typography.bodySmall)
                 } else if (hits.isEmpty()) {
                     Text("No matching items found.", style = MaterialTheme.typography.bodySmall)
                 } else {

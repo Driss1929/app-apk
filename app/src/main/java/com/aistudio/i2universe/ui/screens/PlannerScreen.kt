@@ -20,7 +20,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.aistudio.i2universe.domain.*
-import com.aistudio.i2universe.ui.components.DarijaPhrasebookCard
 import com.aistudio.i2universe.ui.components.DecisionsProsConsCard
 import com.aistudio.i2universe.ui.components.PillBadge
 import com.aistudio.i2universe.ui.components.QrAndExportHelper
@@ -660,7 +659,6 @@ private fun MoroccoAndMapTab(uiState: UniverseUiState, viewModel: UniverseViewMo
             }
         }
         item {
-            DarijaPhrasebookCard()
         }
     }
 }
