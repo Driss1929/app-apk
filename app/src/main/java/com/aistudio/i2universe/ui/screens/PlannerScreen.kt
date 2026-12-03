@@ -55,125 +55,12 @@ fun PlannerScreen(
         )
 
         when (subTab) {
-            "calendar" -> CalendarTab(uiState, viewModel)
+            "calendar" -> PlannerCalendarTab(uiState, viewModel)
             "tasks" -> ListsAndNotesTab(uiState, viewModel)
             "finances" -> FinancesAndGiftsTab(uiState, viewModel)
             "dates" -> DatesAndBucketTab(uiState, viewModel)
             "media" -> MediaAndRecipesTab(uiState, viewModel)
             "morocco" -> MoroccoAndMapTab(uiState, viewModel)
-        }
-    }
-}
-
-@Composable
-private fun CalendarTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
-    val context = LocalContext.current
-    val dual = remember(uiState.lang) { formatDualCalendarDate(lang = uiState.lang) }
-    var title by remember { mutableStateOf("") }
-    var dateKey by remember { mutableStateOf(LocalDate.now().toString()) }
-    var timeStr by remember { mutableStateOf("19:30") }
-    var privacy by remember { mutableStateOf("shared") }
-
-    val visibleEvents = uiState.raw.calendar.filter {
-        it.ownerUsername == uiState.viewer || it.privacy != "private"
-    }
-
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(dual.gregorian, style = MaterialTheme.typography.titleMedium)
-                        Text("Hijri: ${dual.hijri}", style = MaterialTheme.typography.bodySmall)
-                    }
-                    FilledTonalButton(
-                        onClick = {
-                            val ok = QrAndExportHelper.exportCalendarIcs(context, uiState.raw.calendar, uiState.viewer)
-                            viewModel.showBanner(if (ok) "Shared calendar (.ics) export opened." else "Could not export .ics file.")
-                        },
-                        modifier = Modifier.testTag("export_calendar_ics_btn")
-                    ) {
-                        Icon(Icons.Filled.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Export .ics")
-                    }
-                }
-            }
-        }
-        item {
-            RamadanModeCard(
-                viewer = uiState.viewer,
-                ramadanEnabled = uiState.raw.workspace.ramadanMode[uiState.viewer] == true,
-                goals = uiState.raw.ramadanGoals,
-                onToggleRamadanMode = { enabled ->
-                    viewModel.repo.setRamadanMode(uiState.viewer, enabled)
-                },
-                onAddGoal = { titleText ->
-                    viewModel.repo.addRamadanGoal(uiState.viewer, titleText)
-                },
-                onToggleGoal = { id ->
-                    viewModel.repo.toggleRamadanGoal(id)
-                }
-            )
-        }
-        item {
-            WarmElevatedCard {
-                SectionHeader("Add Event")
-                Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("shared" to "Shared", "busy_only" to "Busy Only", "private" to "Private").forEach { (k, l) ->
-                        FilterChip(selected = privacy == k, onClick = { privacy = k }, label = { Text(l) })
-                    }
-                }
-                OutlinedTextField(title, { title = it }, label = { Text("Event Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(dateKey, { dateKey = it }, label = { Text("YYYY-MM-DD") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(timeStr, { timeStr = it }, label = { Text("Time") }, singleLine = true, modifier = Modifier.weight(1f))
-                }
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = { viewModel.repo.addCalendarEvent(uiState.viewer, title, dateKey, timeStr, "date", privacy); title = "" },
-                    enabled = title.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Save Event") }
-            }
-        }
-        items(visibleEvents, key = { it.id }) { ev ->
-            val masked = ev.ownerUsername != uiState.viewer && ev.privacy == "busy_only"
-            val displayTitle = if (masked) "Busy (${ev.ownerUsername.displayName})" else ev.title
-            WarmElevatedCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(displayTitle, style = MaterialTheme.typography.titleSmall)
-                        Spacer(Modifier.height(4.dp))
-                        PillBadge(text = "${ev.dateKey} ${ev.timeStr}")
-                    }
-                    IconButton(
-                        onClick = {
-                            QrAndExportHelper.launchSystemCalendarInsert(
-                                context,
-                                ev.copy(title = displayTitle)
-                            )
-                        },
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(
-                            Icons.Filled.EventAvailable,
-                            contentDescription = "Add to Google Calendar",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
         }
     }
 }
