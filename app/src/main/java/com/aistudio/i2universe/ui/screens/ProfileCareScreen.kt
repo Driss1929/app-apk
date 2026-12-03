@@ -90,7 +90,7 @@ fun ProfileCareScreen(
         )
 
         when (subTab) {
-            "cycle" -> CycleCareTab(uiState, viewModel)
+            "cycle" -> CycleTab(uiState, viewModel)
             "consent" -> ConsentMatrixTab(uiState, viewModel)
             "profile" -> ThemesStatsTab(uiState, viewModel)
             "wellness" -> WellnessEmergencySupportTab(uiState, viewModel)
@@ -99,390 +99,59 @@ fun ProfileCareScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CycleCareTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
-    val isImane = uiState.viewer == PartnerUsername.IMANE
-    // Period form (also used to correct a past entry when editingId is set)
-    var editingId by remember { mutableStateOf<Long?>(null) }
-    var startDate by remember { mutableStateOf(LocalDate.now().toString()) }
-    var endDate by remember { mutableStateOf("") }
-    var flow by remember { mutableStateOf("medium") }
-    var periodNotes by remember { mutableStateOf("") }
-    var pendingDelete by remember { mutableStateOf<CyclePeriodLog?>(null) }
-    // Daily comfort log
-    var pain by remember { mutableFloatStateOf(2f) }
-    var energy by remember { mutableFloatStateOf(3f) }
-    var sleepHours by remember { mutableFloatStateOf(7.5f) }
-    var water by remember { mutableFloatStateOf(6f) }
-    var selectedSymptoms by remember { mutableStateOf(setOf<String>()) }
-    var customSymptom by remember { mutableStateOf("") }
-    var supportReq by remember { mutableStateOf("") }
-    var privateNote by remember { mutableStateOf("") }
-    var calendarMonth by remember { mutableStateOf(java.time.YearMonth.now()) }
-
-    fun resetPeriodForm() {
-        editingId = null
-        startDate = LocalDate.now().toString()
-        endDate = ""
-        flow = "medium"
-        periodNotes = ""
-    }
-
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (isImane) {
-            val ins = uiState.imaneCycleInsights
-            val periods = uiState.raw.cyclePeriods
-            val wellness = uiState.raw.cycleWellness
-            item {
-                WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                    SectionHeader("Your Cycle", "Only you can see this unless you choose to share it")
-                    Spacer(Modifier.height(6.dp))
-                    if (ins.hasEnoughData) {
-                        if (ins.daysLate > 0) {
-                            Text(
-                                "Your period estimate passed ${ins.daysLate} day${if (ins.daysLate == 1) "" else "s"} ago. Cycles vary; log the start date when it comes.",
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        } else {
-                            Text("Estimated phase: ${ins.estimatedPhase.replace('_', ' ')} (day ${ins.cycleDay})", fontWeight = FontWeight.Bold)
-                        }
-                        Text("Next period estimate: ${ins.estimatedNextPeriodStart} (±${ins.uncertaintyDays} days)", style = MaterialTheme.typography.bodyMedium)
-                        if (ins.fertileWindowStart != null && ins.fertileWindowEnd != null) {
-                            Text("Estimated fertile window: ${ins.fertileWindowStart} to ${ins.fertileWindowEnd}", style = MaterialTheme.typography.bodyMedium)
-                        }
-                        if (ins.upcomingPeriodStarts.size > 1) {
-                            Text("Later estimates: ${ins.upcomingPeriodStarts.drop(1).joinToString(" · ")}", style = MaterialTheme.typography.bodySmall)
-                        }
-                        if (ins.isIrregular) {
-                            Text("Your recent cycles vary by more than a week, so the estimate window is wider.", style = MaterialTheme.typography.bodySmall)
-                        }
-                        Text(
-                            "Based on ${ins.loggedCyclesCount} logged period${if (ins.loggedCyclesCount == 1) "" else "s"} · typical cycle ${ins.averageCycleLength} days · period ${ins.averagePeriodLength} days",
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    } else {
-                        Text("Log at least 1 period start date to unlock non-medical estimates.", style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Text(ins.disclaimer, style = MaterialTheme.typography.labelSmall)
-                }
-            }
-            item {
-                WarmElevatedCard {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        TextButton(onClick = { calendarMonth = calendarMonth.minusMonths(1) }) { Text("‹") }
-                        Text(
-                            "${calendarMonth.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())} ${calendarMonth.year}",
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.weight(1f),
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
-                        TextButton(onClick = { calendarMonth = calendarMonth.plusMonths(1) }) { Text("›") }
-                    }
-                    CycleCalendarGrid(
-                        month = calendarMonth,
-                        markers = CycleEngine.computeMonthlyCalendar(calendarMonth, periods, wellness, ins)
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        CalendarLegend(MaterialTheme.colorScheme.primary, "Period")
-                        CalendarLegend(MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), "Estimated period")
-                        CalendarLegend(MaterialTheme.colorScheme.tertiaryContainer, "Fertile window (est.)")
-                        CalendarLegend(MaterialTheme.colorScheme.secondary, "Comfort log")
-                    }
-                }
-            }
-            item {
-                WarmElevatedCard {
-                    SectionHeader(if (editingId == null) "Log Period Dates" else "Correct Past Period")
-                    OutlinedTextField(startDate, { startDate = it }, label = { Text("Start date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(endDate, { endDate = it }, label = { Text("End date (optional, leave empty if ongoing)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(6.dp))
-                    Text("Flow", style = MaterialTheme.typography.labelLarge)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("spotting", "light", "medium", "heavy").forEach { f ->
-                            FilterChip(selected = flow == f, onClick = { flow = f }, label = { Text(f) })
-                        }
-                    }
-                    OutlinedTextField(periodNotes, { periodNotes = it }, label = { Text("Private notes (optional)") }, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = {
-                            val start = runCatching { LocalDate.parse(startDate.trim()) }.getOrNull()
-                            val end = endDate.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-                            when {
-                                start == null -> viewModel.showBanner("Use the date format YYYY-MM-DD, e.g. ${LocalDate.now()}.")
-                                start.isAfter(LocalDate.now()) -> viewModel.showBanner("The start date can't be in the future.")
-                                endDate.isNotBlank() && end == null -> viewModel.showBanner("Use the date format YYYY-MM-DD for the end date.")
-                                end != null && end.isBefore(start) -> viewModel.showBanner("The end date must be on or after the start date.")
-                                else -> {
-                                    val id = editingId
-                                    if (id == null) {
-                                        viewModel.repo.logCyclePeriod(start.toString(), end?.toString(), flow, periodNotes)
-                                        viewModel.showBanner("Period saved privately.")
-                                    } else {
-                                        viewModel.repo.updateCyclePeriod(id, start.toString(), end?.toString(), flow, periodNotes)
-                                        viewModel.showBanner("Period corrected.")
-                                    }
-                                    resetPeriodForm()
-                                }
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().testTag("cycle_save_period_btn")
-                    ) { Text(if (editingId == null) "Save Period Log" else "Save Correction") }
-                    if (editingId != null) {
-                        TextButton(onClick = { resetPeriodForm() }, modifier = Modifier.fillMaxWidth()) { Text("Cancel editing") }
-                    }
-                }
-            }
-            if (periods.isNotEmpty()) {
-                item { SectionHeader("Period History (${periods.size})", "Tap edit to correct a date") }
-                items(periods.sortedByDescending { it.startDate }, key = { it.id }) { p ->
-                    WarmElevatedCard {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                            Column(Modifier.weight(1f)) {
-                                Text("${p.startDate} → ${p.endDate ?: "ongoing"}", fontWeight = FontWeight.SemiBold)
-                                Text(
-                                    listOf(p.flow, p.notes).filter { it.isNotBlank() }.joinToString(" · "),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-                            TextButton(onClick = {
-                                editingId = p.id
-                                startDate = p.startDate
-                                endDate = p.endDate ?: ""
-                                flow = p.flow
-                                periodNotes = p.notes
-                            }) { Text("Edit") }
-                            IconButton(onClick = { pendingDelete = p }) {
-                                Icon(Icons.Filled.DeleteForever, contentDescription = "Delete period starting ${p.startDate}")
-                            }
-                        }
-                    }
-                }
-            }
-            item {
-                WarmElevatedCard {
-                    SectionHeader("How Are You Today?", "For today, ${LocalDate.now()}")
-                    Text("Discomfort: ${pain.toInt()} / 5")
-                    Slider(pain, { pain = it }, valueRange = 1f..5f, steps = 3)
-                    Text("Energy: ${energy.toInt()} / 5")
-                    Slider(energy, { energy = it }, valueRange = 1f..5f, steps = 3)
-                    Text("Sleep: ${"%.1f".format(sleepHours)} h")
-                    Slider(sleepHours, { sleepHours = it }, valueRange = 0f..12f, steps = 23)
-                    Text("Water: ${water.toInt()} glasses")
-                    Slider(water, { water = it }, valueRange = 0f..12f, steps = 11)
-                    Text("Symptoms (optional)", style = MaterialTheme.typography.labelLarge)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        CycleEngine.allSymptomOptions.forEach { (key, label) ->
-                            FilterChip(
-                                selected = key in selectedSymptoms,
-                                onClick = {
-                                    selectedSymptoms = if (key in selectedSymptoms) selectedSymptoms - key else selectedSymptoms + key
-                                },
-                                label = { Text(label) }
-                            )
-                        }
-                    }
-                    OutlinedTextField(customSymptom, { customSymptom = it }, label = { Text("Other symptom (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(supportReq, { supportReq = it }, label = { Text("Optional support request for Idriss") }, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(privateNote, { privateNote = it }, label = { Text("Strictly private wellness note") }, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = {
-                            val symptoms = selectedSymptoms.toList() +
-                                listOfNotNull(customSymptom.trim().takeIf { it.isNotEmpty() }?.let { CycleEngine.CUSTOM_SYMPTOM_PREFIX + it })
-                            viewModel.repo.logCycleWellness(
-                                pain.toInt(), energy.toInt(), (sleepHours * 2).roundToInt() / 2.0,
-                                water.toInt(), symptoms, supportReq, privateNote
-                            )
-                            selectedSymptoms = emptySet(); customSymptom = ""; supportReq = ""; privateNote = ""
-                            viewModel.showBanner("Comfort log saved privately.")
-                        },
-                        modifier = Modifier.fillMaxWidth().testTag("cycle_save_comfort_btn")
-                    ) { Text("Save Comfort Log") }
-                }
-            }
-            if (periods.isNotEmpty() || wellness.isNotEmpty()) {
-                item {
-                    val summary = CycleEngine.computeYearSummary(periods, wellness)
-                    WarmElevatedCard {
-                        SectionHeader("Your Summary", "From everything you've logged")
-                        Text("Periods logged: ${summary.totalPeriods}")
-                        if (summary.shortestCycleDays != null && summary.longestCycleDays != null) {
-                            Text("Cycle length range: ${summary.shortestCycleDays}–${summary.longestCycleDays} days")
-                        }
-                        summary.averagePeriodDays?.let { Text("Average period: $it days") }
-                        summary.averageDiscomfort?.let { Text("Average discomfort: ${"%.1f".format(it)} / 5") }
-                        summary.averageEnergy?.let { Text("Average energy: ${"%.1f".format(it)} / 5") }
-                        if (summary.topSymptoms.isNotEmpty()) {
-                            Text("Most logged symptoms: " + summary.topSymptoms.joinToString { (k, n) -> "${CycleEngine.symptomLabel(k)} ($n)" })
-                        }
-                    }
-                }
-            }
-        } else {
-            val view = uiState.idrissCycleView
-            item {
-                WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                    SectionHeader("Imane's Cycle", "Only what Imane chooses to share")
-                    Spacer(Modifier.height(8.dp))
-                    if (!view.sharedAny) {
-                        Text("Imane currently keeps all cycle details private. Ask warmly how her day is going instead!", style = MaterialTheme.typography.bodyMedium)
-                    } else {
-                        view.estimatedPhase?.let { Text("Shared Phase: ${it.replace('_', ' ')}", fontWeight = FontWeight.Bold) }
-                        view.estimatedNextPeriodStart?.let { Text("Next Estimated Window: $it (±${view.uncertaintyDays ?: 3} days)") }
-                        view.supportRequest?.let { Text("Support Request: $it", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
-                        view.sharedSymptoms?.takeIf { it.isNotEmpty() }?.let { s ->
-                            Text("Shared today: " + s.joinToString { CycleEngine.symptomLabel(it) }, style = MaterialTheme.typography.bodyMedium)
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        view.supportiveTips.forEach { tip -> Text("• $tip", style = MaterialTheme.typography.bodySmall) }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text(view.disclaimer, style = MaterialTheme.typography.labelSmall)
-                }
-            }
-        }
-    }
-
-    pendingDelete?.let { p ->
-        AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text("Delete this period?") },
-            text = { Text("The period starting ${p.startDate} will be removed permanently and estimates will be recalculated.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.repo.deleteCyclePeriod(p.id)
-                    if (editingId == p.id) resetPeriodForm()
-                    pendingDelete = null
-                }) { Text("Delete") }
-            },
-            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("Cancel") } }
-        )
-    }
-}
-
-/** Month grid starting on Monday; logged days are solid, estimates are tinted. */
-@Composable
-private fun CycleCalendarGrid(month: java.time.YearMonth, markers: List<CycleEngine.CycleDayMarker>) {
-    val today = LocalDate.now()
-    val leadingBlanks = month.atDay(1).dayOfWeek.value - 1
-    val cells: List<CycleEngine.CycleDayMarker?> = List(leadingBlanks) { null } + markers
-    Row(Modifier.fillMaxWidth()) {
-        listOf("M", "T", "W", "T", "F", "S", "S").forEach { d ->
-            Text(
-                d,
-                style = MaterialTheme.typography.labelSmall,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.weight(1f)
-            )
-        }
-    }
-    cells.chunked(7).forEach { week ->
-        Row(Modifier.fillMaxWidth()) {
-            week.forEach { m ->
-                if (m == null) {
-                    Spacer(Modifier.weight(1f).aspectRatio(1f))
-                } else {
-                    val bg = when {
-                        m.isPeriod -> MaterialTheme.colorScheme.primary
-                        m.isPredictedPeriod -> MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-                        m.isFertileWindow -> MaterialTheme.colorScheme.tertiaryContainer
-                        else -> Color.Transparent
-                    }
-                    val fg = if (m.isPeriod) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .weight(1f)
-                            .aspectRatio(1f)
-                            .padding(2.dp)
-                            .clip(CircleShape)
-                            .background(bg)
-                            .then(
-                                if (m.date == today) Modifier.border(2.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                                else Modifier
-                            )
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("${m.date.dayOfMonth}", color = fg, style = MaterialTheme.typography.bodySmall)
-                            if (m.hasWellness) {
-                                Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary))
-                            }
-                        }
-                    }
-                }
-            }
-            repeat(7 - week.size) { Spacer(Modifier.weight(1f)) }
-        }
-    }
-}
-
-@Composable
-private fun CalendarLegend(color: Color, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(10.dp).clip(CircleShape).background(color))
-        Spacer(Modifier.width(4.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall)
-    }
-}
-
 @Composable
 private fun ConsentMatrixTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
     val viewer = uiState.viewer
     val consent = uiState.raw.consents[viewer] ?: ConsentSettings()
-    val scope = rememberCoroutineScope()
+    val partnerName = viewer.partner().displayName
+    // Each switch: label, what it does, current value, how to change it.
+    data class Toggle(val label: String, val detail: String, val on: Boolean, val update: (Boolean) -> ConsentSettings)
 
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            WarmElevatedCard {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Filled.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text("${viewer.displayName}'s Opt-In Privacy Matrix", style = MaterialTheme.typography.titleMedium)
-                }
-                Text("Sensitive permissions default to OFF. Changes take effect immediately and are audit-logged.", style = MaterialTheme.typography.bodySmall)
-            }
-        }
+    val general = listOf(
+        Toggle("Distance", "$partnerName sees how far apart you are", consent.gpsDistance) { consent.copy(gpsDistance = it) },
+        Toggle("Location on map", "$partnerName sees your pin on the map", consent.gpsMap) { consent.copy(gpsMap = it) },
+        Toggle("Mood", "Your mood and status note", consent.moodVisibility) { consent.copy(moodVisibility = it) },
+        Toggle("Availability", "Free, busy, sleeping…", consent.availabilityVisibility) { consent.copy(availabilityVisibility = it) },
+        Toggle("Read receipts", "Show when you've read messages", consent.readReceipts) { consent.copy(readReceipts = it) },
+        Toggle("Emergency card", "Your emergency info", consent.emergencyCardVisible) { consent.copy(emergencyCardVisible = it) }
+    )
+    val cycle = if (viewer == PartnerUsername.IMANE) listOf(
+        Toggle("Cycle phase", "A general phase, never late status", consent.cyclePhase) { consent.copy(cyclePhase = it) },
+        Toggle("Next period estimate", "The estimated date and window", consent.cycleNextPeriod) { consent.copy(cycleNextPeriod = it) },
+        Toggle("Comfort & energy", "Your daily check-in levels", consent.cycleWellness) { consent.copy(cycleWellness = it) },
+        Toggle("Symptoms", "Symptoms you log today", consent.cycleSymptoms) { consent.copy(cycleSymptoms = it) },
+        Toggle("Support requests", "What you'd like help with", consent.cycleSupport) { consent.copy(cycleSupport = it) }
+    ) else emptyList()
 
-        val rows = buildList {
-            add(Triple("GPS Distance Sharing", consent.gpsDistance) { v: Boolean -> consent.copy(gpsDistance = v) })
-            add(Triple("GPS Map Pin Sharing", consent.gpsMap) { v: Boolean -> consent.copy(gpsMap = v) })
-            add(Triple("Mood & Energy Visibility", consent.moodVisibility) { v: Boolean -> consent.copy(moodVisibility = v) })
-            add(Triple("Availability Status Visibility", consent.availabilityVisibility) { v: Boolean -> consent.copy(availabilityVisibility = v) })
-            add(Triple("Chat Read Receipts", consent.readReceipts) { v: Boolean -> consent.copy(readReceipts = v) })
-            add(Triple("Emergency Card Visible to Partner", consent.emergencyCardVisible) { v: Boolean -> consent.copy(emergencyCardVisible = v) })
-            if (viewer == PartnerUsername.IMANE) {
-                add(Triple("Share Cycle Phase with Idriss", consent.cyclePhase) { v: Boolean -> consent.copy(cyclePhase = v) })
-                add(Triple("Share Next Window Estimate", consent.cycleNextPeriod) { v: Boolean -> consent.copy(cycleNextPeriod = v) })
-                add(Triple("Share Daily Comfort & Energy", consent.cycleWellness) { v: Boolean -> consent.copy(cycleWellness = v) })
-                add(Triple("Share Logged Symptoms", consent.cycleSymptoms) { v: Boolean -> consent.copy(cycleSymptoms = v) })
-                add(Triple("Share Support Requests", consent.cycleSupport) { v: Boolean -> consent.copy(cycleSupport = v) })
-            }
-        }
-
-        items(rows) { (label, currentVal, updater) ->
-            WarmElevatedCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+    @Composable
+    fun Section(title: String, footer: String, toggles: List<Toggle>) {
+        Text(title.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, bottom = 6.dp))
+        GroupedCard {
+            toggles.forEachIndexed { i, t ->
+                if (i > 0) RowDivider()
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(t.label, style = MaterialTheme.typography.bodyLarge)
+                        Text(t.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     Switch(
-                        checked = currentVal,
-                        onCheckedChange = { newVal ->
-                            viewModel.repo.updateConsent(viewer, updater(newVal), "$label -> $newVal")
-                        },
-                        modifier = Modifier.testTag("consent_switch_${label.lowercase().replace(' ', '_')}")
+                        checked = t.on,
+                        onCheckedChange = { v -> viewModel.repo.updateConsent(viewer, t.update(v), "${t.label} -> $v") },
+                        modifier = Modifier.testTag("consent_switch_${t.label.lowercase().replace(' ', '_')}")
                     )
                 }
             }
+        }
+        Text(footer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
+    }
+
+    // iOS Settings layout: uppercase section headers, grouped rows, explanatory footers.
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        item { Section("Shared with $partnerName", "Everything is off until you turn it on. Changes apply right away and are logged.", general) }
+        if (cycle.isNotEmpty()) {
+            item { Section("Cycle", "Late status and your private notes are never shared.", cycle) }
         }
     }
 }

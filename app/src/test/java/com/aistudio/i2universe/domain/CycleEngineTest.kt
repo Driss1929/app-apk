@@ -144,6 +144,24 @@ class CycleEngineTest {
     }
 
     @Test
+    fun recentCycleLengths_oldestFirstAndCapped() {
+        val periods = periodsFrom(LocalDate.of(2026, 1, 1), listOf(30, 27, 70, 29))
+        // 70 is not a plausible cycle (a missed log), so it is left out.
+        assertEquals(listOf(30, 27, 29), CycleEngine.recentCycleLengths(periods))
+        assertEquals(listOf(29), CycleEngine.recentCycleLengths(periods, max = 1))
+    }
+
+    @Test
+    fun phaseLayout_placesPeriodFertileWindowAndOvulation() {
+        val periods = periodsFrom(LocalDate.of(2026, 1, 1), listOf(28, 28))
+        val layout = CycleEngine.phaseLayout(CycleEngine.computeInsights(periods, LocalDate.of(2026, 3, 1)))
+        assertEquals(28, layout.cycleLength)
+        assertEquals(1..5, layout.period)
+        assertEquals(14, layout.ovulationDay)
+        assertEquals(9..15, layout.fertile)
+    }
+
+    @Test
     fun median_handlesEvenCounts() {
         assertEquals(29, CycleEngine.median(listOf(28, 30)))
         assertEquals(28, CycleEngine.median(listOf(30, 28, 26)))

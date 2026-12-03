@@ -536,6 +536,25 @@ object CycleEngine {
     private const val LUTEAL_PHASE_DAYS = 14L
     private const val FORECAST_CYCLES = 3
 
+    /** Lengths of the most recent complete cycles (oldest first), for the history chart. */
+    fun recentCycleLengths(periods: List<CyclePeriodLog>, max: Int = 8): List<Int> {
+        val starts = periods.mapNotNull { runCatching { LocalDate.parse(it.startDate) }.getOrNull() }.sorted()
+        return starts.zipWithNext { a, b -> ChronoUnit.DAYS.between(a, b).toInt() }
+            .filter { it in 15..65 }
+            .takeLast(max)
+    }
+
+    /** Where each phase falls in an average cycle, as 1-based day ranges, for the cycle ring. */
+    data class PhaseLayout(val cycleLength: Int, val period: IntRange, val fertile: IntRange, val ovulationDay: Int)
+
+    fun phaseLayout(insights: CycleInsights): PhaseLayout {
+        val len = (insights.averageCycleLength ?: DEFAULT_CYCLE_DAYS).coerceIn(15, 65)
+        val periodLen = (insights.averagePeriodLength ?: 5).coerceIn(1, len)
+        val ovulation = (len - LUTEAL_PHASE_DAYS.toInt()).coerceIn(periodLen + 1, len)
+        val fertile = (ovulation - 5).coerceAtLeast(periodLen + 1)..(ovulation + 1).coerceAtMost(len)
+        return PhaseLayout(len, 1..periodLen, fertile, ovulation)
+    }
+
     internal fun median(values: List<Int>): Int {
         val s = values.sorted()
         val mid = s.size / 2
