@@ -55,7 +55,7 @@ fun OurLifeScreen(
         when (subTab) {
             "feed" -> FeedAndStoriesTab(uiState, viewModel)
             "memories" -> MemoriesAndRitualTab(uiState, viewModel)
-            "journals" -> JournalsAndLettersTab(uiState, viewModel)
+            "journals" -> JournalTab(uiState, viewModel)
             "capsules" -> TimeCapsulesTab(uiState, viewModel)
             "encyclopedia" -> EncyclopediaTab(uiState, viewModel)
             "vault" -> VaultTab(uiState, viewModel)
@@ -163,98 +163,6 @@ private fun MemoriesAndRitualTab(uiState: UniverseUiState, viewModel: UniverseVi
                 Text(m.title, style = MaterialTheme.typography.titleMedium)
                 if (m.caption.isNotBlank()) Text(m.caption, style = MaterialTheme.typography.bodyMedium)
                 Text("${m.dateKey} • ${m.locationLabel.ifBlank { "Together" }} • By ${m.authorUsername.displayName}", style = MaterialTheme.typography.labelSmall)
-            }
-        }
-    }
-}
-
-@Composable
-private fun JournalsAndLettersTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
-    var jTitle by remember { mutableStateOf("") }
-    var jBody by remember { mutableStateOf("") }
-    var jVis by remember { mutableStateOf("private") }
-    var lTitle by remember { mutableStateOf("") }
-    var lBody by remember { mutableStateOf("") }
-
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            WarmElevatedCard {
-                SectionHeader("New Entry", "Private entries never leak to your partner")
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("private" to "🔒 Private", "shared_now" to "💞 Share Now", "scheduled" to "📅 Scheduled").forEach { (k, lbl) ->
-                        FilterChip(selected = jVis == k, onClick = { jVis = k }, label = { Text(lbl) })
-                    }
-                }
-                OutlinedTextField(jTitle, { jTitle = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(jBody, { jBody = it }, label = { Text("Thoughts") }, minLines = 3, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = { viewModel.repo.addJournal(uiState.viewer, jTitle, jBody, jVis, null, "warm"); jTitle = ""; jBody = "" },
-                    enabled = jTitle.isNotBlank() && jBody.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Save Journal") }
-            }
-        }
-        items(uiState.visibleJournals, key = { it.id }) { j ->
-            WarmElevatedCard {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(j.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    PillBadge(text = j.visibility)
-                }
-                Text(j.body, style = MaterialTheme.typography.bodyMedium)
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("By ${j.authorUsername.displayName}", style = MaterialTheme.typography.labelSmall)
-                    if (j.authorUsername == uiState.viewer) {
-                        TextButton(onClick = { viewModel.repo.softDeleteJournal(j.id, true) }) {
-                            Text("Move to Trash", style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                }
-            }
-        }
-        if (uiState.trashedJournals.isNotEmpty()) {
-            item {
-                WarmElevatedCard(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)) {
-                    SectionHeader("Recently Deleted (${uiState.trashedJournals.size})", "Tap Restore to bring any private entry back")
-                    Spacer(Modifier.height(6.dp))
-                    uiState.trashedJournals.forEach { tj ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(tj.title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                            FilledTonalButton(onClick = { viewModel.repo.softDeleteJournal(tj.id, false) }) {
-                                Text("Restore")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            WarmElevatedCard {
-                SectionHeader("Write a Letter")
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(lTitle, { lTitle = it }, label = { Text("Letter Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(lBody, { lBody = it }, label = { Text("Write from the heart") }, minLines = 2, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = { viewModel.repo.addSecretLetter(uiState.viewer, lTitle, lBody, null); lTitle = ""; lBody = "" },
-                    enabled = lTitle.isNotBlank() && lBody.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Seal & Send Letter") }
-            }
-        }
-        items(uiState.raw.letters, key = { it.id }) { l ->
-            WarmElevatedCard {
-                Text("💌 ${l.title}", style = MaterialTheme.typography.titleSmall)
-                Text(l.body, style = MaterialTheme.typography.bodyMedium)
-                Text("From ${l.senderUsername.displayName}", style = MaterialTheme.typography.labelSmall)
             }
         }
     }
