@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "UserAccountDoc": {
+      "title": "User Account Profile",
+      "description": "Private authenticated Google user profile, partner role selection, and personal wake streak telemetry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the signed-in user" },
+        "displayName": { "type": "string", "description": "User display name (1..80 chars)" },
+        "email": { "type": "string", "description": "Optional verified Google account email" },
+        "partnerRole": { "type": "string", "enum": ["idriss", "imane"], "description": "Active partner profile inside the workspace" },
+        "workspaceId": { "type": "string", "description": "Active couple workspace ID" },
+        "wakeStreakCurrent": { "type": "integer", "description": "Current daily wake streak count" },
+        "wakeStreakBest": { "type": "integer", "description": "Best daily wake streak achieved" },
+        "lastWakeDateKey": { "type": "string", "description": "ISO date YYYY-MM-DD of last completed wake" },
+        "aiConsentEnabled": { "type": "boolean", "description": "Explicit opt-in state for Gemini AI features" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update" }
+      },
+      "required": ["userId", "displayName", "partnerRole", "workspaceId", "wakeStreakCurrent", "wakeStreakBest", "aiConsentEnabled", "createdAt", "updatedAt"]
+    },
+    "CoupleWorkspaceDoc": {
+      "title": "Couple Workspace Sync Document",
+      "description": "Private couple workspace shared exclusively between authorized member UIDs, holding synced state and mutual wake streak metrics.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Creator Firebase Auth UID" },
+        "memberUids": { "type": "array", "description": "Bounded list (1..2) of authorized Google UIDs" },
+        "inviteCode": { "type": "string", "description": "Short couple pairing code (6..16 chars)" },
+        "coupleNickname": { "type": "string", "description": "Couple display label (1..80 chars)" },
+        "idrissWakeStreak": { "type": "integer", "description": "Idriss wake streak counter" },
+        "imaneWakeStreak": { "type": "integer", "description": "Imane wake streak counter" },
+        "mutualWakeStreak": { "type": "integer", "description": "Mutual days both woke up on schedule" },
+        "bestMutualWakeStreak": { "type": "integer", "description": "All-time best mutual wake streak" },
+        "lastMutualWakeDateKey": { "type": "string", "description": "ISO YYYY-MM-DD date of mutual wake completion" },
+        "coins": { "type": "integer", "description": "Couple workspace coin balance" },
+        "xp": { "type": "integer", "description": "Couple workspace XP total" },
+        "syncRevision": { "type": "integer", "description": "Monotonic sync counter" },
+        "snapshotPayload": { "type": "string", "description": "Serialized workspace JSON snapshot (optional, bounded <= 750000 chars)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["ownerId", "memberUids", "inviteCode", "coupleNickname", "idrissWakeStreak", "imaneWakeStreak", "mutualWakeStreak", "bestMutualWakeStreak", "coins", "xp", "syncRevision", "createdAt", "updatedAt"]
+    },
+    "WakeEventDoc": {
+      "title": "Wake Request & Emergency Alarm Event",
+      "description": "Real-time wake-up request or emergency alarm pulse sent between partners inside a workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "description": "Parent workspace document ID" },
+        "senderUid": { "type": "string", "description": "Firebase Auth UID of the partner sending the wake alert" },
+        "memberUids": { "type": "array", "description": "Denormalized bounded list (1..2) of workspace member UIDs" },
+        "senderPartner": { "type": "string", "enum": ["idriss", "imane"] },
+        "targetPartner": { "type": "string", "enum": ["idriss", "imane"] },
+        "eventType": { "type": "string", "enum": ["wake_request", "emergency_alarm"] },
+        "targetTime": { "type": "string", "description": "Target wake time e.g. 07:30 (max 20 chars)" },
+        "ringToneLabel": { "type": "string", "description": "Alarm ring preference label (max 40 chars)" },
+        "note": { "type": "string", "description": "Encouraging wake note (max 300 chars)" },
+        "status": { "type": "string", "enum": ["pending", "snoozed", "acknowledged", "dismissed"] },
+        "snoozeCount": { "type": "integer", "description": "Number of times snoozed (0..10)" },
+        "partnerAcknowledged": { "type": "boolean", "description": "True once target partner confirmed awake" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when alarm/request was created" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on latest status update" }
+      },
+      "required": ["workspaceId", "senderUid", "memberUids", "senderPartner", "targetPartner", "eventType", "targetTime", "ringToneLabel", "note", "status", "snoozeCount", "partnerAcknowledged", "createdAt", "updatedAt"]
+    },
+    "LiveSyncMessageDoc": {
+      "title": "Synced Couple Message",
+      "description": "Lightweight synced message or affection ping within a couple workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "senderPartner": { "type": "string", "enum": ["idriss", "imane"] },
+        "kind": { "type": "string", "enum": ["text", "affection", "wake", "checkin"] },
+        "body": { "type": "string" },
+        "translatedBody": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "senderUid", "memberUids", "senderPartner", "kind", "body", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccountDoc" },
+      "description": "Private Google-authenticated user profile and personal wake streak record."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/CoupleWorkspaceDoc" },
+      "description": "Authorized two-partner couple workspace with synced snapshot and mutual wake streaks."
+    },
+    "/workspaces/{workspaceId}/wakeEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/WakeEventDoc" },
+      "description": "Wake-me-up requests and emergency alarms between partners."
+    },
+    "/workspaces/{workspaceId}/liveMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/LiveSyncMessageDoc" },
+      "description": "Real-time synced chat messages and AI-translated notes."
+    }
+  }
+}

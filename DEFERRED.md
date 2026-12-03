@@ -1,0 +1,13 @@
+# Deferred Features — I² Universe
+
+Per §121 (Deferred Feature Policy), features requiring native mobile OS binaries, paid third-party relay infrastructure, or multi-month content authoring are tracked transparently here rather than misrepresented as finished.
+
+| Feature | Reason Deferred | Dependencies / Blockers | Proposed Path | Current Status | Resume Condition |
+|---|---|---|---|---|---|
+| **Native Android Home-Screen Widgets & APK** | AI Studio runtime executes Node.js/Web (no Android SDK / Gradle / React Native Expo EAS environment) | Expo / React Native + AppWidgetProvider + EAS Build | Export shared `src/lib/*` business logic into `apps/mobile` Expo project | Deferred | Mobile repo target initialized |
+| **iOS WidgetKit, Live Activities, Dynamic Island, Apple Watch** | Requires macOS + Xcode + paid Apple Developer Program ($99/yr) + Swift extensions | Apple Developer Account & Xcode | Swift WidgetKit extension reading authorized REST widget endpoint | Deferred | Apple Developer enrollment |
+| **WebRTC Audio/Video Calls + TURN Relay** | Browser P2P across symmetric NAT/mobile carriers requires dedicated coturn/Metered TURN relay server & credentials | STUN/TURN hosting & signaling room lifecycle | Add Socket.IO/WS signaling + self-hosted `coturn` | Deferred | TURN server provisioned |
+| **Signal-Protocol E2EE** | Requires multi-device key enrollment UI, recovery phrase key escrow design, and audited crypto review | Audited libsignal / WebCrypto key management | Add device identity keys & client-side search index | Deferred | Security review of key recovery UX |
+| **50 Chapters / 1,500+ Quiz Questions Expansion** | Existing verified bank has 20 chapters & 520 trilingual questions; adding 980+ unique PG questions across 30 new chapters requires dedicated curated authoring without duplicates | Authoring + translation QA across EN/FR/AR/Darija | Extend `src/data/chapters21to50.ts` incrementally with duplicate checks | Planned / Partial (20/50 chapters, 520 questions live) | Next content authoring milestone |
+| **365 Daily Questions & 500 Date Ideas Full Pool** | Core verified pools currently active; expanding to 365 daily prompts, 365 missions, and 500 Moroccan/international date ideas requires curated batch authoring | Localization QA | Seed incremental pools in `src/data/extras.ts` | Partial | Next content batch |
+| **Optional AI Assistant (Gemini)** | Disabled by default for zero external PII exposure; explicit user opt-in and server API key required | `GEMINI_API_KEY` secret + explicit consent toggle | Server route `/api/i2/ai` gated strictly by `consent.ai_assistant` | Deferred / Local fallback active | User requests AI prompt assistant |

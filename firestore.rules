@@ -1,0 +1,304 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isBoundedUidList(list) {
+      return list is list &&
+             list.size() >= 1 &&
+             list.size() <= 2 &&
+             list[0] is string &&
+             list[0].size() >= 1 &&
+             list[0].size() <= 128 &&
+             (list.size() == 1 || (list[1] is string && list[1].size() >= 1 && list[1].size() <= 128));
+    }
+
+    function isValidUserAccount(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+             data.partnerRole in ['idriss', 'imane'] &&
+             data.workspaceId is string && data.workspaceId.size() >= 1 && data.workspaceId.size() <= 128 &&
+             data.wakeStreakCurrent is int && data.wakeStreakCurrent >= 0 && data.wakeStreakCurrent <= 50000 &&
+             data.wakeStreakBest is int && data.wakeStreakBest >= 0 && data.wakeStreakBest <= 50000 &&
+             (!('lastWakeDateKey' in data) || (data.lastWakeDateKey is string && data.lastWakeDateKey.size() <= 20)) &&
+             data.aiConsentEnabled is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWorkspace(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             isBoundedUidList(data.memberUids) &&
+             data.ownerId in data.memberUids &&
+             data.inviteCode is string && data.inviteCode.size() >= 4 && data.inviteCode.size() <= 24 &&
+             data.coupleNickname is string && data.coupleNickname.size() >= 1 && data.coupleNickname.size() <= 80 &&
+             data.idrissWakeStreak is int && data.idrissWakeStreak >= 0 && data.idrissWakeStreak <= 50000 &&
+             data.imaneWakeStreak is int && data.imaneWakeStreak >= 0 && data.imaneWakeStreak <= 50000 &&
+             data.mutualWakeStreak is int && data.mutualWakeStreak >= 0 && data.mutualWakeStreak <= 50000 &&
+             data.bestMutualWakeStreak is int && data.bestMutualWakeStreak >= 0 && data.bestMutualWakeStreak <= 50000 &&
+             (!('lastMutualWakeDateKey' in data) || (data.lastMutualWakeDateKey is string && data.lastMutualWakeDateKey.size() <= 20)) &&
+             data.coins is int && data.coins >= 0 && data.coins <= 10000000 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 100000000 &&
+             data.syncRevision is int && data.syncRevision >= 0 &&
+             (!('snapshotPayload' in data) || (data.snapshotPayload is string && data.snapshotPayload.size() <= 750000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWakeEvent(data) {
+      return isValidId(data.workspaceId) &&
+             data.senderUid is string && data.senderUid.size() >= 1 && data.senderUid.size() <= 128 &&
+             isBoundedUidList(data.memberUids) &&
+             data.senderUid in data.memberUids &&
+             data.senderPartner in ['idriss', 'imane'] &&
+             data.targetPartner in ['idriss', 'imane'] &&
+             data.eventType in ['wake_request', 'emergency_alarm'] &&
+             data.targetTime is string && data.targetTime.size() >= 1 && data.targetTime.size() <= 20 &&
+             data.ringToneLabel is string && data.ringToneLabel.size() <= 40 &&
+             data.note is string && data.note.size() <= 300 &&
+             data.status in ['pending', 'snoozed', 'acknowledged', 'dismissed'] &&
+             data.snoozeCount is int && data.snoozeCount >= 0 && data.snoozeCount <= 20 &&
+             data.partnerAcknowledged is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLiveMessage(data) {
+      return isValidId(data.workspaceId) &&
+             data.senderUid is string && data.senderUid.size() >= 1 && data.senderUid.size() <= 128 &&
+             isBoundedUidList(data.memberUids) &&
+             data.senderUid in data.memberUids &&
+             data.senderPartner in ['idriss', 'imane'] &&
+             data.kind in ['text', 'affection', 'wake', 'checkin'] &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 2000 &&
+             (!('translatedBody' in data) || (data.translatedBody is string && data.translatedBody.size() <= 2000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // ==================== USERS COLLECTION ====================
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'partnerRole', 'workspaceId',
+                         'wakeStreakCurrent', 'wakeStreakBest', 'aiConsentEnabled',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'email', 'partnerRole', 'workspaceId',
+                         'wakeStreakCurrent', 'wakeStreakBest', 'lastWakeDateKey',
+                         'aiConsentEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserAccount(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserAccount(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'email', 'partnerRole', 'workspaceId',
+                         'wakeStreakCurrent', 'wakeStreakBest', 'lastWakeDateKey',
+                         'aiConsentEnabled', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // ==================== COUPLE WORKSPACES ====================
+    match /workspaces/{workspaceId} {
+      allow get: if isSignedIn() && isValidId(workspaceId) && (request.auth.uid in existing().memberUids);
+      allow list: if isSignedIn() && (request.auth.uid in resource.data.memberUids);
+
+      allow create: if isSignedIn() &&
+                       isValidId(workspaceId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().memberUids.size() == 1 &&
+                       incoming().memberUids[0] == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'ownerId', 'memberUids', 'inviteCode', 'coupleNickname',
+                         'idrissWakeStreak', 'imaneWakeStreak', 'mutualWakeStreak',
+                         'bestMutualWakeStreak', 'coins', 'xp', 'syncRevision',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'ownerId', 'memberUids', 'inviteCode', 'coupleNickname',
+                         'idrissWakeStreak', 'imaneWakeStreak', 'mutualWakeStreak',
+                         'bestMutualWakeStreak', 'lastMutualWakeDateKey', 'coins', 'xp',
+                         'syncRevision', 'snapshotPayload', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidWorkspace(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(workspaceId) &&
+                       isValidWorkspace(incoming()) &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Member sync update (streaks, snapshot, economy)
+                         (
+                           (request.auth.uid in existing().memberUids) &&
+                           incoming().memberUids == existing().memberUids &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'coupleNickname', 'idrissWakeStreak', 'imaneWakeStreak',
+                             'mutualWakeStreak', 'bestMutualWakeStreak', 'lastMutualWakeDateKey',
+                             'coins', 'xp', 'syncRevision', 'snapshotPayload', 'updatedAt'
+                           ])
+                         ) ||
+                         // Partner joining via exact invite code (bounded max 2 members)
+                         (
+                           !(request.auth.uid in existing().memberUids) &&
+                           existing().memberUids.size() == 1 &&
+                           incoming().memberUids.size() == 2 &&
+                           incoming().memberUids[0] == existing().memberUids[0] &&
+                           incoming().memberUids[1] == request.auth.uid &&
+                           incoming().inviteCode == existing().inviteCode &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(workspaceId) && existing().ownerId == request.auth.uid;
+
+      // ==================== WAKE REQUESTS & EMERGENCY ALARMS ====================
+      match /wakeEvents/{eventId} {
+        allow get: if isSignedIn() &&
+                      isValidId(workspaceId) &&
+                      isValidId(eventId) &&
+                      (request.auth.uid in existing().memberUids);
+        allow list: if isSignedIn() && (request.auth.uid in resource.data.memberUids);
+
+        allow create: if isSignedIn() &&
+                         isValidId(workspaceId) &&
+                         isValidId(eventId) &&
+                         incoming().workspaceId == workspaceId &&
+                         incoming().senderUid == request.auth.uid &&
+                         incoming().status == 'pending' &&
+                         incoming().snoozeCount == 0 &&
+                         incoming().partnerAcknowledged == false &&
+                         incoming().keys().hasAll([
+                           'workspaceId', 'senderUid', 'memberUids', 'senderPartner',
+                           'targetPartner', 'eventType', 'targetTime', 'ringToneLabel',
+                           'note', 'status', 'snoozeCount', 'partnerAcknowledged',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'workspaceId', 'senderUid', 'memberUids', 'senderPartner',
+                           'targetPartner', 'eventType', 'targetTime', 'ringToneLabel',
+                           'note', 'status', 'snoozeCount', 'partnerAcknowledged',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidWakeEvent(incoming()) &&
+                         exists(/databases/$(database)/documents/workspaces/$(workspaceId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.memberUids &&
+                         incoming().memberUids == get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.memberUids;
+
+        allow update: if isSignedIn() &&
+                         isValidId(workspaceId) &&
+                         isValidId(eventId) &&
+                         isValidWakeEvent(incoming()) &&
+                         (request.auth.uid in existing().memberUids) &&
+                         existing().status in ['pending', 'snoozed'] && // Terminal state lock for acknowledged/dismissed
+                         incoming().workspaceId == existing().workspaceId &&
+                         incoming().senderUid == existing().senderUid &&
+                         incoming().memberUids == existing().memberUids &&
+                         incoming().senderPartner == existing().senderPartner &&
+                         incoming().targetPartner == existing().targetPartner &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Snooze or escalate pending wake event
+                           (
+                             incoming().status in ['pending', 'snoozed'] &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'snoozeCount', 'eventType', 'note', 'updatedAt'])
+                           ) ||
+                           // Action: Acknowledge or Dismiss (transitions to terminal state)
+                           (
+                             incoming().status in ['acknowledged', 'dismissed'] &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'partnerAcknowledged', 'updatedAt'])
+                           )
+                         );
+
+        allow delete: if isSignedIn() &&
+                         isValidId(workspaceId) &&
+                         isValidId(eventId) &&
+                         existing().senderUid == request.auth.uid;
+      }
+
+      // ==================== LIVE SYNCED MESSAGES ====================
+      match /liveMessages/{messageId} {
+        allow get: if isSignedIn() &&
+                      isValidId(workspaceId) &&
+                      isValidId(messageId) &&
+                      (request.auth.uid in existing().memberUids);
+        allow list: if isSignedIn() && (request.auth.uid in resource.data.memberUids);
+
+        allow create: if isSignedIn() &&
+                         isValidId(workspaceId) &&
+                         isValidId(messageId) &&
+                         incoming().workspaceId == workspaceId &&
+                         incoming().senderUid == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'workspaceId', 'senderUid', 'memberUids', 'senderPartner',
+                           'kind', 'body', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'workspaceId', 'senderUid', 'memberUids', 'senderPartner',
+                           'kind', 'body', 'translatedBody', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidLiveMessage(incoming()) &&
+                         exists(/databases/$(database)/documents/workspaces/$(workspaceId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.memberUids &&
+                         incoming().memberUids == get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.memberUids;
+
+        allow update: if isSignedIn() &&
+                         isValidId(workspaceId) &&
+                         isValidId(messageId) &&
+                         isValidLiveMessage(incoming()) &&
+                         (request.auth.uid in existing().memberUids) &&
+                         incoming().workspaceId == existing().workspaceId &&
+                         incoming().senderUid == existing().senderUid &&
+                         incoming().memberUids == existing().memberUids &&
+                         incoming().senderPartner == existing().senderPartner &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['body', 'translatedBody', 'updatedAt']);
+
+        allow delete: if isSignedIn() &&
+                         isValidId(workspaceId) &&
+                         isValidId(messageId) &&
+                         existing().senderUid == request.auth.uid;
+      }
+    }
+  }
+}

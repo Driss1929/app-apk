@@ -1,0 +1,1591 @@
+# I² Universe — Complete feature list
+
+Combined from both documents and all our previous discussions, with duplicate features merged and development instructions excluded.
+
+## 1. Accounts and authentication
+
+- Two private accounts: Idriss and Imane.
+- Username and password login.
+- Fingerprint login.
+- Face ID.
+- PIN protection.
+- Remember me.
+- Automatic login.
+- Password management.
+- Account recovery.
+- Two-factor authentication.
+- Recovery codes.
+- QR-code couple pairing.
+- Secure device transfer.
+- Device management.
+- Active session management.
+- Remote logout.
+- New-device verification.
+- First-time onboarding wizard.
+
+## 2. Personalization and profiles
+
+- Individual profiles.
+- Profile photographs.
+- Custom avatars.
+- Couple nickname.
+- Personal biographies.
+- Favorite colors.
+- Personal interests.
+- Profile backgrounds.
+- Favorite songs.
+- Custom application icons.
+- Light mode.
+- Dark mode.
+- Custom themes.
+- Seasonal themes.
+- Ramadan theme.
+- Synchronized couple themes.
+- Custom fonts.
+- Custom wallpapers.
+- Custom animations.
+- Sound effects.
+- Haptic feedback.
+- Simple mode.
+- Standard mode.
+- Universe mode.
+- Individual module visibility.
+- Custom shortcuts.
+- Favorites.
+
+## 3. Couple dashboard
+
+- Customizable dashboard.
+- Relationship duration counter.
+- Physical time spent together counter.
+- Live distance.
+- Partner mood.
+- Partner availability.
+- Partner weather.
+- Partner local time.
+- Dual time-zone clock.
+- Next meeting countdown.
+- Anniversary countdown.
+- Birthday countdown.
+- Upcoming events.
+- Current quiz progress.
+- Daily question.
+- Daily challenge.
+- Latest message.
+- Latest voice recording.
+- Latest photograph.
+- Latest shared journal entry.
+- Period tracker preview with permission.
+- Virtual pet status.
+- Shared goals.
+- Relationship statistics.
+- Quick affection buttons.
+- Reorderable dashboard cards.
+- Resizable dashboard widgets.
+- Together mode.
+- Long-distance mode.
+- Suitable time-to-call indicator.
+
+## 4. Live interactive widgets
+
+- Real-time partner widget editing.
+- Drag-and-drop widget builder.
+- Custom text widgets.
+- Photograph widgets.
+- Emoji widgets.
+- Sticker widgets.
+- Handwritten widgets.
+- Drawing widgets.
+- Animated widgets.
+- Love message widgets.
+- Live distance widgets.
+- Mood widgets.
+- Relationship counter widgets.
+- Anniversary widgets.
+- Meeting countdown widgets.
+- Virtual pet widgets.
+- Daily question widgets.
+- Availability widgets.
+- Shared task widgets.
+- Appreciation widgets.
+- Authorized period tracker widgets.
+- Voice message widgets.
+- Random memory widgets.
+- Digital mailbox widgets.
+- Daily photograph widgets.
+- Weather widgets.
+- Local time widgets.
+- Focus timer widgets.
+- Goodnight widgets.
+- Romantic quote widgets.
+- Virtual garden widgets.
+- Shared goal widgets.
+- Favorite song widgets.
+- Daily challenge widgets.
+- Secret scratch-to-reveal widgets.
+- Shared sky widgets.
+- Heart jar widgets.
+- Interactive plant widgets.
+- Sticky note widgets.
+- Widget backgrounds.
+- Widget gradients.
+- Widget templates.
+- Widget collections.
+- Widget history.
+- Widget undo and redo.
+- Widget drafts.
+- Widget previews.
+- Widget reactions.
+- Widget replies.
+- Widget inbox.
+- Scheduled widget updates.
+- Randomized widget rotation.
+- Collaborative widgets.
+- Android home-screen widgets.
+- iOS home-screen widgets.
+- Interactive widgets.
+- Lock-screen widgets.
+- Dynamic Island integration.
+- Live Activities.
+- Apple Watch complications.
+- Wear OS widgets.
+- Apple StandBy support.
+
+Paste December 02, 2026 - 10_31PM.txt
+
+## 5. Private messaging
+
+- Real-time text messaging.
+- Rich-text messages.
+- Typing indicators.
+- Sent status.
+- Delivered status.
+- Optional read receipts.
+- Reply to messages.
+- Edit messages.
+- Message edit history.
+- Delete for me.
+- Delete for both.
+- Forward messages.
+- Multiple-message selection.
+- Pin messages.
+- Bookmark messages.
+- Favorite messages.
+- Conversation search.
+- Date-based navigation.
+- Message reactions.
+- Animated message effects.
+- Scheduled messages.
+- Reply-later reminders.
+- Message drafts.
+- Chat polls.
+- Chat wallpapers.
+- Chat export.
+- Offline messaging queue.
+- Automatic message synchronization.
+- Disappearing messages.
+- View-once messages.
+- In-chat translation.
+- Encrypted messaging.
+
+## 6. Voice messages and audio
+
+- Voice recording.
+- Voice message sending.
+- Hands-free recording.
+- Hold-to-record.
+- Swipe-to-cancel.
+- Pause and resume recording.
+- Recording preview.
+- Recording duration indicator.
+- Audio waveforms.
+- Audio playback.
+- Playback speed control.
+- Audio seeking.
+- Background audio playback.
+- Audio uploads.
+- Audio downloads.
+- Audio reactions.
+- Audio replies.
+- Audio forwarding.
+- Favorite voice recordings.
+- Voice bookmarks.
+- Audio transcription.
+- Local AI transcription.
+- Searchable authorized transcripts.
+- Romantic audio messages.
+- Audio letters.
+- Audio journals.
+- Audio memories.
+- Audio time capsules.
+- Voice message notifications.
+
+## 7. Media sharing
+
+- Photograph sharing.
+- Video sharing.
+- Short video notes.
+- Audio file sharing.
+- GIF sharing.
+- Document sharing.
+- Drawing sharing.
+- Sticker sharing.
+- Location sharing.
+- Calendar event sharing.
+- Journal entry sharing.
+- Quiz result sharing.
+- Memory sharing.
+- Virtual gift sharing.
+- Upload progress.
+- Resumable uploads.
+- Media compression.
+- Media previews.
+- Media gallery.
+- Media search.
+- Favorite media.
+- Download controls.
+- View-once media.
+- Disappearing media.
+- Sensitive metadata removal.
+
+## 8. Emojis, stickers and reactions
+
+- Standard Unicode emojis.
+- Animated emojis.
+- Custom emojis.
+- Emoji search.
+- Favorite emojis.
+- Recently used emojis.
+- Emoji combinations.
+- Romantic stickers.
+- Funny stickers.
+- Personalized stickers.
+- Moroccan Darija stickers.
+- Inside-joke stickers.
+- Hand-drawn stickers.
+- Uploaded stickers.
+- Custom avatar stickers.
+- Shared sticker packs.
+- Sticker pack creator.
+- Personalized reaction packs.
+- Quick reactions throughout the application.
+
+## 9. Audio and video calls
+
+- Private audio calls.
+- Private video calls.
+- Incoming call notifications.
+- Missed call notifications.
+- Call history.
+- Accept and reject calls.
+- Microphone mute.
+- Camera controls.
+- Camera switching.
+- Speaker controls.
+- Picture-in-picture.
+- Connection quality indicator.
+- Automatic reconnection.
+- Optional screen sharing.
+
+## 10. Shared link inbox
+
+- Instagram reel collection.
+- TikTok collection.
+- YouTube video collection.
+- Podcast collection.
+- Article collection.
+- Product collection.
+- Recipe links.
+- Music links.
+- Restaurant links.
+- Travel links.
+- Website bookmarks.
+- Watch-later list.
+- Link categories.
+- Link tags.
+- Link favorites.
+- Link comments.
+- Link reactions.
+- Optional link previews.
+- Android and iOS share extensions.
+
+Paste December 02, 2026 - 10_31PM.txt
+
+## 11. GPS and location sharing
+
+- Real GPS distance.
+- Straight-line distance.
+- Driving distance.
+- Estimated travel time.
+- Live interactive map.
+- Precise location sharing with permission.
+- Approximate location sharing.
+- Distance-only mode.
+- Temporary location sharing.
+- Authorized background location sharing.
+- Last location update.
+- GPS accuracy indicator.
+- Stale location indicator.
+- Optional distance history.
+- Optional battery sharing.
+- Partner weather information.
+- Favorite places.
+- Saved destinations.
+- Meeting point suggestions.
+- Halfway meeting suggestions.
+- Route previews.
+- Travel progress sharing.
+- Shared arrival estimates.
+- Arrival notifications.
+- Love radar compass.
+- Virtual walking sessions.
+- Pause location sharing.
+- Revoke location sharing.
+- Location sharing expiration.
+- Location access history.
+
+## 12. Check-ins and availability
+
+- Arrived safely button.
+- I'm leaving status.
+- I'm on my way status.
+- I'm home status.
+- I'll be late status.
+- Working status.
+- Studying status.
+- Sleeping status.
+- Eating status.
+- Driving status.
+- Gaming status.
+- Busy status.
+- Available status.
+- With family status.
+- Missing you status.
+- Do not disturb.
+- Custom availability status.
+- Status expiration.
+- Optional status notifications.
+- Individual quiet hours.
+
+## 13. Long-distance connection
+
+- Thinking-of-you counter.
+- Silent heart sending.
+- Simultaneous screen touching.
+- Shared vibration.
+- Virtual hand-holding.
+- Heartbeat-themed animations.
+- Silent companionship sessions.
+- Virtual walks together.
+- Sunrise and sunset sharing.
+- Shared sky display.
+- Moon phase display.
+- Partner's little world page.
+- Dual clocks.
+- Time-zone differences.
+- Shared focus sessions.
+- Shared study sessions.
+- Synchronized Pomodoro timer.
+- Shared breathing exercises.
+- Good morning ritual.
+- Goodnight ritual.
+- Wake-me-up requests.
+- Synchronized alarms.
+- Meeting countdowns.
+
+## 14. Imane's period tracker
+
+- Menstrual cycle calendar.
+- Period start-date recording.
+- Period end-date recording.
+- Period history.
+- Cycle length tracking.
+- Average cycle duration.
+- Average period duration.
+- Next period prediction.
+- Estimated ovulation.
+- Estimated cycle phases.
+- Irregular cycle tracking.
+- Prediction uncertainty.
+- Flow intensity tracking.
+- PMS tracking.
+- Pain tracking.
+- Cramps tracking.
+- Headache tracking.
+- Fatigue tracking.
+- Bloating tracking.
+- Back pain tracking.
+- Acne tracking.
+- Breast tenderness tracking.
+- Appetite tracking.
+- Sleep tracking.
+- Energy tracking.
+- Mood tracking.
+- Stress tracking.
+- Custom symptom logging.
+- Personal health notes.
+- Daily wellness check-in.
+- Water intake tracking.
+- Monthly summaries.
+- Yearly summaries.
+- Period reminders.
+- Optional partner notifications.
+- Partner support suggestions.
+- Selective health information sharing.
+- Health-data access history.
+- Private health records.
+- Health-data export.
+- Health-data deletion.
+
+## 15. Mood and emotional tracking
+
+- Real-time mood updates.
+- Multiple simultaneous moods.
+- Custom moods.
+- Mood emojis.
+- Mood intensity.
+- Mood explanations.
+- Mood photographs.
+- Mood voice recordings.
+- Mood journal attachments.
+- Temporary moods.
+- Mood privacy settings.
+- Daily mood calendar.
+- Weekly mood trends.
+- Monthly mood statistics.
+- Energy tracking.
+- Stress tracking.
+- Emotional check-ins.
+- Relationship weather.
+- Emotional support requests.
+- I need attention button.
+- I need encouragement button.
+- I need someone to listen button.
+- I need space button.
+- I want to talk button.
+- I need a hug button.
+- I want to play button.
+- Supportive notifications.
+
+## 16. Wellness and personal development
+
+- Water intake tracker.
+- Sleep duration tracker.
+- Sleep quality tracker.
+- Exercise tracker.
+- Walking tracker.
+- Step counter.
+- Reading tracker.
+- Study hours tracker.
+- Productivity tracker.
+- Meditation tracker.
+- Personal habit tracker.
+- Shared habit tracker.
+- Fitness challenges.
+- Study accountability.
+- Personal development goals.
+- Personal milestone tracker.
+- Apple Health integration.
+- Android Health Connect integration.
+- Optional emergency health card.
+- Blood type information.
+- Allergy information.
+- Medication information.
+- Emergency contacts.
+
+Paste December 02, 2026 - 10_31PM.txt
+
+## 17. Relationship quiz system
+
+- 1,500+ original questions.
+- 50 progressive chapters.
+- No +18 questions.
+- Hidden future chapters.
+- Mutual chapter completion.
+- Automatic chapter unlocking.
+- Partner waiting screen.
+- Hidden answers until both submit.
+- Automatic progress saving.
+- Progress percentages.
+- Individual question skipping.
+- Private answer options.
+- Chapter completion celebrations.
+- Question history.
+- Question versioning.
+- Answer comparison.
+- Partner answer prediction.
+- Personalized quizzes.
+- Shared memory quizzes.
+- Partner knowledge flashcards.
+- Quiz-generated relationship discoveries.
+- Final grand-finale challenge.
+
+## 18. All 50 quiz chapters
+
+| #  | Chapter                         |
+| -- | ------------------------------- |
+| 1  | Who's more likely to?           |
+| 2  | How well do you know me?        |
+| 3  | This or that                    |
+| 4  | Childhood memories              |
+| 5  | Our personalities               |
+| 6  | Funny habits                    |
+| 7  | Favorite things                 |
+| 8  | Food and restaurants            |
+| 9  | Travel preferences              |
+| 10 | Love languages                  |
+| 11 | Would you rather?               |
+| 12 | Daily routines                  |
+| 13 | Our fears                       |
+| 14 | Our ambitions                   |
+| 15 | Our dreams                      |
+| 16 | Relationship expectations       |
+| 17 | Communication styles            |
+| 18 | Family traditions               |
+| 19 | Friendship and social life      |
+| 20 | Money habits                    |
+| 21 | Career plans                    |
+| 22 | Dream lifestyle                 |
+| 23 | Our future home                 |
+| 24 | Emotional understanding         |
+| 25 | Difficult situations            |
+| 26 | Random hilarious questions      |
+| 27 | Guess your partner              |
+| 28 | Things we never asked           |
+| 29 | Relationship court              |
+| 30 | Our values                      |
+| 31 | Decision-making                 |
+| 32 | Stress management               |
+| 33 | Favorite shared memories        |
+| 34 | Pet preferences                 |
+| 35 | Entertainment preferences       |
+| 36 | Romantic preferences            |
+| 37 | Gift preferences                |
+| 38 | Personal boundaries             |
+| 39 | Trust and respect               |
+| 40 | Conflict resolution             |
+| 41 | Our perfect holiday             |
+| 42 | Impossible choices              |
+| 43 | Unpopular opinions              |
+| 44 | Personality predictions         |
+| 45 | Life priorities                 |
+| 46 | Couple traditions               |
+| 47 | What makes us happy             |
+| 48 | Our dream future                |
+| 49 | Ultimate partner knowledge test |
+| 50 | The grand finale                |
+
+Paste December 02, 2026 - 10_31PM (1).txt
+
+## 19. Question formats
+
+- Multiple-choice questions.
+- True or false.
+- Idriss, Imane, both or neither.
+- This or that.
+- Multiple selections.
+- Preference ranking.
+- Numerical sliders.
+- Rating scales.
+- Emoji responses.
+- Written responses.
+- Audio responses.
+- Photograph responses.
+- Drawing responses.
+- Prediction questions.
+- Scenario-based questions.
+- Fill in the blank.
+- Timed questions.
+- Untimed questions.
+- Blind answer comparisons.
+- Preference matching.
+
+## 20. Similarity and comparison reports
+
+- Chapter similarity percentage.
+- Overall answer similarity.
+- Matching answers.
+- Different answers.
+- Prediction accuracy.
+- Personality preference similarity.
+- Lifestyle similarity.
+- Communication preference comparison.
+- Emotional support preference comparison.
+- Shared values.
+- Future vision alignment.
+- Financial preference comparison.
+- Travel preference comparison.
+- Love language comparison.
+- How well Idriss knows Imane.
+- How well Imane knows Idriss.
+- Top 25 similarities.
+- Top 25 differences.
+- Complementary preferences.
+- Unexpected discoveries.
+- Personalized conversation topics.
+- Personalized date recommendations.
+- Radar charts.
+- Comparison charts.
+- Animated reports.
+- Downloadable reports.
+- Scoring explanations.
+- Optional answer exclusion.
+- Insufficient-data indicator.
+
+## 21. Daily relationship activities
+
+- 365+ daily questions.
+- 365+ daily challenges.
+- Weekly questions.
+- Monthly questions.
+- Daily missions.
+- Surprise challenges.
+- Weekly reflection.
+- Monthly reflection.
+- Appreciation exercises.
+- Gratitude exercises.
+- Shared goals review.
+- Personal growth prompts.
+- Communication prompts.
+- Daily activity reminders.
+- Optional streaks.
+- Daily activity archive.
+
+## 22. Multiplayer games
+
+- Tic-tac-toe.
+- Connect Four.
+- Chess.
+- Checkers.
+- Rock-paper-scissors.
+- Hangman.
+- Memory matching.
+- Word guessing.
+- Battleship.
+- Dots and boxes.
+- Sudoku.
+- Draw and guess.
+- Emoji guessing.
+- Guess the photograph.
+- Guess the song.
+- Guess the object.
+- Finish the sentence.
+- Story building.
+- Collaborative drawing.
+- Couple trivia.
+- Guess your partner.
+- Relationship court.
+- Non-explicit truth or dare.
+- Would you rather?
+- Two truths and a lie.
+- Partner predictions.
+- Compatibility challenges.
+- Spin the wheel.
+- Mystery questions.
+- The 36 Questions.
+- Mind reading.
+- Cooperative escape room.
+- Guess the price.
+- Relationship property board game.
+- Millionaire-style couple trivia.
+- Family Feud-style game.
+- Draw from memory.
+- Blind ranking.
+- One-word challenge.
+- Virtual cooking battle.
+- Daily crossword.
+- Geography challenge.
+- Music battle.
+- Mystery detective.
+- Couple bingo.
+- Non-explicit Never Have I Ever.
+- Build your perfect day.
+- Future prediction games.
+- Game invitations.
+- Live multiplayer.
+- Turn-based multiplayer.
+- Practice mode.
+- Game history.
+- Rematches.
+- Scoreboards.
+- Difficulty levels.
+- Optional timers.
+- Daily tournaments.
+- Game achievements.
+
+## 23. Virtual pet
+
+- Shared pet adoption.
+- Virtual cat.
+- Virtual dog.
+- Virtual rabbit.
+- Virtual penguin.
+- Virtual hamster.
+- Virtual panda.
+- Fantasy creatures.
+- Pet naming.
+- Pet customization.
+- Pet feeding.
+- Pet bathing.
+- Pet playing.
+- Pet sleeping.
+- Pet clothing.
+- Pet animations.
+- Pet growth stages.
+- Pet accessories.
+- Pet diary.
+- Pet photographs.
+- Pet statistics.
+- Pet room.
+- Pet milestones.
+- Seasonal pet outfits.
+- Shared pet care.
+- Pet notifications.
+- Pet home-screen widget.
+
+## 24. Virtual home and garden
+
+- Shared virtual apartment.
+- Living room.
+- Bedroom decoration.
+- Kitchen.
+- Game room.
+- Pet room.
+- Music room.
+- Memory room.
+- Virtual garden.
+- Custom furniture.
+- Wallpapers.
+- Lighting customization.
+- Decorative objects.
+- Seasonal decorations.
+- Shared photographs.
+- Virtual plants.
+- Flower growing.
+- Tree growing.
+- Plant watering.
+- Garden customization.
+- Shared home editing.
+- Room presets.
+- Unlockable furniture.
+- Dream-home builder.
+- Dream-home preference comparison.
+
+## 25. Achievements and rewards
+
+- XP points.
+- Experience levels.
+- Virtual coins.
+- Achievement badges.
+- Collectible rewards.
+- Unlockable decorations.
+- Unlockable furniture.
+- Unlockable stickers.
+- Unlockable avatars.
+- Pet accessories.
+- Seasonal rewards.
+- Mystery boxes.
+- Reward inventory.
+- Achievement history.
+- Virtual currency history.
+- Quiz achievements.
+- Game achievements.
+- Shared goal achievements.
+- Memory achievements.
+- Journal achievements.
+
+## 26. Virtual affection
+
+- Send a hug.
+- Send a kiss.
+- Send a heart.
+- Send flowers.
+- Send chocolate.
+- Send coffee.
+- Send a virtual gift.
+- I miss you.
+- Thinking about you.
+- Good morning.
+- Goodnight.
+- I'm proud of you.
+- You can do it.
+- I'm here for you.
+- Thank you.
+- I appreciate you.
+- Custom affection messages.
+- Affection animations.
+- Affection notifications.
+- Affection reactions.
+- Affection history.
+- Shared heart jar.
+- Shared touch animations.
+
+## 27. Love letters and romantic surprises
+
+- Digital love letters.
+- Handwritten love letters.
+- Audio love letters.
+- Photographic letters.
+- Unsent letters.
+- Open-when letters.
+- Scheduled letters.
+- Secret letters.
+- Animated envelopes.
+- Custom stationery.
+- Letter archive.
+- Favorite letters.
+- Digital mailbox.
+- Mailbox customization.
+- Surprise messages.
+- Surprise photographs.
+- Surprise drawings.
+- Surprise audio recordings.
+- Surprise virtual gifts.
+- Appreciation jar.
+- Gratitude exchange.
+- Compliment generator.
+- Love coupons.
+- Personalized romantic poetry.
+
+## 28. Time capsules and future predictions
+
+- Text time capsules.
+- Audio time capsules.
+- Photograph time capsules.
+- Video time capsules.
+- Memory time capsules.
+- Future wishes.
+- Future letters.
+- Scheduled capsule opening.
+- Private capsules.
+- Shared capsules.
+- Six-month predictions.
+- One-year predictions.
+- Five-year predictions.
+- Career predictions.
+- Travel predictions.
+- Personal goal predictions.
+- Shared milestone predictions.
+- Capsule opening notifications.
+
+## 29. Journal system
+
+- Idriss's private journal.
+- Imane's private journal.
+- Shared couple journal.
+- Gratitude journal.
+- Emotional journal.
+- Dream journal.
+- Travel journal.
+- Study journal.
+- Daily life journal.
+- Personal growth journal.
+- Relationship journal.
+- Voice diary.
+- Photo diary.
+- One-sentence-a-day journal.
+- Five-year journal.
+- Parallel diaries.
+- Personal achievements journal.
+- Date review journal.
+- Before-and-after journal.
+- Monthly reflection journal.
+- Daily journal prompts.
+- Rich-text editor.
+- Custom fonts.
+- Journal themes.
+- Photographs.
+- Videos.
+- Audio recordings.
+- Handwritten entries.
+- Drawings.
+- Emojis.
+- Stickers.
+- Checklists.
+- Mood tags.
+- Custom categories.
+- Location attachments.
+- Weather attachments.
+- Journal tags.
+- Journal comments.
+- Voice comments.
+- Collaborative entries.
+- Shared daily summaries.
+- Scheduled sharing.
+- Selective entry sharing.
+- Journal calendar.
+- Journal timeline.
+- Journal search.
+- Journal filters.
+- Journal favorites.
+- Entry version history.
+- Offline journal drafts.
+- Journal reminders.
+- PDF journal export.
+- Journal data export.
+- Journal trash.
+
+## 30. Memories and relationship timeline
+
+- Relationship timeline.
+- First meeting memory.
+- First date memory.
+- Relationship beginning.
+- First photograph.
+- Important conversations.
+- Birthday memories.
+- Anniversary memories.
+- Trip memories.
+- Adventure memories.
+- Funny stories.
+- Personal achievements.
+- Shared milestones.
+- Private photo albums.
+- Shared photo albums.
+- Video albums.
+- Album covers.
+- Photograph captions.
+- Photograph comments.
+- Photograph reactions.
+- Favorite photographs.
+- Photo slideshows.
+- Digital scrapbook.
+- Photo collages.
+- Digital photo booth.
+- Custom photograph frames.
+- On-this-day memories.
+- Memory calendar.
+- Memory search.
+- Random memories.
+- Daily synchronized photographs.
+- Daily photograph mosaic.
+- Photo-a-day challenge.
+- Audio memories.
+- Memory museum.
+- Memory exhibitions.
+- Virtual memory rooms.
+- Relationship biography.
+- Annual photobook.
+- Digital yearbook.
+- Printable relationship book.
+- Expiring QR keepsake links.
+
+## 31. Love map and exploration
+
+- Map of meaningful places.
+- Map of shared memories.
+- Visited destinations.
+- Favorite meeting places.
+- Geotagged memories.
+- Location-based journal entries.
+- Location-based photographs.
+- Location-based audio recordings.
+- Restaurant passport.
+- Local adventure passport.
+- Moroccan city badges.
+- Shared travel map.
+- Destination collection.
+- Shared exploration challenges.
+
+## 32. Shared calendar
+
+- Shared calendar.
+- Personal calendars.
+- Daily view.
+- Weekly view.
+- Monthly view.
+- Agenda view.
+- Birthday events.
+- Anniversary events.
+- Date-night events.
+- Work schedules.
+- Study schedules.
+- Exam schedules.
+- Appointments.
+- Travel events.
+- Holidays.
+- Recurring events.
+- Event reminders.
+- Event invitations.
+- Event colors.
+- Shared availability.
+- Suggested meeting times.
+- Private events.
+- Busy-only event sharing.
+- Google Calendar synchronization.
+- Calendar import.
+- Calendar export.
+- ICS support.
+- Time-zone-aware scheduling.
+
+## 33. Countdown system
+
+- Relationship countdowns.
+- Next meeting countdown.
+- Anniversary countdown.
+- Birthday countdown.
+- Holiday countdown.
+- Trip countdown.
+- Exam countdown.
+- Surprise countdown.
+- Personal goal countdown.
+- Milestone countdown.
+- Custom countdowns.
+- Countdown photographs.
+- Countdown backgrounds.
+- Countdown widgets.
+- Countdown reminders.
+- Celebration animations.
+
+## 34. Shared tasks and productivity
+
+- Shared to-do lists.
+- Personal to-do lists.
+- Shared checklists.
+- Task assignment.
+- Task priorities.
+- Task deadlines.
+- Recurring tasks.
+- Task reminders.
+- Task attachments.
+- Task comments.
+- Task completion history.
+- Shopping lists.
+- Grocery lists.
+- Collaborative packing lists.
+- Study goals.
+- Shared study timer.
+- Productivity goals.
+- Personal reminders for thoughtful gestures.
+- Shared contact book.
+
+## 35. Shared notes and knowledge base
+
+- Collaborative notes.
+- Personal notes.
+- Shared pages.
+- Nested pages.
+- Rich-text notes.
+- Tables.
+- Checklists.
+- Attachments.
+- Photographs.
+- Links.
+- Categories.
+- Tags.
+- Search.
+- Favorites.
+- Version history.
+- Shared addresses.
+- Useful contacts.
+- Shared planning notes.
+
+## 36. Partner encyclopedia
+
+- Partner handbook.
+- Things I learned about you.
+- Things I want you to know.
+- Remember-this-about-me notes.
+- Favorite food.
+- Favorite colors.
+- Favorite desserts.
+- Favorite flowers.
+- Favorite perfumes.
+- Favorite music.
+- Favorite movies.
+- Favorite restaurants.
+- Favorite places.
+- Favorite activities.
+- Clothing sizes.
+- Shoe sizes.
+- Gift preferences.
+- Personal hobbies.
+- Current interests.
+- Personal dislikes.
+- Personal boundaries.
+- Comfort guide.
+- Emotional support preferences.
+- Communication preferences.
+- Things that make me happy.
+- Preference history.
+- Knowledge flashcards.
+- Personalized knowledge quizzes.
+- Relationship FAQ.
+- Inside-joke dictionary.
+- Custom nicknames.
+- Darija expressions.
+- Audio pronunciations.
+- Couple tradition manager.
+
+## 37. Relationship support
+
+- Weekly relationship check-ins.
+- Monthly relationship reflections.
+- Appreciation exercises.
+- Communication cards.
+- Deep conversation cards.
+- Apology corner.
+- Shared problem-solving.
+- Conflict reflection.
+- Personal boundary management.
+- Emotional support center.
+- Relationship agreements.
+- Agreement version history.
+- Digital promises.
+- Shared relationship goals.
+- Personal growth discussions.
+- Gratitude sharing.
+
+## 38. Decision-making center
+
+- Pros and cons lists.
+- Shared polls.
+- Preference rankings.
+- Budget comparisons.
+- Decision deadlines.
+- Decision comments.
+- Decision history.
+- Mutual preference matching.
+- Swipe-to-match activities.
+- Movie matching.
+- Food matching.
+- Restaurant matching.
+- Destination matching.
+- Date matching.
+- Gift matching.
+- Dream-home matching.
+
+## 39. Date planning
+
+- 500+ date ideas.
+- Random date generator.
+- Romantic date ideas.
+- Funny date ideas.
+- Adventurous date ideas.
+- Relaxing date ideas.
+- Indoor date ideas.
+- Outdoor date ideas.
+- At-home dates.
+- Long-distance dates.
+- Moroccan date ideas.
+- Affordable date ideas.
+- Budget-based filtering.
+- Weather-based filtering.
+- Location-based filtering.
+- Time-based filtering.
+- Surprise date planner.
+- Secret date planning.
+- Date voting.
+- Date budget tracker.
+- Date preparation checklist.
+- Date calendar integration.
+- Post-date journal.
+- Date reviews.
+- Date ratings.
+- Date history.
+
+## 40. Bucket list and future goals
+
+- Shared bucket list.
+- Personal bucket list.
+- Countries to visit.
+- Cities to visit.
+- Restaurants to try.
+- Movies to watch.
+- Activities to experience.
+- Dream purchases.
+- Career goals.
+- Educational goals.
+- Personal ambitions.
+- Relationship milestones.
+- Shared experiences.
+- Goal voting.
+- Goal priorities.
+- Goal deadlines.
+- Goal budgets.
+- Goal progress.
+- Goal photographs.
+- Completed goals.
+- Future vision board.
+- Personal vision board.
+- Shared dream board.
+
+## 41. Movies and series
+
+- Shared movie watchlist.
+- TV series watchlist.
+- Movie preferences.
+- Genre preferences.
+- Movie ratings.
+- Favorite movies.
+- Watched history.
+- Season tracking.
+- Episode tracking.
+- Episode progress.
+- Movie voting.
+- Movie swipe matching.
+- Random movie picker.
+- Movie night planner.
+- Synchronized watch countdown.
+- Shared playback timer.
+- Manual playback synchronization.
+- Authorized watch-party integrations.
+
+## 42. Music and audio entertainment
+
+- Shared playlists.
+- Favorite songs.
+- Song recommendations.
+- Song dedications.
+- Relationship soundtrack.
+- Songs associated with memories.
+- Music-based memories.
+- Playlist links.
+- Optional music-service integrations.
+- Our Radio.
+- Recorded song introductions.
+- Personal audio dedications.
+- Shared radio episodes.
+- Music challenges.
+- Song guessing games.
+
+## 43. Food and cooking
+
+- Favorite meals.
+- Favorite restaurants.
+- Cuisine preferences.
+- Random food picker.
+- Food swipe matching.
+- Restaurant voting.
+- Shared recipe book.
+- Cooking memories.
+- Cooking challenges.
+- Virtual cooking battle.
+- Weekly meal planner.
+- Automatic grocery list generation.
+- Ingredient quantities.
+- Barcode grocery scanner.
+- Dietary preferences.
+- Moroccan dishes checklist.
+- Restaurant visit collection.
+
+## 44. Travel planning
+
+- Destination wishlist.
+- Shared itineraries.
+- Flight planning.
+- Accommodation planning.
+- Travel budgets.
+- Attraction lists.
+- Places to visit.
+- Travel voting.
+- Travel countdowns.
+- Travel photographs.
+- Travel journals.
+- Travel memories.
+- Collaborative packing.
+- Travel maps.
+- Offline itineraries.
+- Offline travel kit.
+- Travel tickets.
+- Travel document checklist.
+- Visa preparation checklist.
+- Currency converter.
+- Travel phrasebook.
+- Moroccan road-trip planner.
+- Travel mode.
+- Completed trip history.
+
+## 45. Shared finances
+
+- Shared savings goals.
+- Personal savings goals.
+- Shared budgets.
+- Date budgets.
+- Trip budgets.
+- Gift budgets.
+- Shared expense tracking.
+- Expense categories.
+- Expense splitting.
+- Individual contributions.
+- Monthly financial summaries.
+- Budget visualizations.
+- Savings progress.
+- Currency selection.
+- Moroccan dirham support.
+- Subscription tracking.
+- Subscription renewal reminders.
+- Payment responsibility.
+- Subscription cancellation reminders.
+
+## 46. Gift planning
+
+- Gift wishlist.
+- Secret gift wishlist.
+- Gift ideas.
+- Surprise planner.
+- Gift budgets.
+- Favorite shops.
+- Gift history.
+- Birthday gift reminders.
+- Anniversary gift reminders.
+- Gift exchange game.
+- Gift preference matching.
+- Virtual gifts.
+- Gift-related countdowns.
+
+## 47. Moroccan-specific features
+
+- Moroccan Darija interface.
+- Arabizi search.
+- Arabic-script Darija search.
+- Moroccan stickers.
+- Moroccan expressions.
+- Moroccan city exploration.
+- Moroccan adventure passport.
+- Moroccan food challenges.
+- Moroccan date recommendations.
+- MAD budget calculator.
+- Moroccan public holidays.
+- Gregorian calendar.
+- Hijri calendar.
+- Dual-calendar display.
+- Ramadan mode.
+- Shared Ramadan goals.
+- Iftar countdown.
+- Suhoor countdown.
+- Ramadan quiet hours.
+- Eid countdowns.
+- Eid greeting cards.
+- Amazigh New Year reminders.
+- Moroccan time-zone support.
+- Moroccan road-trip planning.
+
+## 48. Optional AI assistant
+
+- AI conversation topics.
+- AI date ideas.
+- AI gift ideas.
+- AI journal prompts.
+- AI personalized questions.
+- AI personalized quizzes.
+- AI romantic letters.
+- AI poetry.
+- AI compliments.
+- AI funny challenges.
+- AI travel inspiration.
+- AI activity recommendations.
+- AI shared memory summaries.
+- AI audio summaries.
+- AI supportive message suggestions.
+- AI voice transcription.
+- AI message translation.
+- AI sticker generation.
+- Local AI processing where supported.
+- Explicit AI data-sharing controls.
+
+## 49. Relationship Wrapped and statistics
+
+- Weekly Wrapped.
+- Monthly Wrapped.
+- Yearly Wrapped.
+- Relationship duration statistics.
+- Questions answered.
+- Chapters completed.
+- Similarity statistics.
+- Prediction accuracy statistics.
+- Games played.
+- Favorite games.
+- Memories shared.
+- Photographs shared.
+- Shared journals.
+- Voice messages exchanged.
+- Affection gestures exchanged.
+- Goals completed.
+- Dates completed.
+- Pet milestones.
+- Most-used emojis.
+- Most-used stickers.
+- Favorite shared activities.
+- Favorite songs.
+- Cities visited.
+- Funniest quiz results.
+- Shared achievements.
+- Animated statistical reports.
+- Relationship highlights.
+- Wrapped replay.
+- Image export.
+- PDF export.
+- Optional audio summaries.
+
+## 50. Notifications
+
+- Remote push notifications.
+- Offline local notifications.
+- In-app notifications.
+- Message notifications.
+- Voice message notifications.
+- Reaction notifications.
+- Widget notifications.
+- Mood notifications.
+- Game invitations.
+- Daily question notifications.
+- Chapter unlocking notifications.
+- Challenge notifications.
+- Calendar notifications.
+- Birthday notifications.
+- Anniversary notifications.
+- Task reminders.
+- Goal reminders.
+- Time capsule notifications.
+- Pet notifications.
+- Optional period reminders.
+- Optional location arrival notifications.
+- Scheduled message notifications.
+- Daily photograph reminders.
+- Focus timer notifications.
+- Support request notifications.
+- Notification history.
+- Notification sounds.
+- Notification vibration.
+- Quick notification replies.
+- Quick notification reactions.
+- Notification badges.
+- Notification grouping.
+- Daily notification digest.
+- Notification snoozing.
+- Notification muting.
+- Notification frequency controls.
+- Quiet hours.
+- Private lock-screen previews.
+
+## 51. Privacy and security
+
+- Private two-person workspace.
+- No public registration.
+- No advertisements.
+- Encrypted private messaging.
+- Encrypted sensitive records.
+- Independent data ownership.
+- Consent-based information sharing.
+- Separate health permissions.
+- Separate location permissions.
+- Journal privacy controls.
+- Financial privacy controls.
+- Photograph privacy controls.
+- Read-receipt controls.
+- Consent expiration.
+- Consent reconfirmation.
+- Consent history.
+- Sensitive-data access history.
+- Privacy dashboard.
+- Hidden private vault.
+- Encrypted document vault.
+- Vault PIN.
+- Biometric vault access.
+- Automatic app locking.
+- App-switcher preview protection.
+- Screen-capture restrictions where supported.
+- Clipboard protection where supported.
+- Sensitive metadata stripping.
+- Private media storage.
+- Secure document sharing.
+- Passport storage.
+- ID document storage.
+- Ticket storage.
+- Insurance document storage.
+- Document expiration reminders.
+- Personal data export.
+- Shared data export.
+- Data deletion.
+- Trash and recovery.
+- Account deletion.
+- Couple workspace separation.
+- Encrypted portable backups.
+
+## 52. Online and offline functionality
+
+- Online mode.
+- Offline mode.
+- Offline application access.
+- Offline message reading.
+- Offline message composition.
+- Offline voice recording.
+- Offline audio playback for downloaded recordings.
+- Offline journal editing.
+- Offline quiz answering.
+- Offline period tracking.
+- Offline mood updates.
+- Offline widget editing.
+- Offline pet interactions.
+- Offline relationship counter.
+- Offline calendar access.
+- Offline task management.
+- Offline travel documents.
+- Offline memories.
+- Offline local notifications.
+- Automatic offline downloads.
+- Pending synchronization indicator.
+- Synchronization status.
+- Automatic reconnection.
+- Automatic data synchronization.
+- Manual synchronization.
+- Failed upload retry.
+- Resumable file uploads.
+- Duplicate prevention.
+- Conflict resolution.
+- Low-data mode.
+- Battery-saving mode.
+- Storage manager.
+- Optional nearby Wi-Fi file sharing.
+- Connection diagnostics.
+- Portable offline archive.
+- Backup and restore.
+- Database portability.
+
+## 53. Multilingual support
+
+- English.
+- French.
+- Arabic.
+- Moroccan Darija.
+- Independent language selection.
+- Right-to-left interface.
+- Arabic fonts.
+- Translated quizzes.
+- Translated daily questions.
+- Translated notifications.
+- In-chat translation.
+- Localized date formatting.
+- Localized currency formatting.
+- Darija spelling normalization.
+- Arabizi recognition.
+- Fuzzy multilingual search.
+- Original message preservation.
+
+## 54. Accessibility and application experience
+
+- Android application.
+- iOS application.
+- Web application.
+- Installable PWA.
+- Mobile-first interface.
+- Tablet support.
+- Desktop support.
+- Responsive layouts.
+- Global search.
+- Screen-reader support.
+- Accessible contrast.
+- Adjustable text size.
+- Keyboard navigation.
+- Reduced-motion mode.
+- Accessible untimed games.
+- Loading animations.
+- Skeleton loading screens.
+- Offline indicators.
+- Error recovery.
+- Native share shortcuts.
+- Siri and platform shortcuts.
+- Application update notifications.
+- Signed APK updates.
+- Customizable navigation.
