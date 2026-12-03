@@ -157,19 +157,14 @@ fun UniverseTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                // Instant 1-tap Idriss <-> Imane switcher
-                FilledTonalButton(
-                    onClick = { onSwitchPartner(viewer.partner()) },
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                    modifier = Modifier
-                        .heightIn(min = 40.dp)
-                        .testTag("partner_switch_button")
+                // The signed-in account's own profile only; switching profiles is removed.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.heightIn(min = 40.dp).testTag("current_profile_chip")
                 ) {
                     PartnerAvatar(user = viewer, size = 22.dp)
                     Spacer(Modifier.width(6.dp))
                     Text(viewer.displayName, style = MaterialTheme.typography.labelMedium)
-                    Spacer(Modifier.width(4.dp))
-                    Icon(Icons.Filled.SwapHoriz, contentDescription = "Switch partner profile", modifier = Modifier.size(16.dp))
                 }
 
                 Box {

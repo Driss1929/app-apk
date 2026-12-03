@@ -24,6 +24,12 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.aistudio.i2universe.domain.*
 import com.aistudio.i2universe.firebase.AuthScreen
+import com.aistudio.i2universe.firebase.fingerprintLoginEnabled
+import com.aistudio.i2universe.update.fetchUpdateInfo
+import com.aistudio.i2universe.update.showUpdateDialogIfNewer
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.aistudio.i2universe.ui.components.canUseBiometrics
 import com.aistudio.i2universe.firebase.configureAppCheck
 import com.aistudio.i2universe.ui.components.AiCompanionDialog
 import com.aistudio.i2universe.ui.components.AppLockGateOverlay
@@ -57,15 +63,28 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         configureAppCheck(this, intent)
         NotificationHelper.ensureChannels(this)
+        lifecycleScope.launch {
+            fetchUpdateInfo()?.let { showUpdateDialogIfNewer(this@MainActivity, it) }
+        }
         enableEdgeToEdge()
         val app = application as I2UniverseApplication
         setContent {
             val auth = remember { Firebase.auth }
-            var currentUid by remember { mutableStateOf(auth.currentUser?.uid) }
+            // With fingerprint sign-in on, a saved session must be confirmed on the login screen first.
+            var fingerprintGate by remember {
+                mutableStateOf(
+                    fingerprintLoginEnabled(this) &&
+                        canUseBiometrics(this) &&
+                        auth.currentUser != null
+                )
+            }
+            var currentUid by remember {
+                mutableStateOf(if (fingerprintGate) null else auth.currentUser?.uid)
+            }
 
             DisposableEffect(auth) {
                 val listener = FirebaseAuth.AuthStateListener { fa ->
-                    currentUid = fa.currentUser?.uid
+                    if (!fingerprintGate) currentUid = fa.currentUser?.uid
                 }
                 auth.addAuthStateListener(listener)
                 onDispose { auth.removeAuthStateListener(listener) }
@@ -74,7 +93,10 @@ class MainActivity : FragmentActivity() {
             val uid = currentUid
             if (uid == null) {
                 I2UniverseTheme {
-                    AuthScreen(onAuthSuccess = { currentUid = auth.currentUser?.uid })
+                    AuthScreen(onAuthSuccess = {
+                        fingerprintGate = false
+                        currentUid = auth.currentUser?.uid
+                    })
                 }
             } else {
                 key(uid) {

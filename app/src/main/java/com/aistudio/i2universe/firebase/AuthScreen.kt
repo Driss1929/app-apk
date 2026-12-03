@@ -67,6 +67,47 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.TextButton
+import androidx.fragment.app.FragmentActivity
+import com.aistudio.i2universe.ui.components.canUseBiometrics
+import com.aistudio.i2universe.ui.components.promptBiometricUnlock
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.foundation.text.KeyboardOptions
+
+/**
+ * Username and password accounts. Firebase Auth needs an email, so each
+ * username maps to a fixed internal address on a domain that never receives mail.
+ */
+internal const val USERNAME_EMAIL_DOMAIN = "i2universe.app"
+
+internal fun usernameToEmail(username: String): String =
+    "${username.trim().lowercase()}@$USERNAME_EMAIL_DOMAIN"
+
+private const val AUTH_PREFS_NAME = "i2_auth_prefs"
+private const val KEY_FINGERPRINT_LOGIN = "fingerprint_login"
+
+/** Whether the device should ask for a fingerprint before reusing a saved session. */
+internal fun fingerprintLoginEnabled(context: Context): Boolean = try {
+    context.getSharedPreferences(AUTH_PREFS_NAME, Context.MODE_PRIVATE)
+        .getBoolean(KEY_FINGERPRINT_LOGIN, false)
+} catch (e: Exception) {
+    false
+}
+
+internal fun setFingerprintLoginEnabled(context: Context, enabled: Boolean) {
+    try {
+        context.getSharedPreferences(AUTH_PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_FINGERPRINT_LOGIN, enabled)
+            .apply()
+    } catch (e: Exception) {
+        Log.w("Auth", "Could not save fingerprint preference: ${e.javaClass.simpleName}")
+    }
+}
 
 fun attemptAutoSignIn(
     context: Context,
@@ -177,8 +218,25 @@ fun AuthScreen(
     var checkingSilent by remember { mutableStateOf(true) }
     var isSigningIn by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var rememberFingerprint by remember { mutableStateOf(fingerprintLoginEnabled(context)) }
+    val activity = context as? FragmentActivity
+    // A saved session plus fingerprint sign-in means: confirm with the fingerprint, do not auto-enter.
+    var awaitingFingerprint by remember {
+        mutableStateOf(
+            fingerprintLoginEnabled(context) &&
+                canUseBiometrics(context) &&
+                activity != null &&
+                Firebase.auth.currentUser != null
+        )
+    }
 
     LaunchedEffect(Unit) {
+        if (awaitingFingerprint) {
+            checkingSilent = false
+            return@LaunchedEffect
+        }
         attemptAutoSignIn(
             context = context,
             credentialManager = credentialManager,
@@ -307,6 +365,100 @@ fun AuthScreen(
                     }
                 }
 
+                if (awaitingFingerprint && activity != null) {
+                    Button(
+                        onClick = {
+                            errorMessage = null
+                            promptBiometricUnlock(
+                                activity = activity,
+                                title = "Unlock I² Universe",
+                                subtitle = "Confirm your fingerprint to continue",
+                                onSuccess = {
+                                    awaitingFingerprint = false
+                                    onAuthSuccess()
+                                },
+                                onError = { msg -> errorMessage = msg }
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .testTag("fingerprint_unlock_button")
+                    ) {
+                        Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Unlock with fingerprint", fontWeight = FontWeight.SemiBold)
+                    }
+                    TextButton(onClick = { awaitingFingerprint = false }) {
+                        Text("Use username and password instead")
+                    }
+                }
+                OutlinedTextField(
+                    value = username,
+                    onValueChange = { username = it },
+                    label = { Text("Username") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    enabled = !isSigningIn && !checkingSilent,
+                    modifier = Modifier.fillMaxWidth().testTag("username_field")
+                )
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    label = { Text("Password") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    enabled = !isSigningIn && !checkingSilent,
+                    modifier = Modifier.fillMaxWidth().testTag("password_field")
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(
+                        checked = rememberFingerprint,
+                        onCheckedChange = { rememberFingerprint = it },
+                        enabled = canUseBiometrics(context) && !isSigningIn && !checkingSilent,
+                        modifier = Modifier.testTag("fingerprint_opt_in")
+                    )
+                    Text(
+                        "Use fingerprint for next sign-in",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Button(
+                    onClick = {
+                        errorMessage = null
+                        if (username.isBlank() || password.isBlank()) {
+                            errorMessage = "Enter your username and password."
+                            return@Button
+                        }
+                        isSigningIn = true
+                        scope.launch {
+                            try {
+                                Firebase.auth.signInWithEmailAndPassword(
+                                    usernameToEmail(username),
+                                    password
+                                ).await()
+                                setFingerprintLoginEnabled(context, rememberFingerprint && canUseBiometrics(context))
+                                isSigningIn = false
+                                onAuthSuccess()
+                            } catch (e: Exception) {
+                                isSigningIn = false
+                                errorMessage = "Sign-in failed. Check your username and password."
+                                Log.w("Auth", "Password sign-in failed: ${e.javaClass.simpleName}")
+                            }
+                        }
+                    },
+                    enabled = !isSigningIn && !checkingSilent,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .testTag("password_sign_in_button")
+                ) {
+                    Text("Sign in", fontWeight = FontWeight.SemiBold)
+                }
                 Button(
                     onClick = {
                         errorMessage = null

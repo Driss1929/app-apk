@@ -316,10 +316,6 @@ private fun SealedWaitingView(
         Spacer(Modifier.height(8.dp))
         Text(desc, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(20.dp))
-        Button(onClick = onSwitchToPartner, modifier = Modifier.fillMaxWidth().testTag("switch_to_partner_quiz_btn")) {
-            Text("Pass Phone / Switch to ${partner.displayName}")
-        }
-        Spacer(Modifier.height(8.dp))
         OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(backLabel) }
     }
 }

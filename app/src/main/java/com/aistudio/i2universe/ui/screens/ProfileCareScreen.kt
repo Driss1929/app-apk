@@ -59,8 +59,22 @@ fun ProfileCareScreen(
     viewModel: UniverseViewModel
 ) {
     var subTab by remember { mutableStateOf("cycle") }
+    val signOutContext = androidx.compose.ui.platform.LocalContext.current
+    val signOutScope = androidx.compose.runtime.rememberCoroutineScope()
+    val signOutCredentials = androidx.compose.runtime.remember(signOutContext) {
+        androidx.credentials.CredentialManager.create(signOutContext)
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.End
+        ) {
+            OutlinedButton(
+                onClick = { signOutFromUniverse(signOutCredentials, signOutScope) },
+                modifier = Modifier.testTag("profile_sign_out_btn")
+            ) { Text("Sign out") }
+        }
         SubTabStrip(
             tabs = listOf(
                 "cycle" to "Cycle & Care",
