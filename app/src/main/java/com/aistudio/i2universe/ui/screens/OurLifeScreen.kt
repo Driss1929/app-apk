@@ -54,116 +54,12 @@ fun OurLifeScreen(
 
         when (subTab) {
             "feed" -> FeedAndStoriesTab(uiState, viewModel)
-            "memories" -> MemoriesAndRitualTab(uiState, viewModel)
+            "memories" -> MemoriesTab(uiState, viewModel)
             "journals" -> JournalTab(uiState, viewModel)
             "capsules" -> TimeCapsulesTab(uiState, viewModel)
             "encyclopedia" -> EncyclopediaTab(uiState, viewModel)
             "vault" -> VaultTab(uiState, viewModel)
             "extras" -> JarCouponsWrappedTab(uiState, viewModel)
-        }
-    }
-}
-
-@Composable
-private fun MemoriesAndRitualTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
-    var title by remember { mutableStateOf("") }
-    var caption by remember { mutableStateOf("") }
-    var location by remember { mutableStateOf("") }
-    var pickedPhoto by remember { mutableStateOf<String?>(null) }
-    var ritualCaption by remember { mutableStateOf("") }
-    var ritualPhoto by remember { mutableStateOf<String?>(null) }
-
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val photoScope = rememberCoroutineScope()
-    // Keep private copies: picker links expire after a restart.
-    val memPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) photoScope.launch {
-            pickedPhoto = com.aistudio.i2universe.ui.components.MediaImport.importImage(context, uri)
-                ?: run { viewModel.showBanner("That photo couldn't be added."); null }
-        }
-    }
-    val ritualPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) photoScope.launch {
-            ritualPhoto = com.aistudio.i2universe.ui.components.MediaImport.importImage(context, uri)
-                ?: run { viewModel.showBanner("That photo couldn't be added."); null }
-        }
-    }
-
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            val today = LocalDate.now().toString()
-            val todayRitual = uiState.raw.photoRituals.firstOrNull { it.dateKey == today }
-            WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                SectionHeader("Photo of the Day", "Today's prompt: Capture something that feels peaceful")
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { ritualPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                        Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(if (ritualPhoto == null) "Pick Photo" else "Photo Ready")
-                    }
-                    OutlinedTextField(ritualCaption, { ritualCaption = it }, label = { Text("Caption") }, singleLine = true, modifier = Modifier.weight(1f))
-                }
-                Spacer(Modifier.height(6.dp))
-                Button(
-                    onClick = {
-                        viewModel.repo.submitPhotoRitual(uiState.viewer, "Capture something peaceful", ritualPhoto.orEmpty(), ritualCaption)
-                        viewModel.sharePhotos(context, listOfNotNull(ritualPhoto))
-                        ritualCaption = ""; ritualPhoto = null
-                    },
-                    enabled = ritualPhoto != null || ritualCaption.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Post Today's Ritual") }
-                todayRitual?.submissions?.forEach { (who, sub) ->
-                    Spacer(Modifier.height(6.dp))
-                    Text("${who.displayName}: ${sub.caption}", style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
-
-        item {
-            WarmElevatedCard {
-                SectionHeader("New Memory")
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(title, { title = it }, label = { Text("Memory Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(caption, { caption = it }, label = { Text("Story / Caption") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(location, { location = it }, label = { Text("City / Spot") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = { memPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                        Text(if (pickedPhoto == null) "Attach Photo" else "Photo Selected")
-                    }
-                    Button(
-                        onClick = {
-                            viewModel.repo.addMemory(uiState.viewer, title, caption, LocalDate.now().toString(), location, pickedPhoto)
-                            viewModel.sharePhotos(context, listOfNotNull(pickedPhoto))
-                            title = ""; caption = ""; location = ""; pickedPhoto = null
-                        },
-                        enabled = title.isNotBlank(),
-                        modifier = Modifier.weight(1f)
-                    ) { Text("Save Memory") }
-                }
-            }
-        }
-
-        items(uiState.raw.memories, key = { it.id }) { m ->
-            WarmElevatedCard {
-                if (!m.imageUri.isNullOrBlank()) {
-                    com.aistudio.i2universe.ui.components.SyncedImage(
-                        uri = m.imageUri,
-                        contentDescription = m.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(14.dp)),
-                        fetch = { viewModel.ensurePhoto(context, it) }
-                    )
-                    Spacer(Modifier.height(8.dp))
-                }
-                Text(m.title, style = MaterialTheme.typography.titleMedium)
-                if (m.caption.isNotBlank()) Text(m.caption, style = MaterialTheme.typography.bodyMedium)
-                Text("${m.dateKey} • ${m.locationLabel.ifBlank { "Together" }} • By ${m.authorUsername.displayName}", style = MaterialTheme.typography.labelSmall)
-            }
         }
     }
 }
