@@ -527,6 +527,23 @@ private fun AuditAndBackupTab(uiState: UniverseUiState, viewModel: UniverseViewM
                         modifier = Modifier.weight(1f).testTag("sign_out_btn")
                     ) { Text("Sign Out") }
                 }
+                Spacer(Modifier.height(8.dp))
+                var confirmRestore by remember { mutableStateOf(false) }
+                OutlinedButton(
+                    onClick = { confirmRestore = true },
+                    modifier = Modifier.fillMaxWidth().testTag("restore_cloud_btn")
+                ) { Text("Restore from cloud") }
+                if (confirmRestore) {
+                    AlertDialog(
+                        onDismissRequest = { confirmRestore = false },
+                        title = { Text("Restore from cloud?") },
+                        text = { Text("This replaces everything on this phone with the last copy saved to your shared space. Use it after reinstalling or if data went missing.") },
+                        confirmButton = {
+                            TextButton(onClick = { confirmRestore = false; viewModel.restoreFromCloud() }) { Text("Restore") }
+                        },
+                        dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text("Cancel") } }
+                    )
+                }
                 Spacer(Modifier.height(10.dp))
                 Text("Pair with Partner's Workspace", style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(4.dp))

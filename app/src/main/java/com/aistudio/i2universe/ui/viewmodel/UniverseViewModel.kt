@@ -313,10 +313,32 @@ class UniverseViewModel(
         syncCurrentWorkspaceNow(quiet = true)
     }
 
+    /** True when this phone holds no personal content (fresh install or cleared data). */
+    private fun looksFresh(s: UniverseState): Boolean =
+        s.messages.isEmpty() && s.feedPosts.isEmpty() && s.memories.isEmpty() &&
+            s.journals.isEmpty() && s.cyclePeriods.isEmpty() && s.stories.isEmpty()
+
+    /** Replaces this phone's data with the copy saved in the shared cloud space. */
+    fun restoreFromCloud() {
+        val ws = (cloudSyncFlow.value as? CloudSyncStatus.Synced)?.workspace
+        val payload = ws?.snapshotPayload
+        when {
+            ws == null -> _banner.value = "Not connected to your shared space yet."
+            payload.isNullOrBlank() -> _banner.value = "No cloud copy found to restore."
+            repo.importPortableBackupJson(payload) -> _banner.value = "Restored from your cloud copy."
+            else -> _banner.value = "The cloud copy couldn't be read. Nothing was changed."
+        }
+    }
+
     fun syncCurrentWorkspaceNow(quiet: Boolean = false) {
         val synced = cloudSyncFlow.value as? CloudSyncStatus.Synced ?: return
         val ws = synced.workspace ?: return
         if (ws.id.isBlank()) return
+        // Never let an empty phone overwrite a real cloud copy.
+        if (looksFresh(repo.state.value) && !ws.snapshotPayload.isNullOrBlank()) {
+            if (!quiet) _banner.value = "This phone looks empty. Restore from cloud first, so your saved data isn't overwritten."
+            return
+        }
         viewModelScope.launch {
             val s = repo.state.value
             val backupJson = repo.exportPortableBackupJson()

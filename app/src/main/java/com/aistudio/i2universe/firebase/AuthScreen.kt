@@ -464,46 +464,8 @@ fun AuthScreen(
                         .height(52.dp)
                         .testTag("password_sign_in_button")
                 ) {
-                    Text("Sign in", fontWeight = FontWeight.SemiBold)
-                }
-                Button(
-                    onClick = {
-                        errorMessage = null
-                        isSigningIn = true
-                        onGoogleSignInClicked(
-                            context = context,
-                            credentialManager = credentialManager,
-                            onAuthSuccess = {
-                                isSigningIn = false
-                                onAuthSuccess()
-                            },
-                            onAuthError = { msg ->
-                                isSigningIn = false
-                                errorMessage = msg
-                            },
-                            scope = scope,
-                            onAuthCancelled = { isSigningIn = false }
-                        )
-                    },
-                    enabled = !isSigningIn && !checkingSilent,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("google_sign_in_button")
-                ) {
-                    if (isSigningIn || checkingSilent) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(22.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            strokeWidth = 2.dp
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Text(if (checkingSilent) "Checking Google session..." else "Signing in...")
-                    } else {
-                        Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Sign in with Google", fontWeight = FontWeight.SemiBold)
-                    }
+                    if (isSigningIn) CircularProgressIndicator(modifier = Modifier.size(22.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
+                    else Text("Sign in", fontWeight = FontWeight.SemiBold)
                 }
             }
         }

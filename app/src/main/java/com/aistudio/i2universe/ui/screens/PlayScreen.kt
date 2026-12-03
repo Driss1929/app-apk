@@ -29,15 +29,15 @@ fun PlayScreen(
     onOpenChapter: (Int) -> Unit,
     onOpenFinalReport: () -> Unit
 ) {
-    var subTab by remember { mutableStateOf("journey") }
+    var subTab by remember { mutableStateOf("today") }
     val allTabs = buildList {
-        add("journey" to "50 Chapters")
-        add("daily" to "Daily")
+        add("today" to "Today")
+        add("journey" to "Journey")
         if (uiState.experienceMode != ExperienceMode.SIMPLE) {
             add("games" to "Games")
             add("court" to "Love Court")
             add("pet" to "Pet & Home")
-            add("36q" to "36Q & Swipes")
+            add("36q" to "36 Questions")
         }
     }
 
@@ -50,168 +50,12 @@ fun PlayScreen(
         )
 
         when (subTab) {
-            "journey" -> JourneyTab(uiState, onOpenChapter, onOpenFinalReport)
-            "daily" -> DailyAndChallengesTab(uiState, viewModel)
+            "today" -> PlayTodayTab(uiState, viewModel, onOpenChapter)
+            "journey" -> JourneyPathTab(uiState, onOpenChapter, onOpenFinalReport)
             "games" -> GamesTab(uiState, viewModel)
             "court" -> LoveCourtTab(uiState, viewModel)
             "pet" -> PetAndHomeTab(uiState, viewModel)
             "36q" -> Questions36AndSwipeTab(uiState, viewModel)
-        }
-    }
-}
-
-@Composable
-private fun JourneyTab(
-    uiState: UniverseUiState,
-    onOpenChapter: (Int) -> Unit,
-    onOpenFinalReport: () -> Unit
-) {
-    val completed = uiState.raw.chapterProgress.values.count { it.resultsUnlocked }
-    val copy = uiState.lang
-
-    LazyColumn(
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            WarmElevatedCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Journey", style = MaterialTheme.typography.headlineSmall)
-                        Text("$completed / 50 Chapters Completed • 1,540 total prompts", style = MaterialTheme.typography.bodySmall)
-                    }
-                    FilledTonalButton(onClick = onOpenFinalReport, modifier = Modifier.testTag("open_final_report_btn")) {
-                        Icon(Icons.Filled.Assessment, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Final Report")
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { (completed / 50f).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        }
-
-        items(uiState.chapters, key = { it.chapterNumber }) { ch ->
-            val prog = uiState.raw.chapterProgress[ch.chapterNumber] ?: ChapterProgress(
-                chapterNumber = ch.chapterNumber,
-                isUnlocked = ch.chapterNumber == 1
-            )
-            val title = pickText(copy, ch.titleEn, ch.titleFr, ch.titleDarija)
-            val sub = pickText(copy, ch.subtitleEn, ch.subtitleFr, ch.subtitleDarija)
-            val myDone = if (uiState.viewer == PartnerUsername.IDRISS) prog.idrissCompleted else prog.imaneCompleted
-            val badge = when {
-                prog.resultsUnlocked -> "✅ Comparison Ready"
-                myDone -> "⏳ Waiting for ${uiState.partner.displayName}"
-                prog.isUnlocked -> "✨ Unlocked"
-                else -> "🔒 Locked"
-            }
-
-            WarmElevatedCard(
-                onClick = if (prog.isUnlocked) ({ onOpenChapter(ch.chapterNumber) }) else null
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Chapter ${ch.chapterNumber} • $title", style = MaterialTheme.typography.titleMedium)
-                        Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    if (prog.isUnlocked) {
-                        FilledTonalButton(
-                            onClick = { onOpenChapter(ch.chapterNumber) },
-                            modifier = Modifier.testTag("open_chapter_${ch.chapterNumber}")
-                        ) {
-                            Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text(if (prog.resultsUnlocked) "Report" else if (myDone) "Status" else "Start")
-                        }
-                    } else {
-                        Icon(Icons.Filled.Lock, contentDescription = "Locked chapter", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                Spacer(Modifier.height(6.dp))
-                PillBadge(text = badge)
-            }
-        }
-    }
-}
-
-@Composable
-private fun DailyAndChallengesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
-    val todayKey = LocalDate.now().toString()
-    val dailyQ = uiState.currentDailyQuestion
-    val dailyMap = uiState.raw.dailyAnswers[todayKey].orEmpty()
-    val myDaily = dailyMap[uiState.viewer]
-    val partnerDaily = dailyMap[uiState.partner]
-    var answerInput by remember { mutableStateOf("") }
-
-    LazyColumn(
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        item {
-            WarmElevatedCard {
-                SectionHeader("Question of the Day", "Pool of 370 prompts • Revealed once both answer")
-                Spacer(Modifier.height(8.dp))
-                if (dailyQ != null) {
-                    Text(
-                        pickText(uiState.lang, dailyQ.promptEn, dailyQ.promptFr, dailyQ.promptDarija),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                if (myDaily.isNullOrBlank()) {
-                    OutlinedTextField(answerInput, { answerInput = it }, label = { Text("Your reflection") }, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = { viewModel.repo.submitDailyAnswer(uiState.viewer, todayKey, answerInput); answerInput = "" },
-                        enabled = answerInput.isNotBlank(),
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Seal My Daily Answer") }
-                } else {
-                    Text("Your answer: $myDaily", style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(6.dp))
-                    if (!partnerDaily.isNullOrBlank()) {
-                        Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
-                            Text("${uiState.partner.displayName}: $partnerDaily", modifier = Modifier.padding(12.dp))
-                        }
-                    } else {
-                        Text("🔒 ${uiState.partner.displayName}'s answer unlocks when both submit today.", style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-        }
-
-        item {
-            val chall = uiState.currentChallenge
-            val doneList = chall?.let { uiState.raw.completedChallenges[it.challengeKey].orEmpty() }.orEmpty()
-            WarmElevatedCard {
-                SectionHeader("Today's Challenge", "370 gentle relationship dares")
-                Spacer(Modifier.height(8.dp))
-                if (chall != null) {
-                    Text(pickText(uiState.lang, chall.titleEn, chall.titleFr, chall.titleDarija), style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(4.dp))
-                    Text(pickText(uiState.lang, chall.promptEn, chall.promptFr, chall.promptDarija), style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(10.dp))
-                    val mineDone = uiState.viewer in doneList
-                    Button(
-                        onClick = { viewModel.repo.toggleChallengeCompletion(uiState.viewer, chall.challengeKey) },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(if (mineDone) "✅ Completed by ${uiState.viewer.displayName}" else "Mark Done (+12 XP)")
-                    }
-                }
-            }
         }
     }
 }
