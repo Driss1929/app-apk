@@ -457,7 +457,6 @@ private fun ConsentMatrixTab(uiState: UniverseUiState, viewModel: UniverseViewMo
             add(Triple("Availability Status Visibility", consent.availabilityVisibility) { v: Boolean -> consent.copy(availabilityVisibility = v) })
             add(Triple("Chat Read Receipts", consent.readReceipts) { v: Boolean -> consent.copy(readReceipts = v) })
             add(Triple("Emergency Card Visible to Partner", consent.emergencyCardVisible) { v: Boolean -> consent.copy(emergencyCardVisible = v) })
-            add(Triple("Optional Gemini AI Assistant", consent.aiAssistant) { v: Boolean -> consent.copy(aiAssistant = v) })
             if (viewer == PartnerUsername.IMANE) {
                 add(Triple("Share Cycle Phase with Idriss", consent.cyclePhase) { v: Boolean -> consent.copy(cyclePhase = v) })
                 add(Triple("Share Next Window Estimate", consent.cycleNextPeriod) { v: Boolean -> consent.copy(cycleNextPeriod = v) })
@@ -479,11 +478,6 @@ private fun ConsentMatrixTab(uiState: UniverseUiState, viewModel: UniverseViewMo
                         checked = currentVal,
                         onCheckedChange = { newVal ->
                             viewModel.repo.updateConsent(viewer, updater(newVal), "$label -> $newVal")
-                            if (label == "Optional Gemini AI Assistant") {
-                                scope.launch {
-                                    viewModel.cloudRepo.updateUserSettings(aiConsentEnabled = newVal)
-                                }
-                            }
                         },
                         modifier = Modifier.testTag("consent_switch_${label.lowercase().replace(' ', '_')}")
                     )

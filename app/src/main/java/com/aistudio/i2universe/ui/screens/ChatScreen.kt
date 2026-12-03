@@ -457,10 +457,6 @@ fun ChatScreen(
             onSave = { repo.toggleMessageFlag(viewer, target.id, "bookmark") },
             onEdit = { editTarget = target },
             onHistory = { historyTarget = target },
-            onTranslate = {
-                val targetLang = if (uiState.lang == LanguageCode.FR) "French" else "English"
-                viewModel.translateChatMessageWithAi(target, targetLang)
-            },
             onHide = { repo.toggleMessageFlag(viewer, target.id, "delete_for_me") },
             onUnsend = { repo.toggleMessageFlag(viewer, target.id, "delete_everyone") }
         )

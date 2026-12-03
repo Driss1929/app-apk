@@ -46,7 +46,6 @@ fun HomeScreen(
     onOpenChapter: (Int) -> Unit,
     onOpenPlay: () -> Unit,
     onOpenSearch: () -> Unit = {},
-    onOpenAi: () -> Unit = {},
     onOpenCalmStudio: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -221,15 +220,6 @@ fun HomeScreen(
                             Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text("Search", style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                        }
-                        FilledTonalButton(
-                            onClick = onOpenAi,
-                            modifier = Modifier.weight(1f).testTag("home_open_ai_btn"),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
-                        ) {
-                            Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("AI Spark", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                         }
                         FilledTonalButton(
                             onClick = onOpenCalmStudio,

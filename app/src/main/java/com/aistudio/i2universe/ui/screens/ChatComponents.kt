@@ -283,7 +283,6 @@ fun MessageActionSheet(
     onSave: () -> Unit,
     onEdit: () -> Unit,
     onHistory: () -> Unit,
-    onTranslate: () -> Unit,
     onHide: () -> Unit,
     onUnsend: () -> Unit
 ) {
@@ -321,7 +320,6 @@ fun MessageActionSheet(
                 SheetAction(Icons.Filled.PushPin, if (msg.pinned) "Unpin" else "Pin") { go(onPin) }
                 SheetAction(Icons.Filled.Bookmark, if (viewer in msg.bookmarkedBy) "Remove from saved" else "Save") { go(onSave) }
                 if (isMine && msg.kind == "text") SheetAction(Icons.Filled.Edit, "Edit") { go(onEdit) }
-                if (msg.kind == "text") SheetAction(Icons.Filled.Translate, "Translate") { go(onTranslate) }
                 if (msg.editHistory.isNotEmpty()) SheetAction(Icons.Filled.History, "Edit history") { go(onHistory) }
             }
             SheetAction(Icons.Filled.VisibilityOff, "Hide for me") { go(onHide) }

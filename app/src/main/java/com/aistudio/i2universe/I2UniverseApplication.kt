@@ -4,7 +4,6 @@ import android.app.Application
 import com.aistudio.i2universe.data.AppDatabase
 import com.aistudio.i2universe.data.AssetContentLoader
 import com.aistudio.i2universe.data.UniverseRepository
-import com.aistudio.i2universe.firebase.CoupleAiRepository
 import com.aistudio.i2universe.firebase.FirestoreCoupleRepository
 
 class I2UniverseApplication : Application() {
@@ -21,7 +20,4 @@ class I2UniverseApplication : Application() {
         FirestoreCoupleRepository(this)
     }
 
-    val aiRepository: CoupleAiRepository by lazy {
-        CoupleAiRepository()
-    }
 }

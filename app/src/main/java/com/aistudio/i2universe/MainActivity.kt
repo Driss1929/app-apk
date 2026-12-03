@@ -32,7 +32,6 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import com.aistudio.i2universe.ui.components.canUseBiometrics
 import com.aistudio.i2universe.firebase.configureAppCheck
-import com.aistudio.i2universe.ui.components.AiCompanionDialog
 import com.aistudio.i2universe.ui.components.AppLockGateOverlay
 import com.aistudio.i2universe.ui.components.ConnectionWellnessDialog
 import com.aistudio.i2universe.ui.components.EmergencyAlarmOverlay
@@ -106,7 +105,6 @@ class MainActivity : FragmentActivity() {
                         factory = UniverseViewModel.Factory(
                             repo = app.repository,
                             cloudRepo = app.firestoreRepository,
-                            aiRepo = app.aiRepository,
                             currentUid = uid
                         )
                     )
@@ -256,7 +254,6 @@ private fun MainShellScreen(
 ) {
     var activeHub by remember { mutableStateOf(MainHub.HOME) }
     var showSearchDialog by remember { mutableStateOf(false) }
-    var showAiDialog by remember { mutableStateOf(false) }
     var showCalmDialog by remember { mutableStateOf(false) }
     val copy = uiCopyFor(uiState.lang)
 
@@ -377,7 +374,6 @@ private fun MainShellScreen(
                                     onOpenChapter = onOpenChapter,
                                     onOpenPlay = { activeHub = MainHub.PLAY },
                                     onOpenSearch = { showSearchDialog = true },
-                                    onOpenAi = { showAiDialog = true },
                                     onOpenCalmStudio = { showCalmDialog = true }
                                 )
                                 MainHub.CHAT -> ChatScreen(uiState = uiState, viewModel = viewModel)
@@ -403,13 +399,6 @@ private fun MainShellScreen(
             uiState = uiState,
             onDismiss = { showSearchDialog = false },
             onOpenChapter = { chNum -> onOpenChapter(chNum) }
-        )
-    }
-    if (showAiDialog) {
-        AiCompanionDialog(
-            uiState = uiState,
-            viewModel = viewModel,
-            onDismiss = { showAiDialog = false }
         )
     }
     if (showCalmDialog) {

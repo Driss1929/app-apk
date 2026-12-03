@@ -351,7 +351,7 @@ fun AuthScreen(
                     ) {
                         Icon(Icons.Filled.VerifiedUser, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Text(
-                            "Consent-first privacy: GPS, cycle details, secret gifts & Gemini AI stay off until you explicitly opt in.",
+                            "Private by default: location, cycle details and secret gifts stay off until you choose to share them.",
                             style = MaterialTheme.typography.labelMedium
                         )
                     }

@@ -13,8 +13,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.aistudio.i2universe.data.UniverseRepository
 import com.aistudio.i2universe.domain.*
-import com.aistudio.i2universe.firebase.AiUiState
-import com.aistudio.i2universe.firebase.CoupleAiRepository
 import com.aistudio.i2universe.firebase.CoupleWorkspaceDoc
 import com.aistudio.i2universe.firebase.FirestoreCoupleRepository
 import com.aistudio.i2universe.firebase.UserAccountDoc
@@ -67,15 +65,13 @@ data class UniverseUiState(
     val statusBanner: String? = null,
     val cloudSyncStatus: CloudSyncStatus = CloudSyncStatus.Loading,
     val cloudWakeEvents: List<WakeEventDoc> = emptyList(),
-    val activeIncomingAlarm: WakeAlarmEvent? = null,
-    val aiUiState: AiUiState = AiUiState.Idle
+    val activeIncomingAlarm: WakeAlarmEvent? = null
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class UniverseViewModel(
     val repo: UniverseRepository,
     val cloudRepo: FirestoreCoupleRepository,
-    val aiRepo: CoupleAiRepository,
     val currentUid: String
 ) : ViewModel() {
 
@@ -151,9 +147,8 @@ class UniverseViewModel(
         primaryStateFlow,
         audioMetaFlow,
         cloudSyncFlow,
-        cloudWakeFlow,
-        aiRepo.aiState
-    ) { slice, audioMeta, cloudStatus, cloudWakes, aiState ->
+        cloudWakeFlow
+    ) { slice, audioMeta, cloudStatus, cloudWakes ->
         val raw = slice.raw
         val viewer = raw.activeViewer
         val partner = viewer.partner()
@@ -211,8 +206,7 @@ class UniverseViewModel(
             statusBanner = slice.banner,
             cloudSyncStatus = cloudStatus,
             cloudWakeEvents = cloudWakes,
-            activeIncomingAlarm = incomingAlarm,
-            aiUiState = aiState
+            activeIncomingAlarm = incomingAlarm
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), UniverseUiState())
 
@@ -352,48 +346,6 @@ class UniverseViewModel(
             val res = cloudRepo.joinWorkspaceWithInvite(workspaceId, inviteCode, existingMembers)
             res.onSuccess { _banner.value = "Joined partner workspace!" }
             res.onFailure { e -> _banner.value = "Join failed: ${e.localizedMessage}" }
-        }
-    }
-
-    // ==================== GEMINI AI LOGIC FEATURES (OPT-IN GATED) ====================
-
-    fun requestAiCompanion(featureTag: String, prompt: String) {
-        val viewer = repo.state.value.activeViewer
-        val consented = repo.state.value.consents[viewer]?.aiAssistant == true
-        if (!consented) {
-            _banner.value = "Enable Optional AI Assistant in Privacy Matrix first."
-            return
-        }
-        viewModelScope.launch {
-            aiRepo.generateStreamingResponse(featureTag, prompt)
-        }
-    }
-
-    fun requestAiStructuredDateIdea(contextHint: String) {
-        val viewer = repo.state.value.activeViewer
-        val consented = repo.state.value.consents[viewer]?.aiAssistant == true
-        if (!consented) {
-            _banner.value = "Enable Optional AI Assistant in Privacy Matrix first."
-            return
-        }
-        viewModelScope.launch {
-            aiRepo.generateStructuredDateIdea(contextHint)
-        }
-    }
-
-    fun translateChatMessageWithAi(msg: ChatMessage, targetLanguage: String) {
-        val viewer = repo.state.value.activeViewer
-        val consented = repo.state.value.consents[viewer]?.aiAssistant == true
-        if (!consented) {
-            _banner.value = "Turn on 'Optional AI Assistant' in Care & Privacy to translate messages."
-            return
-        }
-        viewModelScope.launch {
-            val prompt = "Translate this message accurately into $targetLanguage (preserve tone and warmth; return only the translated text): \"${msg.body}\""
-            val res = aiRepo.generateStreamingResponse("chat_translate_${msg.id}", prompt)
-            res.onSuccess { translated ->
-                repo.saveMessageTranslation(msg.id, translated.trim())
-            }
         }
     }
 
@@ -612,12 +564,11 @@ class UniverseViewModel(
     class Factory(
         private val repo: UniverseRepository,
         private val cloudRepo: FirestoreCoupleRepository,
-        private val aiRepo: CoupleAiRepository,
         private val currentUid: String
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return UniverseViewModel(repo, cloudRepo, aiRepo, currentUid) as T
+            return UniverseViewModel(repo, cloudRepo, currentUid) as T
         }
     }
 }
