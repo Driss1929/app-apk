@@ -36,7 +36,7 @@ import com.aistudio.i2universe.ui.components.AiCompanionDialog
 import com.aistudio.i2universe.ui.components.AppLockGateOverlay
 import com.aistudio.i2universe.ui.components.ConnectionWellnessDialog
 import com.aistudio.i2universe.ui.components.EmergencyAlarmOverlay
-import com.aistudio.i2universe.ui.components.FloatingHeartsOverlay
+import androidx.compose.ui.graphics.Color
 import com.aistudio.i2universe.ui.components.GlobalSearchDialog
 import com.aistudio.i2universe.ui.components.NotificationHelper
 import com.aistudio.i2universe.ui.components.UniverseTopBar
@@ -296,21 +296,35 @@ private fun MainShellScreen(
             },
             bottomBar = {
                 if (!isWide) {
-                    NavigationBar {
-                        visibleTabs.forEach { tab ->
-                            val selected = tab.hub == activeHub
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { activeHub = tab.hub },
-                                icon = {
-                                    Icon(
-                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                        contentDescription = tab.label
-                                    )
-                                },
-                                label = { Text(tab.label, maxLines = 1) },
-                                modifier = Modifier.testTag("nav_${tab.hub.routeKey}")
-                            )
+                    // iOS tab bar: hairline on top, no pill indicator, accent tint for the active tab.
+                    Column {
+                        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            tonalElevation = 0.dp
+                        ) {
+                            visibleTabs.forEach { tab ->
+                                val selected = tab.hub == activeHub
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = { activeHub = tab.hub },
+                                    icon = {
+                                        Icon(
+                                            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                            contentDescription = tab.label
+                                        )
+                                    },
+                                    label = { Text(tab.label, maxLines = 1, style = MaterialTheme.typography.labelSmall) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        indicatorColor = Color.Transparent,
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                    ),
+                                    modifier = Modifier.testTag("nav_${tab.hub.routeKey}")
+                                )
+                            }
                         }
                     }
                 }
@@ -321,7 +335,7 @@ private fun MainShellScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                FloatingHeartsOverlay(enabled = !uiState.raw.workspace.reducedMotion)
+                // Global floating hearts removed for a calmer, professional look (component kept).
 
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (isWide) {

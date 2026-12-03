@@ -48,7 +48,7 @@ import java.time.Instant
 
 private val storyColors = listOf(0xFF7A1F3D, 0xFF2E3A59, 0xFF1F6F5C, 0xFFB5562B, 0xFF5B3A8C, 0xFF111111)
 
-private fun relativeTime(iso: String, now: Instant = Instant.now()): String {
+internal fun relativeTime(iso: String, now: Instant = Instant.now()): String {
     val t = runCatching { Instant.parse(iso) }.getOrNull() ?: return ""
     val mins = Duration.between(t, now).toMinutes()
     return when {
@@ -80,6 +80,7 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
     var openStories by remember { mutableStateOf<List<Story>?>(null) }
     var showStoryComposer by remember { mutableStateOf(false) }
     var showVideoEditor by remember { mutableStateOf(false) }
+    var composerOpen by remember { mutableStateOf(false) }
 
     // Count unread before marking the feed seen.
     val unread = remember(raw.feedPosts.size) {
@@ -122,6 +123,7 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                     }
                 )
                 resetComposer()
+                composerOpen = false
             }
         }
     }
@@ -175,10 +177,32 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
             }
         }
 
-        // ---------- Composer ----------
-        item {
+        // ---------- Composer (collapsed row, Bluesky style) ----------
+        if (!composerOpen) item {
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shape = MaterialTheme.shapes.large,
+                modifier = Modifier.fillMaxWidth().clickable { composerOpen = true }.testTag("feed_composer_open")
+            ) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    com.aistudio.i2universe.ui.components.PartnerAvatar(user = viewer, size = 36.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Text("What's new, ${viewer.displayName}?", style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Text("Only ${viewer.partner().displayName}", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        if (composerOpen) item {
             WarmElevatedCard {
-                SectionHeader("Share with ${viewer.partner().displayName}", "Private feed. No one else can see it.")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { resetComposer(); composerOpen = false }) { Text("Cancel") }
+                    Text("New Post", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center)
+                    Text("Private", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(end = 12.dp))
+                }
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("text" to "Post", "poll" to "Poll", "question" to "Question", "life_update" to "Life update", "quote" to "Quote")
@@ -301,7 +325,7 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
             }
         }
         items(posts, key = { it.id }) { post ->
-            FeedPostCard(post, viewer, viewModel)
+            FeedPostRow(post, viewer, viewModel)
         }
     }
 
@@ -332,198 +356,6 @@ private fun StoryBubble(label: String, ring: Color, onClick: () -> Unit, content
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         ) { content() }
         Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1)
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun FeedPostCard(post: FeedPost, viewer: PartnerUsername, viewModel: UniverseViewModel) {
-    val repo = viewModel.repo
-    var menuOpen by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
-    var comment by remember { mutableStateOf("") }
-    var replyTo by remember { mutableStateOf<FeedComment?>(null) }
-    var showComments by remember { mutableStateOf(post.comments.size <= 2) }
-    val mine = post.author == viewer
-
-    WarmElevatedCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(post.author.displayName, fontWeight = FontWeight.Bold)
-                val labels = buildList {
-                    add(relativeTime(FeedEngine.effectiveTime(post).toString()))
-                    if (post.kind != "text" && post.kind != "photo") add(post.kind.replace('_', ' '))
-                    if (post.pinned) add("📌 pinned")
-                    if (post.isDraft) add("draft")
-                    if (!post.isDraft && FeedEngine.effectiveTime(post).isAfter(Instant.now())) add("scheduled")
-                    if (post.editedAt != null) add("edited")
-                }
-                Text(labels.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Box {
-                IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Post options") }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    if (!post.isDraft) {
-                        DropdownMenuItem(text = { Text(if (post.pinned) "Unpin" else "Pin") }, onClick = { repo.toggleFeedPin(post.id); menuOpen = false })
-                        DropdownMenuItem(text = { Text(if (viewer in post.savedBy) "Remove from saved" else "Save") }, onClick = { repo.toggleFeedSaved(post.id, viewer); menuOpen = false })
-                        DropdownMenuItem(text = { Text("Keep as a memory") }, onClick = {
-                            repo.saveFeedPostAsMemory(post, viewer); menuOpen = false
-                            viewModel.showBanner("Added to your Memory Wall.")
-                        })
-                    }
-                    if (mine) {
-                        if (post.isDraft) DropdownMenuItem(text = { Text("Publish now") }, onClick = { repo.publishDraft(post.id, viewer); menuOpen = false })
-                        DropdownMenuItem(text = { Text("Edit") }, onClick = { editing = true; menuOpen = false })
-                        if (!post.isDraft) DropdownMenuItem(
-                            text = { Text(if (post.archived) "Restore to feed" else "Archive") },
-                            onClick = { repo.setFeedPostArchived(post.id, viewer, !post.archived); menuOpen = false }
-                        )
-                        DropdownMenuItem(text = { Text("Delete") }, onClick = { confirmDelete = true; menuOpen = false })
-                    }
-                }
-            }
-        }
-        if (post.text.isNotBlank()) {
-            Text(
-                if (post.kind == "quote") "“${post.text}”" else post.text,
-                style = if (post.kind == "quote") MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(vertical = 4.dp)
-            )
-        }
-        val videosHere = post.mediaUris.filter { VideoEditEngine.isVideoUri(it) && MediaImport.isAvailableHere(it) }
-        videosHere.forEach { v ->
-            VideoPlayer(v, Modifier.fillMaxWidth().height(320.dp).padding(vertical = 4.dp))
-        }
-        val photoUris = post.mediaUris.filterNot { VideoEditEngine.isVideoUri(it) }
-        val missingVideos = post.mediaUris.count { VideoEditEngine.isVideoUri(it) } - videosHere.size
-        if (missingVideos > 0) {
-            Text("🎬 $missingVideos video(s) on ${post.author.displayName}'s phone", style = MaterialTheme.typography.labelMedium)
-        }
-        if (photoUris.isNotEmpty()) {
-            val here = photoUris.filter { MediaImport.isAvailableHere(it) }
-            if (here.isEmpty()) {
-                Text("📷 ${post.mediaUris.size} photo(s) on ${post.author.displayName}'s phone", style = MaterialTheme.typography.labelMedium)
-            } else if (here.size == 1) {
-                AsyncImage(here.first(), "Photo by ${post.author.displayName}", contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp).clip(RoundedCornerShape(14.dp)))
-            } else {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(here) { uri ->
-                        AsyncImage(uri, null, contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(width = 240.dp, height = 300.dp).clip(RoundedCornerShape(14.dp)))
-                    }
-                }
-                Text("${here.size} photos · swipe", style = MaterialTheme.typography.labelSmall)
-            }
-        }
-        if (post.kind == "poll" && post.pollOptions.isNotEmpty()) {
-            val pct = FeedEngine.pollPercentages(post)
-            post.pollOptions.forEachIndexed { i, opt ->
-                val chosen = viewer in opt.voters
-                OutlinedCard(
-                    onClick = { if (!post.isDraft) repo.voteFeedPoll(post.id, viewer, i) },
-                    border = androidx.compose.foundation.BorderStroke(
-                        if (chosen) 2.dp else 1.dp,
-                        if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                    ),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
-                ) {
-                    Column(Modifier.padding(10.dp)) {
-                        Row {
-                            Text(opt.text, modifier = Modifier.weight(1f), fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal)
-                            Text("${pct[i]}%")
-                        }
-                        LinearProgressIndicator(progress = { pct[i] / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
-                    }
-                }
-            }
-            Text("Tap again to withdraw your vote.", style = MaterialTheme.typography.labelSmall)
-        }
-        if (post.hashtags.isNotEmpty()) {
-            Text(post.hashtags.joinToString(" ") { "#$it" }, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
-        }
-
-        if (!post.isDraft) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                FeedEngine.quickReactions.forEach { e ->
-                    val count = post.reactions.count { it.emoji == e }
-                    val mineR = post.reactions.any { it.emoji == e && it.username == viewer }
-                    Text(
-                        if (count > 0) "$e$count" else e,
-                        fontSize = 18.sp,
-                        modifier = Modifier.clip(RoundedCornerShape(12.dp))
-                            .background(if (mineR) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                            .clickable { repo.reactToFeedPost(post.id, viewer, e) }
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
-            }
-
-            val threaded = FeedEngine.threadedComments(post.comments)
-            if (threaded.isNotEmpty()) {
-                TextButton(onClick = { showComments = !showComments }) {
-                    Text(if (showComments) "Hide comments" else "View ${threaded.size} comment${if (threaded.size == 1) "" else "s"}")
-                }
-            }
-            if (showComments) {
-                threaded.forEach { (c, depth) ->
-                    Row(Modifier.padding(start = (depth * 20).dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            buildString { append(c.author.displayName); append(": "); append(c.text) },
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.weight(1f)
-                        )
-                        if (depth == 0) TextButton(onClick = { replyTo = c }) { Text("Reply", style = MaterialTheme.typography.labelSmall) }
-                        if (c.author == viewer) TextButton(onClick = { repo.deleteFeedComment(post.id, c.id, viewer) }) {
-                            Text("Delete", style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                }
-            }
-            replyTo?.let { r ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Replying to ${r.author.displayName}", style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { replyTo = null }) { Text("Cancel", style = MaterialTheme.typography.labelSmall) }
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = comment,
-                    onValueChange = { comment = it },
-                    placeholder = { Text(if (replyTo != null) "Write a reply" else "Add a comment") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f)
-                )
-                TextButton(
-                    onClick = {
-                        repo.addFeedComment(post.id, viewer, comment, replyTo?.id)
-                        comment = ""; replyTo = null; showComments = true
-                    },
-                    enabled = comment.isNotBlank()
-                ) { Text("Send") }
-            }
-        }
-    }
-
-    if (editing) {
-        var draft by remember { mutableStateOf(post.text) }
-        AlertDialog(
-            onDismissRequest = { editing = false },
-            title = { Text("Edit post") },
-            text = { OutlinedTextField(draft, { draft = it }, minLines = 3, modifier = Modifier.fillMaxWidth()) },
-            confirmButton = { TextButton(onClick = { repo.editFeedPost(post.id, viewer, draft); editing = false }) { Text("Save") } },
-            dismissButton = { TextButton(onClick = { editing = false }) { Text("Cancel") } }
-        )
-    }
-    if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete this post?") },
-            text = { Text("It will be removed for both of you, with its comments. This can't be undone. Archive it instead to hide it from the feed.") },
-            confirmButton = { TextButton(onClick = { repo.deleteFeedPost(post.id, viewer); confirmDelete = false }) { Text("Delete") } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
-        )
     }
 }
 

@@ -26,6 +26,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -105,11 +108,13 @@ fun UniverseTopBar(
 ) {
     var langExpanded by remember { mutableStateOf(false) }
 
+    // Flat iOS navigation bar: no shadow, hairline separator underneath.
     Surface(
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-        tonalElevation = 2.dp,
-        shadowElevation = 2.dp
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.97f),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
     ) {
+      Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -123,20 +128,12 @@ fun UniverseTopBar(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.weight(1f)
             ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primary,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Filled.Favorite,
-                            contentDescription = "I2 Universe mark",
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
+                Icon(
+                    imageVector = Icons.Filled.Favorite,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp)
+                )
                 Column {
                     Text(
                         text = "I² Universe",
@@ -146,7 +143,7 @@ fun UniverseTopBar(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "🪙 $coins  •  ✨ $xp XP",
+                        text = "$coins coins · $xp XP",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -168,14 +165,14 @@ fun UniverseTopBar(
                 }
 
                 Box {
-                    OutlinedButton(
+                    TextButton(
                         onClick = { langExpanded = true },
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                         modifier = Modifier
                             .heightIn(min = 40.dp)
                             .testTag("language_picker_button")
                     ) {
-                        Text(lang.label, style = MaterialTheme.typography.labelMedium)
+                        Text(lang.label, style = MaterialTheme.typography.labelLarge)
                     }
                     DropdownMenu(
                         expanded = langExpanded,
@@ -201,11 +198,14 @@ fun UniverseTopBar(
                 ) {
                     Icon(
                         imageVector = if (darkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                        contentDescription = "Toggle light or dark theme"
+                        contentDescription = "Toggle light or dark theme",
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }
         }
+        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+      }
     }
 }
 
@@ -224,8 +224,8 @@ fun SectionHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onBackground
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
             )
             if (!subtitle.isNullOrBlank()) {
                 Spacer(Modifier.height(2.dp))
@@ -235,6 +235,7 @@ fun SectionHeader(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            Spacer(Modifier.height(4.dp))
         }
         if (trailing != null) trailing()
     }
@@ -247,24 +248,44 @@ fun SubTabStrip(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp)
-    ) {
-        items(tabs, key = { it.first }) { (key, label) ->
-            val active = key == selectedKey
-            FilterChip(
-                selected = active,
-                onClick = { onSelect(key) },
-                label = { Text(label, maxLines = 1) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                modifier = Modifier.testTag("subtab_$key")
-            )
+    // Bluesky / iOS style text tabs with an accent underline and a hairline divider.
+    Column(modifier = modifier.fillMaxWidth()) {
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp)
+        ) {
+            items(tabs, key = { it.first }) { (key, label) ->
+                val active = key == selectedKey
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clickable(
+                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                            indication = null
+                        ) { onSelect(key) }
+                        .semantics { selected = active; role = androidx.compose.ui.semantics.Role.Tab }
+                        .testTag("subtab_$key")
+                ) {
+                    Text(
+                        label,
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 10.dp, bottom = 8.dp)
+                    )
+                    Box(
+                        Modifier
+                            .height(3.dp)
+                            .width(if (active) 28.dp else 0.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                }
+            }
         }
+        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -280,12 +301,12 @@ fun WarmElevatedCard(
     } else {
         modifier.fillMaxWidth()
     }
+    // iOS grouped-inset style: flat white card on the grey grouped background, no border or shadow.
     Card(
         modifier = cardMod,
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), content = content)
     }
