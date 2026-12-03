@@ -25,6 +25,7 @@ import androidx.navigation.toRoute
 import com.aistudio.i2universe.domain.*
 import com.aistudio.i2universe.firebase.AuthScreen
 import com.aistudio.i2universe.firebase.fingerprintLoginEnabled
+import com.aistudio.i2universe.firebase.partnerForEmail
 import com.aistudio.i2universe.update.fetchUpdateInfo
 import com.aistudio.i2universe.update.showUpdateDialogIfNewer
 import androidx.lifecycle.lifecycleScope
@@ -110,6 +111,10 @@ class MainActivity : FragmentActivity() {
                         )
                     )
                     val uiState by vm.uiState.collectAsStateWithLifecycle()
+                    // The signed-in account decides whose profile this is.
+                    LaunchedEffect(uid) {
+                        partnerForEmail(auth.currentUser?.email)?.let { vm.repo.switchPartner(it) }
+                    }
                     val ws = uiState.raw.workspace
                     val lockRequired = !ws.appLockPin.isNullOrBlank() || ws.biometricLockEnabled
                     var appUnlocked by remember(uid) { mutableStateOf(false) }

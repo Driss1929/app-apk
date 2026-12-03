@@ -87,6 +87,13 @@ internal const val USERNAME_EMAIL_DOMAIN = "i2universe.app"
 internal fun usernameToEmail(username: String): String =
     "${username.trim().lowercase()}@$USERNAME_EMAIL_DOMAIN"
 
+/** Maps a username account back to its partner; other accounts (e.g. Google) return null. */
+fun partnerForEmail(email: String?): com.aistudio.i2universe.domain.PartnerUsername? {
+    val e = email?.trim()?.lowercase() ?: return null
+    return com.aistudio.i2universe.domain.PartnerUsername.entries
+        .firstOrNull { e == "${it.id}@$USERNAME_EMAIL_DOMAIN" }
+}
+
 private const val AUTH_PREFS_NAME = "i2_auth_prefs"
 private const val KEY_FINGERPRINT_LOGIN = "fingerprint_login"
 
