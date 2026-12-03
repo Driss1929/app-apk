@@ -1164,5 +1164,78 @@ data class UniverseState(
     val batteryLevels: Map<PartnerUsername, Int> = emptyMap(),
     val weatherSnapshots: Map<PartnerUsername, PartnerWeatherSnapshot> = emptyMap(),
     val activeCall: ActiveCallSignal? = null,
+    // Private couple feed & stories (no public audience)
+    val feedPosts: List<FeedPost> = emptyList(),
+    val stories: List<Story> = emptyList(),
+    val storyHighlights: List<StoryHighlight> = emptyList(),
+    val feedLastSeen: Map<PartnerUsername, String> = emptyMap(),
     val nextId: Long = 100L
+)
+
+// ==================== PRIVATE FEED & STORIES ====================
+
+@Serializable
+data class FeedComment(
+    val id: Long,
+    val author: PartnerUsername,
+    val text: String,
+    /** Set when this comment replies to another comment. */
+    val parentId: Long? = null,
+    val createdAt: String
+)
+
+@Serializable
+data class FeedPollOption(
+    val text: String,
+    val voters: List<PartnerUsername> = emptyList()
+)
+
+@Serializable
+data class FeedPost(
+    val id: Long,
+    val author: PartnerUsername,
+    /** text | photo | poll | question | quote | life_update */
+    val kind: String = "text",
+    val text: String = "",
+    val mediaUris: List<String> = emptyList(),
+    val hashtags: List<String> = emptyList(),
+    val mentions: List<PartnerUsername> = emptyList(),
+    val pollOptions: List<FeedPollOption> = emptyList(),
+    val comments: List<FeedComment> = emptyList(),
+    val reactions: List<MessageReaction> = emptyList(),
+    val pinned: Boolean = false,
+    val savedBy: List<PartnerUsername> = emptyList(),
+    val archived: Boolean = false,
+    /** Drafts are only ever shown to their author. */
+    val isDraft: Boolean = false,
+    /** Scheduled publish instant (ISO-8601); hidden from the partner until then. */
+    val publishAt: String? = null,
+    val createdAt: String,
+    val editedAt: String? = null
+)
+
+@Serializable
+data class Story(
+    val id: Long,
+    val author: PartnerUsername,
+    /** text | photo */
+    val kind: String = "text",
+    val text: String = "",
+    val mediaUri: String? = null,
+    val backgroundArgb: Long = 0xFF7A1F3D,
+    val createdAt: String,
+    val expiresAt: String,
+    val seenBy: List<PartnerUsername> = emptyList(),
+    val reactions: List<MessageReaction> = emptyList(),
+    val replies: List<FeedComment> = emptyList()
+)
+
+@Serializable
+data class StoryHighlight(
+    val id: Long,
+    val owner: PartnerUsername,
+    val title: String,
+    /** Copies, so highlights survive after the original stories expire. */
+    val stories: List<Story> = emptyList(),
+    val createdAt: String
 )

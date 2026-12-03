@@ -1938,4 +1938,14 @@ class UniverseRepository(
             }
         }
     }
+
+    /** Runs a state change on the repository scope; used by feature modules in separate files. */
+    fun launchUpdate(
+        auditActor: PartnerUsername? = null,
+        auditCategory: String? = null,
+        auditSummary: String? = null,
+        transform: (UniverseState) -> UniverseState
+    ) {
+        scope.launch { update(auditActor, auditCategory, auditSummary, transform) }
+    }
 }

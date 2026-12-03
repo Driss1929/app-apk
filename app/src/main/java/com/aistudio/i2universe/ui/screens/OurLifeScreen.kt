@@ -33,11 +33,12 @@ fun OurLifeScreen(
     uiState: UniverseUiState,
     viewModel: UniverseViewModel
 ) {
-    var subTab by remember { mutableStateOf("memories") }
+    var subTab by remember { mutableStateOf("feed") }
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTabStrip(
             tabs = listOf(
+                "feed" to "Feed & Stories",
                 "memories" to "Memories & Ritual",
                 "journals" to "Journals & Letters",
                 "capsules" to "Time Capsules",
@@ -51,6 +52,7 @@ fun OurLifeScreen(
         )
 
         when (subTab) {
+            "feed" -> FeedAndStoriesTab(uiState, viewModel)
             "memories" -> MemoriesAndRitualTab(uiState, viewModel)
             "journals" -> JournalsAndLettersTab(uiState, viewModel)
             "capsules" -> TimeCapsulesTab(uiState, viewModel)
