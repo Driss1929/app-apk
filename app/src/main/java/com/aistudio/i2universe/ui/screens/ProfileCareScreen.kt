@@ -397,9 +397,9 @@ private fun WellnessEmergencySupportTab(uiState: UniverseUiState, viewModel: Uni
             GroupedCard {
                 FormBlock {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(water, { water = it }, label = { Text("Water (glasses)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
-                        OutlinedTextField(sleep, { sleep = it }, label = { Text("Sleep (h)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
-                        OutlinedTextField(walk, { walk = it }, label = { Text("Walk (min)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                        OutlinedTextField(water, { water = it }, label = { Text("Water") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                        OutlinedTextField(sleep, { sleep = it }, label = { Text("Sleep h") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                        OutlinedTextField(walk, { walk = it }, label = { Text("Walk min") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
                     }
                 }
                 RowDivider()
