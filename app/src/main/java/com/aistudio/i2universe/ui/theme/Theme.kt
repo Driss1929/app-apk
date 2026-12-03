@@ -102,6 +102,16 @@ fun I2UniverseTheme(
         LocalLayoutDirection provides layoutDirection,
         LocalDensity provides scaledDensity
     ) {
+        // Dark status/nav bar icons on the light blush page, light icons in dark mode.
+        val view = androidx.compose.ui.platform.LocalView.current
+        if (!view.isInEditMode) androidx.compose.runtime.SideEffect {
+            (view.context as? android.app.Activity)?.window?.let { w ->
+                androidx.core.view.WindowCompat.getInsetsController(w, view).apply {
+                    isAppearanceLightStatusBars = !isDark
+                    isAppearanceLightNavigationBars = !isDark
+                }
+            }
+        }
         MaterialTheme(
             colorScheme = scheme,
             typography = typographyFor(fontPreset),
