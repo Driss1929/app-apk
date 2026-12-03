@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -138,7 +139,7 @@ fun JournalTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
             // ---------- Recently deleted ----------
             if (uiState.trashedJournals.isNotEmpty()) {
                 item {
-                    Text("Recently deleted", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 6.dp))
+                    Text("Recently deleted", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 8.dp))
                     GroupedCard {
                         uiState.trashedJournals.forEachIndexed { i, tj ->
                             if (i > 0) RowDivider()
@@ -207,7 +208,7 @@ fun JournalTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
 private fun EntryRow(e: JournalEntry, mine: Boolean, partnerName: String, onClick: () -> Unit) {
     val date = JournalTimeline.dateOf(e)
     val (icon, visLabel) = visibilityIcon(e.visibility)
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.Top) {
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(16.dp), verticalAlignment = Alignment.Top) {
         Column(Modifier.width(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(date?.dayOfMonth?.toString() ?: "–", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Text(date?.dayOfWeek?.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)?.uppercase() ?: "", style = MaterialTheme.typography.labelSmall,
@@ -217,10 +218,10 @@ private fun EntryRow(e: JournalEntry, mine: Boolean, partnerName: String, onClic
         Column(Modifier.weight(1f)) {
             Text(e.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(e.body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(JournalTimeline.moodEmoji(e.moodTag), fontSize = 13.sp)
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(8.dp))
                 Icon(icon, contentDescription = visLabel, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(
@@ -252,7 +253,7 @@ private fun JournalReader(e: JournalEntry, mine: Boolean, onClose: () -> Unit, o
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(e.title, style = MaterialTheme.typography.displaySmall)
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text("${JournalTimeline.moodEmoji(e.moodTag)}  ${visibilityIcon(e.visibility).second}",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(20.dp))
@@ -307,13 +308,13 @@ private fun JournalEditor(onCancel: () -> Unit, onSave: (String, String, String,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp).testTag("journal_body"))
                 }
                 HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         JournalTimeline.moods.forEach { (k, em) ->
                             Box(
                                 Modifier.size(40.dp).clip(CircleShape)
                                     .background(if (mood == k) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                                    .clickable { mood = k },
+                                    .clickable(role = Role.Button) { mood = k },
                                 contentAlignment = Alignment.Center
                             ) { Text(em, fontSize = 20.sp) }
                         }

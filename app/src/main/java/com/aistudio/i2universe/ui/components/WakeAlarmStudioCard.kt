@@ -107,7 +107,7 @@ fun WakeAlarmStudioCard(
                     color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -149,7 +149,7 @@ fun WakeAlarmStudioCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("Last 7 Days", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (offset in 6 downTo 0) {
                         val d = LocalDate.now().minusDays(offset.toLong()).toString()
                         val checked = streaks.historyLog.any { it.startsWith("$d|${viewer.id}") }
@@ -204,7 +204,7 @@ fun WakeAlarmStudioCard(
                 )
             }
 
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 timePresets.forEach { t ->
                     FilterChip(
                         selected = targetTime == t,
@@ -214,7 +214,7 @@ fun WakeAlarmStudioCard(
                 }
             }
 
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 tonePresets.forEach { tone ->
                     FilterChip(
                         selected = ringTone == tone,
@@ -249,7 +249,7 @@ fun WakeAlarmStudioCard(
                     modifier = Modifier.weight(1f).testTag("trigger_emergency_alarm_btn")
                 ) {
                     Icon(Icons.Filled.NotificationsActive, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text("Emergency Ring")
                 }
             }
@@ -296,7 +296,7 @@ fun WakeAlarmStudioCard(
                         else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(
                                     "${if (isUrgent) "🚨" else "⏰"} ${a.senderUsername.displayName} → ${a.targetUsername.displayName} (${a.targetTime})",
@@ -338,7 +338,7 @@ private fun StreakMiniBox(
         color = if (doneToday) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
     ) {
         Column(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier.padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(label, style = MaterialTheme.typography.labelSmall)
@@ -386,7 +386,7 @@ fun EmergencyAlarmOverlay(
             Column(
                 modifier = Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Box(
                     modifier = Modifier

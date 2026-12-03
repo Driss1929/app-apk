@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.components
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -80,7 +81,7 @@ fun PartnerWidgetPreviewCard(
             modifier = Modifier
                 .background(widgetGradientFor(widget.backgroundId))
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -158,7 +159,7 @@ fun PartnerWidgetPreviewCard(
                     color = Color.Black.copy(alpha = 0.25f),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { revealedSecret = !revealedSecret }
+                        .clickable(role = Role.Button) { revealedSecret = !revealedSecret }
                 ) {
                     Row(
                         modifier = Modifier.padding(12.dp),
@@ -183,12 +184,12 @@ fun PartnerWidgetPreviewCard(
                     color = Color.White.copy(alpha = 0.16f),
                     modifier = Modifier
                         .weight(1f)
-                        .clickable(onClick = onWaterPlant)
+                        .clickable(role = Role.Button, onClick = onWaterPlant)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(Icons.Filled.Spa, contentDescription = "Water shared plant", tint = Color(0xFFB6F2C9), modifier = Modifier.size(18.dp))
                         Text("Plant ${widget.plantGrowth}%", color = Color.White, style = MaterialTheme.typography.labelMedium)
@@ -199,12 +200,12 @@ fun PartnerWidgetPreviewCard(
                     color = Color.White.copy(alpha = 0.16f),
                     modifier = Modifier
                         .weight(1f)
-                        .clickable(onClick = onTapHeartJar)
+                        .clickable(role = Role.Button, onClick = onTapHeartJar)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(Icons.Filled.Favorite, contentDescription = "Add heart to jar", tint = Color(0xFFFFB5C9), modifier = Modifier.size(18.dp))
                         Text("Heart Jar: ${widget.heartJarCount}", color = Color.White, style = MaterialTheme.typography.labelMedium)
@@ -215,7 +216,7 @@ fun PartnerWidgetPreviewCard(
             if (isIncoming) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     listOf("❤️", "🥹", "🫖", "🌙").forEach { em ->
@@ -224,7 +225,7 @@ fun PartnerWidgetPreviewCard(
                             color = Color.White.copy(alpha = 0.2f),
                             modifier = Modifier
                                 .size(38.dp)
-                                .clickable { onReact(em) }
+                                .clickable(role = Role.Button) { onReact(em) }
                         ) {
                             Box(contentAlignment = Alignment.Center) { Text(em) }
                         }
@@ -327,7 +328,7 @@ fun LiveWidgetEditorDialog(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 8.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -367,7 +368,7 @@ fun LiveWidgetEditorDialog(
                                 color = if (bgId == id) MaterialTheme.colorScheme.primary else Color.White,
                                 shape = CircleShape
                             )
-                            .clickable { bgId = id }
+                            .clickable(role = Role.Button) { bgId = id }
                     )
                 }
             }
@@ -392,7 +393,7 @@ fun LiveWidgetEditorDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("Freehand Doodle Canvas", style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(0xFFFFFFFFL, 0xFFFFD1DC, 0xFFFFE082, 0xFF80CBC4).forEach { cHex ->
                         Box(
                             modifier = Modifier
@@ -400,7 +401,7 @@ fun LiveWidgetEditorDialog(
                                 .clip(CircleShape)
                                 .background(Color(cHex))
                                 .border(2.dp, if (brushColor == cHex) MaterialTheme.colorScheme.primary else Color.Gray, CircleShape)
-                                .clickable { brushColor = cHex }
+                                .clickable(role = Role.Button) { brushColor = cHex }
                         )
                     }
                     IconButton(
@@ -472,7 +473,7 @@ fun LiveWidgetEditorDialog(
             ) {
                 Text("Push Live Widget to Partner")
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
         }
     }
 }

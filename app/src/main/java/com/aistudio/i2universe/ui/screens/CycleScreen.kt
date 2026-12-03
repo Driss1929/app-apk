@@ -85,7 +85,7 @@ private fun ImaneCycle(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     CycleRing(ins, today, Modifier.size(232.dp))
                     Spacer(Modifier.height(16.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Button(
                             onClick = { editing = null; periodSheet = true },
                             colors = ButtonDefaults.buttonColors(containerColor = HealthColors.period, contentColor = Color.White),
@@ -127,7 +127,7 @@ private fun ImaneCycle(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                         "Your recent cycles vary by more than a week, so estimates have a wider window.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 16.dp, top = 6.dp)
+                        modifier = Modifier.padding(start = 16.dp, top = 8.dp)
                     )
                 }
             }
@@ -147,8 +147,8 @@ private fun ImaneCycle(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                         IconButton(onClick = { month = month.plusMonths(1) }) { Icon(Icons.Filled.ChevronRight, "Next month") }
                     }
                     HealthCalendar(month, CycleEngine.computeMonthlyCalendar(month, periods, wellness, ins), today)
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Legend(filled = HealthColors.period, label = "Period")
                         Legend(dashed = HealthColors.period, label = "Predicted")
                         Legend(filled = HealthColors.fertile.copy(alpha = 0.22f), label = "Fertile")
@@ -168,7 +168,7 @@ private fun ImaneCycle(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                             "Log a few more periods to see how your cycles change.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 6.dp)
+                            modifier = Modifier.padding(top = 8.dp)
                         )
                     } else {
                         Text("Average ${lengths.average().roundToInt()} days · last ${lengths.size} cycles",
@@ -183,11 +183,11 @@ private fun ImaneCycle(uiState: UniverseUiState, viewModel: UniverseViewModel) {
         // ---------- Period history ----------
         if (periods.isNotEmpty()) {
             item {
-                Text("Periods", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+                Text("Periods", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
                 GroupedCard {
                     periods.sortedByDescending { it.startDate }.forEachIndexed { i, p ->
                         if (i > 0) RowDivider()
-                        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(10.dp).clip(CircleShape).background(HealthColors.period))
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
@@ -207,7 +207,7 @@ private fun ImaneCycle(uiState: UniverseUiState, viewModel: UniverseViewModel) {
         if (periods.isNotEmpty() || wellness.isNotEmpty()) {
             item {
                 val s = CycleEngine.computeYearSummary(periods, wellness)
-                Text("Summary", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+                Text("Summary", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
                 GroupedCard {
                     InfoRow("Periods logged", "${s.totalPeriods}")
                     if (s.shortestCycleDays != null && s.longestCycleDays != null) {
@@ -355,7 +355,7 @@ private fun HealthCalendar(month: YearMonth, markers: List<CycleEngine.CycleDayM
                 if (m == null) Spacer(Modifier.weight(1f).aspectRatio(1f)) else {
                     val isToday = m.date == today
                     Box(
-                        Modifier.weight(1f).aspectRatio(1f).padding(3.dp).clip(CircleShape)
+                        Modifier.weight(1f).aspectRatio(1f).padding(4.dp).clip(CircleShape)
                             .background(
                                 when {
                                     m.isPeriod -> HealthColors.period
@@ -478,7 +478,7 @@ private fun FeelForm(onSave: (Int, Int, Double, Int, List<String>, String, Strin
     var note by remember { mutableStateOf("") }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("How do you feel today?", style = MaterialTheme.typography.titleLarge)
         SliderRow("Discomfort", "${pain.toInt()} / 5", pain, 1f..5f, 3) { pain = it }
@@ -486,7 +486,7 @@ private fun FeelForm(onSave: (Int, Int, Double, Int, List<String>, String, Strin
         SliderRow("Sleep", "%.1f h".format(sleep), sleep, 0f..12f, 23) { sleep = it }
         SliderRow("Water", "${water.toInt()} glasses", water, 0f..12f, 11) { water = it }
         Text("Symptoms", style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             CycleEngine.allSymptomOptions.forEach { (key, label) ->
                 FilterChip(
                     selected = key in symptoms,
@@ -534,7 +534,7 @@ private fun PartnerCycleView(uiState: UniverseUiState) {
                     }
                 }
             } else {
-                Text("Shared by Imane", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+                Text("Shared by Imane", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
                 GroupedCard {
                     var first = true
                     fun sep() { first = false }
@@ -558,7 +558,7 @@ private fun PartnerCycleView(uiState: UniverseUiState) {
         }
         if (view.sharedAny && view.supportiveTips.isNotEmpty()) {
             item {
-                Text("Ways to support her", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+                Text("Ways to support her", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
                 GroupedCard {
                     view.supportiveTips.forEachIndexed { i, tip ->
                         if (i > 0) RowDivider()
@@ -590,7 +590,7 @@ fun RowDivider() {
 
 @Composable
 private fun InfoRow(label: String, value: String, valueColor: Color = Color.Unspecified) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Text(
             value,
@@ -610,7 +610,7 @@ private fun Legend(filled: Color? = null, dashed: Color? = null, label: String) 
                     drawCircle(dashed, radius = size.minDimension / 2 - 1f, style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 3f))))
                 } else Modifier)
         )
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(8.dp))
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

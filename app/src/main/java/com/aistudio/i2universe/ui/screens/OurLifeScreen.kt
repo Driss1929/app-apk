@@ -77,11 +77,11 @@ private fun TimeCapsulesTab(uiState: UniverseUiState, viewModel: UniverseViewMod
                 SectionHeader("Time Capsules")
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(title, { title = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(tag, { tag = it }, label = { Text("Open When Tag") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(unlockDate, { unlockDate = it }, label = { Text("Unlock Date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(body, { body = it }, label = { Text("Message inside capsule") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 Button(
@@ -117,9 +117,9 @@ private fun EncyclopediaTab(uiState: UniverseUiState, viewModel: UniverseViewMod
                 SectionHeader("Partner Encyclopedia", "Living cheat-sheet of your partner's favorites & comfort rituals")
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(section, { section = it }, label = { Text("Category") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(key, { key = it }, label = { Text("Item (e.g. Favorite Mint Tea)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(valText, { valText = it }, label = { Text("Detail (e.g. Light sugar, extra fresh na3na3)") }, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 Button(
@@ -194,11 +194,11 @@ private fun VaultTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                         FilterChip(selected = docVis == "shared", onClick = { docVis = "shared" }, label = { Text("Shared") })
                     }
                     OutlinedTextField(docTitle, { docTitle = it }, label = { Text("Document Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     OutlinedTextField(docRef, { docRef = it }, label = { Text("Reference / Number") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     OutlinedTextField(docExpiry, { docExpiry = it }, label = { Text("Expiry Date") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     OutlinedTextField(docNotes, { docNotes = it }, label = { Text("Notes") }, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(8.dp))
                     Button(
@@ -234,7 +234,7 @@ private fun JarCouponsWrappedTab(uiState: UniverseUiState, viewModel: UniverseVi
         item {
             WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 SectionHeader("Your Recap", "Counts shared activity only. Private journals and cycle notes stay private.")
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 val completedCh = uiState.raw.chapterProgress.values.count { it.resultsUnlocked }
                 Text("Messages sent: ${uiState.raw.messages.size} • Chapters unlocked: $completedCh / 50")
                 Text("Memories saved: ${uiState.raw.memories.size} • Affection pings: ${uiState.raw.affectionEvents.size}")
@@ -245,7 +245,7 @@ private fun JarCouponsWrappedTab(uiState: UniverseUiState, viewModel: UniverseVi
         item {
             WarmElevatedCard {
                 SectionHeader("Calls & Check-ins", "Track voice & video moments together")
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     FilledTonalButton(
                         onClick = { viewModel.repo.logCallSession(uiState.viewer, "audio", 420, "completed") },
@@ -260,7 +260,7 @@ private fun JarCouponsWrappedTab(uiState: UniverseUiState, viewModel: UniverseVi
                     Text(
                         "${if (call.kind == "video") "📹" else "📞"} ${call.caller.displayName} → ${call.callee.displayName} (${call.durationSec / 60}m · ${call.status})",
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 6.dp)
+                        modifier = Modifier.padding(top = 8.dp)
                     )
                 }
             }
@@ -268,7 +268,7 @@ private fun JarCouponsWrappedTab(uiState: UniverseUiState, viewModel: UniverseVi
         item {
             WarmElevatedCard {
                 SectionHeader("Appreciation Jar")
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(jarText, { jarText = it }, label = { Text("Add a gratitude note") }, modifier = Modifier.weight(1f))
                     Button(onClick = { viewModel.repo.addAppreciation(uiState.viewer, jarText); jarText = "" }, enabled = jarText.isNotBlank()) { Text("Drop") }
@@ -281,13 +281,13 @@ private fun JarCouponsWrappedTab(uiState: UniverseUiState, viewModel: UniverseVi
         item {
             WarmElevatedCard {
                 SectionHeader("Love Coupons")
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(couponTitle, { couponTitle = it }, label = { Text("Coupon (e.g. Back Massage)") }, modifier = Modifier.weight(1f))
                     Button(onClick = { viewModel.repo.addLoveCoupon(uiState.viewer, couponTitle, "Redeem anytime", "🎟️"); couponTitle = "" }, enabled = couponTitle.isNotBlank()) { Text("Create") }
                 }
                 uiState.raw.loveCoupons.forEach { c ->
-                    Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("${c.emoji} ${c.title} (by ${c.creatorUsername.displayName})", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                         if (c.redeemedBy == null && c.creatorUsername != uiState.viewer) {
                             FilledTonalButton(onClick = { viewModel.repo.redeemLoveCoupon(uiState.viewer, c.id) }) { Text("Redeem") }
@@ -301,11 +301,11 @@ private fun JarCouponsWrappedTab(uiState: UniverseUiState, viewModel: UniverseVi
         item {
             WarmElevatedCard {
                 SectionHeader("Inside Jokes")
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(jokeTerm, { jokeTerm = it }, label = { Text("Phrase / Word") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(4.dp))
                 OutlinedTextField(jokeMeaning, { jokeMeaning = it }, label = { Text("Meaning / Origin") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = { viewModel.repo.addInsideJoke(uiState.viewer, jokeTerm, jokeMeaning, ""); jokeTerm = ""; jokeMeaning = "" },
                     enabled = jokeTerm.isNotBlank() && jokeMeaning.isNotBlank(),

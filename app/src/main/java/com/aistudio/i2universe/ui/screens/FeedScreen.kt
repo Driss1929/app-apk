@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.filled.Star
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -260,7 +261,7 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
         ) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.fillMaxSize().imePadding()) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { resetComposer(); composerOpen = false }) { Text("Cancel") }
                         Spacer(Modifier.weight(1f))
                         TextButton(onClick = { submit(asDraft = true) }, enabled = text.isNotBlank() || media.isNotEmpty()) { Text("Save draft") }
@@ -309,15 +310,15 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                                     placeholder = { Text("Choice ${i + 1}") },
                                     singleLine = true,
                                     shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier.fillMaxWidth().padding(start = 54.dp, top = 6.dp)
+                                    modifier = Modifier.fillMaxWidth().padding(start = 56.dp, top = 8.dp)
                                 )
                             }
                             if (pollOptions.size < 4) {
-                                TextButton(onClick = { pollOptions = pollOptions + "" }, modifier = Modifier.padding(start = 46.dp)) { Text("Add choice") }
+                                TextButton(onClick = { pollOptions = pollOptions + "" }, modifier = Modifier.padding(start = 48.dp)) { Text("Add choice") }
                             }
                         }
                         if (media.isNotEmpty()) {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(start = 54.dp, top = 8.dp)) {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(start = 56.dp, top = 8.dp)) {
                                 items(media) { uri ->
                                     Box {
                                         if (VideoEditEngine.isVideoUri(uri)) {
@@ -328,8 +329,8 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                                             AsyncImage(uri, null, contentScale = ContentScale.Crop, modifier = Modifier.size(110.dp).clip(RoundedCornerShape(12.dp)))
                                         }
                                         Box(
-                                            Modifier.align(Alignment.TopEnd).padding(6.dp).size(24.dp).clip(CircleShape)
-                                                .background(Color.Black.copy(alpha = 0.6f)).clickable { media = media - uri },
+                                            Modifier.align(Alignment.TopEnd).padding(8.dp).size(24.dp).clip(CircleShape)
+                                                .background(Color.Black.copy(alpha = 0.6f)).clickable(role = Role.Button) { media = media - uri },
                                             contentAlignment = Alignment.Center
                                         ) { Icon(Icons.Filled.Close, contentDescription = "Remove", tint = Color.White, modifier = Modifier.size(14.dp)) }
                                     }
@@ -394,7 +395,7 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
 
 @Composable
 private fun StoryBubble(label: String, ring: Color, onClick: () -> Unit, content: @Composable () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(72.dp).clickable(onClick = onClick)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(72.dp).clickable(role = Role.Button, onClick = onClick)) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(64.dp).border(2.5.dp, ring, CircleShape).padding(4.dp).clip(CircleShape)
@@ -435,18 +436,18 @@ private fun StoryComposerDialog(viewer: PartnerUsername, viewModel: UniverseView
                         modifier = Modifier.background(Color.Black.copy(alpha = if (photo != null) 0.35f else 0f)).padding(8.dp))
                 }
                 OutlinedTextField(text, { text = it }, label = { Text("Text (optional with a photo)") }, modifier = Modifier.fillMaxWidth())
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     storyColors.forEach { c ->
                         Box(Modifier.size(28.dp).clip(CircleShape).background(Color(c))
                             .border(if (c == color) 3.dp else 0.dp, MaterialTheme.colorScheme.primary, CircleShape)
-                            .clickable { color = c })
+                            .clickable(role = Role.Button) { color = c })
                     }
                 }
                 OutlinedButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !importing) {
                     Text(if (importing) "Adding…" else if (photo == null) "Add photo" else "Change photo")
                 }
                 Text("Disappears after", style = MaterialTheme.typography.labelMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FeedEngine.storyDurations.forEach { (h, l) -> FilterChip(selected = hours == h, onClick = { hours = h }, label = { Text(l) }) }
                 }
             }
@@ -553,7 +554,7 @@ private fun StoryViewer(stories: List<Story>, viewer: PartnerUsername, viewModel
                             val chosen = story.reactions.any { it.username == viewer && it.emoji == e }
                             Text(e, fontSize = 24.sp, modifier = Modifier.padding(4.dp)
                                 .background(if (chosen) Color.White.copy(alpha = 0.3f) else Color.Transparent, CircleShape)
-                                .clickable { repo.reactToStory(story.id, viewer, e) }.padding(4.dp))
+                                .clickable(role = Role.Button) { repo.reactToStory(story.id, viewer, e) }.padding(4.dp))
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {

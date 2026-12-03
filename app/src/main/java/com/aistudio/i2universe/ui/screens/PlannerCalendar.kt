@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -99,7 +100,7 @@ fun PlannerCalendarTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                                         val isSel = d == selected
                                         val isToday = d == today
                                         Column(
-                                            Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(10.dp)).clickable { selected = d },
+                                            Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { selected = d },
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.Center
                                         ) {
@@ -149,7 +150,7 @@ fun PlannerCalendarTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                 Text(
                     if (selected == today) "Today" else selected.format(dayHeader),
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+                    modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
                 )
                 if (dayEvents.isEmpty()) {
                     Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
@@ -175,7 +176,7 @@ fun PlannerCalendarTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
             val groups = CalendarAgenda.upcoming(visible, selected)
             if (groups.isNotEmpty()) {
                 item {
-                    Text("Coming up", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+                    Text("Coming up", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
                     GroupedCard {
                         groups.forEachIndexed { gi, (date, list) ->
                             if (gi > 0) RowDivider()
@@ -183,7 +184,7 @@ fun PlannerCalendarTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                                 date.format(dayHeader).uppercase(),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(start = 16.dp, top = 10.dp)
+                                modifier = Modifier.padding(start = 16.dp, top = 12.dp)
                             )
                             list.forEach { v ->
                                 AgendaRow(v, uiState, onAddToPhone = {
@@ -273,7 +274,7 @@ private fun NewEventForm(defaultDate: LocalDate, onSave: (String, String, String
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("New event", style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(title, { title = it }, placeholder = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedTextField(date, { date = it }, label = { Text("Date (YYYY-MM-DD)") }, singleLine = true, isError = !dateOk, modifier = Modifier.weight(1.4f))
             OutlinedTextField(time, { time = it }, label = { Text("Time") }, singleLine = true, isError = !timeOk, modifier = Modifier.weight(1f))
         }

@@ -51,7 +51,7 @@ def contrast(root):
 # ---------- 2 & 3. Static Compose scans ----------
 EMOJI = re.compile('[\U0001F300-\U0001FAFF☀-✒✔-➿]')  # check mark allowed
 def scan(root):
-    touch, a11y = [], []
+    touch, a11y, grid = [], [], []
     for dp, _, fs in os.walk(os.path.join(root, 'ui')):
         for f in fs:
             if not f.endswith('.kt') or 'theme' in dp: continue
@@ -83,12 +83,20 @@ def scan(root):
                     a11y.append((scr, f'line {i}: hard-coded colour ignores theme/dark mode'))
                 if re.search(r'"[^"]*\w[^"]*\u2014|\u2014[^"]*\w[^"]*"', l):  # lone placeholder and en-dash ranges are fine
                     a11y.append((scr, f'line {i}: dash in visible copy'))
-    return touch, a11y
+                # HIG Doctor: clickable without a semantic role
+                if re.search(r'\.clickable\s*(\{|\((?![^)]*role\s*=))', l):
+                    a11y.append((scr, f'line {i}: tappable area has no role for screen readers'))
+                # ceorkm: 8-point grid (4pt half-step allowed; 1-2dp hairlines exempt)
+                for sm in re.finditer(r'(?:\.padding\(|spacedBy\(|PaddingValues\(|Spacer\(Modifier\.(?:height|width)\()[^()]*\)', l):
+                    for v in re.findall(r'\b(\d+)\.dp', sm.group(0)):
+                        if int(v) > 2 and int(v) % 4:
+                            grid.append((scr, f'line {i}: {v}dp spacing is off the 8pt grid'))
+    return touch, a11y, grid
 
 def main():
     root = sys.argv[1]
-    c = contrast(root); t, a = scan(root)
-    res = {'contrast': c, 'touch': t, 'a11y': a}
+    c = contrast(root); t, a, g = scan(root)
+    res = {'contrast': c, 'touch': t, 'a11y': a, 'grid': g}
     for k, v in res.items():
         print(f'\n## {k}: {len(v)} issue(s)')
         by = {}

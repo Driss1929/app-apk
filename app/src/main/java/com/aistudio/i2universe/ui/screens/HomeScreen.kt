@@ -167,7 +167,7 @@ fun HomeScreen(
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(Modifier.width(8.dp))
                                 Text(if (uiState.connectionMode == ConnectionMode.TOGETHER) "Together" else "Long Distance")
                             }
                             Column(horizontalAlignment = Alignment.End) {
@@ -175,7 +175,7 @@ fun HomeScreen(
                                 Text(imaneTime, style = MaterialTheme.typography.headlineMedium)
                             }
                         }
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(12.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -215,7 +215,7 @@ fun HomeScreen(
                         FilledTonalButton(
                             onClick = onOpenSearch,
                             modifier = Modifier.weight(1f).testTag("home_open_search_btn"),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
                         ) {
                             Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
@@ -224,7 +224,7 @@ fun HomeScreen(
                         FilledTonalButton(
                             onClick = onOpenCalmStudio,
                             modifier = Modifier.weight(1f).testTag("home_open_calm_btn"),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
                         ) {
                             Icon(Icons.Filled.Favorite, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
@@ -268,10 +268,10 @@ fun HomeScreen(
                                 "${partner.displayName}'s mood visibility is private"
                             }
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(12.dp))
 
                         Text("Send a gentle ping", style = MaterialTheme.typography.labelLarge)
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         val gestures = listOf(
                             Triple("kiss", "Kiss", "💋"),
                             Triple("hug", "Hug", "🫂"),
@@ -296,7 +296,7 @@ fun HomeScreen(
 
                         Spacer(Modifier.height(12.dp))
                         Text("Your mood right now", style = MaterialTheme.typography.labelLarge)
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(listOf("happy" to "😊 Happy", "calm" to "🌿 Calm", "tired" to "😴 Tired", "missed" to "🥺 Missing you", "focused" to "💻 Focused", "grateful" to "🤲 Grateful")) { (key, label) ->
                                 val active = key in myPresence.moods
@@ -402,7 +402,7 @@ fun HomeScreen(
                             title = "Distance, Safety & Co-Study",
                             subtitle = "Opt-in only GPS Haversine math & real check-ins"
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(12.dp))
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceVariant,
                             shape = RoundedCornerShape(14.dp),
@@ -441,12 +441,12 @@ fun HomeScreen(
                                     modifier = Modifier.testTag("gps_update_btn")
                                 ) {
                                     Icon(Icons.Filled.MyLocation, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(6.dp))
+                                    Spacer(Modifier.width(8.dp))
                                     Text("Share Fix")
                                 }
                             }
                         }
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(12.dp))
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             listOf("arrived" to "🏡 Arrived Safe", "commute" to "🚗 On the Way", "home" to "🌙 Home Safely").forEach { (st, lbl) ->
@@ -456,7 +456,7 @@ fun HomeScreen(
                                         checkInNote = ""
                                         viewModel.showBanner("Check-in posted: $lbl")
                                     },
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Text(lbl, style = MaterialTheme.typography.labelSmall, maxLines = 1)
@@ -464,11 +464,11 @@ fun HomeScreen(
                             }
                         }
                         raw.checkIns.firstOrNull()?.let { latest ->
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(Modifier.height(8.dp))
                             Text("Latest check-in: ${latest.username.displayName}, ${latest.label}", style = MaterialTheme.typography.bodySmall)
                         }
 
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(12.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)

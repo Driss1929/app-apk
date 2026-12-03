@@ -132,11 +132,11 @@ fun ChatScreen(
         Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
             Column {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     PartnerAvatar(user = partner, size = 38.dp)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(partner.displayName, style = MaterialTheme.typography.titleMedium)
                         Text(
@@ -258,7 +258,7 @@ fun ChatScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth().background(wallpaperColor),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)
         ) {
             if (rows.isEmpty()) {
                 item {
@@ -284,7 +284,7 @@ fun ChatScreen(
             }
             items(rows, key = { it.key }) { row ->
                 when (row) {
-                    is ChatLayout.Row.DateHeader -> Box(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                    is ChatLayout.Row.DateHeader -> Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                         Text(
                             row.label,
                             style = MaterialTheme.typography.labelMedium,
@@ -313,10 +313,10 @@ fun ChatScreen(
         // ---------- Composer (iMessage style) ----------
         HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)) {
                 replyTarget?.let { target ->
                     Row(
-                        Modifier.fillMaxWidth().padding(start = 8.dp, bottom = 6.dp).height(IntrinsicSize.Min),
+                        Modifier.fillMaxWidth().padding(start = 8.dp, bottom = 8.dp).height(IntrinsicSize.Min),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(Modifier.width(3.dp).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(accent))
@@ -382,7 +382,7 @@ fun ChatScreen(
                         ),
                         modifier = Modifier.weight(1f).heightIn(min = 44.dp).testTag("chat_message_input")
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(8.dp))
                     if (messageInput.isNotBlank()) {
                         FilledIconButton(
                             onClick = {
@@ -515,7 +515,7 @@ fun ChatScreen(
             onDismissRequest = { historyTarget = null },
             title = { Text("Message Edit History") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     target.editHistory.forEachIndexed { idx, prev ->
                         Text("${idx + 1}. $prev", style = MaterialTheme.typography.bodySmall)
                     }
@@ -542,7 +542,7 @@ private fun SharedLinksTab(uiState: UniverseUiState, repo: com.aistudio.i2univer
                 SectionHeader("Shared Links", "Save reels, spots, songs, or date inspiration")
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(title, { title = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(url, { url = it }, label = { Text("URL") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -582,7 +582,7 @@ private fun CreatePollDialog(onDismiss: () -> Unit, onCreate: (String, String, S
         onDismissRequest = onDismiss,
         title = { Text("Create Couple Poll") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(q, { q = it }, label = { Text("Question") })
                 OutlinedTextField(o1, { o1 = it }, label = { Text("Option 1") })
                 OutlinedTextField(o2, { o2 = it }, label = { Text("Option 2") })

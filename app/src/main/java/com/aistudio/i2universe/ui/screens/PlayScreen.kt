@@ -92,8 +92,8 @@ private fun Questions36AndSwipeTab(uiState: UniverseUiState, viewModel: Universe
                 if (nextCard != null) {
                     Text("${nextCard.emoji} ${nextCard.title}", style = MaterialTheme.typography.headlineSmall)
                     Text(nextCard.subtitle, style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                         OutlinedButton(
                             onClick = { viewModel.repo.swipeVote(uiState.viewer, selectedDeck, nextCard.id, "no") },
                             modifier = Modifier.weight(1f)
@@ -113,7 +113,7 @@ private fun Questions36AndSwipeTab(uiState: UniverseUiState, viewModel: Universe
         items(extras.the36Questions, key = { it.number }) { q ->
             WarmElevatedCard {
                 PillBadge(text = "Set ${q.set} • #${q.number}")
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(pickText(uiState.lang, q.en, q.fr, q.darija), style = MaterialTheme.typography.bodyLarge)
             }
         }

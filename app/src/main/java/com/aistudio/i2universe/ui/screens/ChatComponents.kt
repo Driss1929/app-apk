@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -131,7 +132,7 @@ fun ChatBubble(
                                 .height(IntrinsicSize.Min).padding(end = 8.dp)
                         ) {
                             Box(Modifier.width(3.dp).fillMaxHeight().background(if (isMine) textColor else MaterialTheme.colorScheme.primary))
-                            Column(Modifier.padding(start = 6.dp, top = 4.dp, bottom = 4.dp)) {
+                            Column(Modifier.padding(start = 8.dp, top = 4.dp, bottom = 4.dp)) {
                                 Text(parent.senderUsername.displayName, style = MaterialTheme.typography.labelMedium,
                                     color = if (isMine) textColor else MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                                 Text(ChatLayout.preview(parent), style = MaterialTheme.typography.bodySmall, color = textColor.copy(alpha = 0.8f), maxLines = 1)
@@ -164,11 +165,11 @@ fun ChatBubble(
                                 Box(
                                     Modifier.widthIn(min = 220.dp).height(36.dp).clip(RoundedCornerShape(10.dp))
                                         .background(textColor.copy(alpha = 0.10f))
-                                        .clickable { repo.votePoll(viewer, msg.id, opt.id) }
+                                        .clickable(role = Role.Button) { repo.votePoll(viewer, msg.id, opt.id) }
                                 ) {
                                     Box(Modifier.fillMaxHeight().fillMaxWidth(opt.votes.size / total.toFloat())
                                         .background(textColor.copy(alpha = if (voted) 0.28f else 0.14f)))
-                                    Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Text(opt.label, color = textColor, style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = if (voted) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f))
                                         Text("${opt.votes.size}", color = textColor, style = MaterialTheme.typography.labelLarge)
@@ -179,11 +180,11 @@ fun ChatBubble(
                             if (msg.viewOnce && !isMine && !msg.viewedByRecipient) {
                                 Row(
                                     Modifier.clip(RoundedCornerShape(10.dp)).background(textColor.copy(alpha = 0.10f))
-                                        .clickable { repo.markViewOnceViewed(msg.id) }.padding(horizontal = 10.dp, vertical = 8.dp),
+                                        .clickable(role = Role.Button) { repo.markViewOnceViewed(msg.id) }.padding(horizontal = 12.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(Icons.Filled.Visibility, null, tint = textColor, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(6.dp))
+                                    Spacer(Modifier.width(8.dp))
                                     Text("Tap to view once", color = textColor, style = MaterialTheme.typography.bodyMedium)
                                 }
                             } else {
@@ -229,7 +230,7 @@ fun ChatBubble(
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.offset(y = (-6).dp).padding(horizontal = 8.dp)
-                    .clip(RoundedCornerShape(50)).clickable { onOpenActions(msg) }
+                    .clip(RoundedCornerShape(50)).clickable(role = Role.Button) { onOpenActions(msg) }
             ) {
                 Text(
                     grouped.entries.joinToString(" ") { (e, l) -> if (l.size > 1) "$e${l.size}" else e },
@@ -247,13 +248,13 @@ private fun VoiceRow(msg: ChatMessage, textColor: Color, uiState: UniverseUiStat
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.size(36.dp).clip(CircleShape).background(textColor.copy(alpha = 0.15f))
-                .clickable { msg.mediaUri?.let { viewModel.toggleAudioPlayback(it) } },
+                .clickable(role = Role.Button) { msg.mediaUri?.let { viewModel.toggleAudioPlayback(it) } },
             contentAlignment = Alignment.Center
         ) {
             Icon(if (playing) Icons.Filled.Stop else Icons.Filled.PlayArrow,
                 contentDescription = if (playing) "Stop voice message" else "Play voice message", tint = textColor)
         }
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(12.dp))
         Column {
             Text("Voice message", color = textColor, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
             Text(ChatLayout.formatDuration(msg.durationSec), color = textColor.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
@@ -264,7 +265,7 @@ private fun VoiceRow(msg: ChatMessage, textColor: Color, uiState: UniverseUiStat
             color = textColor,
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.clip(RoundedCornerShape(50)).background(textColor.copy(alpha = 0.12f))
-                .clickable { viewModel.cyclePlaybackSpeed() }.padding(horizontal = 8.dp, vertical = 2.dp)
+                .clickable(role = Role.Button) { viewModel.cyclePlaybackSpeed() }.padding(horizontal = 8.dp, vertical = 2.dp)
         )
     }
 }
@@ -298,7 +299,7 @@ fun MessageActionSheet(
                             e, fontSize = 28.sp,
                             modifier = Modifier.clip(CircleShape)
                                 .background(if (mine) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                                .clickable { onReact(e); onDismiss() }.padding(8.dp)
+                                .clickable(role = Role.Button) { onReact(e); onDismiss() }.padding(8.dp)
                         )
                     }
                 }
@@ -343,7 +344,7 @@ fun MessageActionSheet(
 private fun SheetAction(icon: ImageVector, label: String, destructive: Boolean = false, onClick: () -> Unit) {
     val color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 14.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 24.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))

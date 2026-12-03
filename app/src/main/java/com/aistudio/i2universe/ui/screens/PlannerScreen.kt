@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -92,11 +93,11 @@ private fun ListsAndNotesTab(uiState: UniverseUiState, viewModel: UniverseViewMo
         item {
             WarmElevatedCard {
                 SectionHeader("Sticky Notes")
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(noteTitle, { noteTitle = it }, label = { Text("Note Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(4.dp))
                 OutlinedTextField(noteContent, { noteContent = it }, label = { Text("Content") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = { viewModel.repo.addNote(uiState.viewer, noteTitle, noteContent); noteTitle = ""; noteContent = "" },
                     enabled = noteTitle.isNotBlank(),
@@ -144,7 +145,7 @@ private fun MoroccoAndMapTab(uiState: UniverseUiState, viewModel: UniverseViewMo
                 cities.forEach { c ->
                     val checked = c.slug in visited
                     Row(
-                        modifier = Modifier.fillMaxWidth().clickable { viewModel.repo.toggleMoroccoVisited(c.slug) }.padding(vertical = 12.dp),
+                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { viewModel.repo.toggleMoroccoVisited(c.slug) }.padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(checked = checked, onCheckedChange = { viewModel.repo.toggleMoroccoVisited(c.slug) })
@@ -161,7 +162,7 @@ private fun MoroccoAndMapTab(uiState: UniverseUiState, viewModel: UniverseViewMo
                 SectionHeader("Food Checklist", "${tried.size} / ${dishes.size} dishes tasted")
                 dishes.forEach { d ->
                     val checked = d.id in tried
-                    Row(modifier = Modifier.fillMaxWidth().clickable { viewModel.repo.toggleMoroccoDish(d.id) }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { viewModel.repo.toggleMoroccoDish(d.id) }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = checked, onCheckedChange = { viewModel.repo.toggleMoroccoDish(d.id) })
                         Text("${d.emoji} ${d.name} · ${d.regionNote}", style = MaterialTheme.typography.bodySmall)
                     }
@@ -171,7 +172,7 @@ private fun MoroccoAndMapTab(uiState: UniverseUiState, viewModel: UniverseViewMo
         item {
             WarmElevatedCard {
                 SectionHeader("Trips", "Plan future getaways, dates & MAD budget")
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(tripDest, { tripDest = it }, label = { Text("Destination (e.g., Chefchaouen)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

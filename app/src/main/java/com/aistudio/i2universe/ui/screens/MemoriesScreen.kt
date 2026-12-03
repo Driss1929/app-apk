@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -88,10 +89,10 @@ fun MemoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
             // ---------- On this day ----------
             if (throwback.isNotEmpty()) {
                 item {
-                    Text("On this day", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("On this day", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(throwback, key = { it.id }) { m ->
-                            Box(Modifier.size(width = 200.dp, height = 240.dp).clip(RoundedCornerShape(16.dp)).clickable { viewing = m }) {
+                            Box(Modifier.size(width = 200.dp, height = 240.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { viewing = m }) {
                                 MemoryTile(m, fetch, Modifier.fillMaxSize())
                                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f)))
                                 Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
@@ -115,14 +116,14 @@ fun MemoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                         Text("PHOTO OF THE DAY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("Capture something that feels peaceful", style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(12.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             RitualTile(
                                 label = "You",
                                 modifier = Modifier.weight(1f),
                                 content = {
                                     if (mine != null && mine.imageUri.isNotBlank()) SyncedImage(mine.imageUri, "Your photo", Modifier.fillMaxSize(), ContentScale.Crop, fetch)
                                     else Column(
-                                        Modifier.fillMaxSize().clickable(enabled = !ritualBusy) {
+                                        Modifier.fillMaxSize().clickable(role = Role.Button, enabled = !ritualBusy) {
                                             ritualPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                                         },
                                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
@@ -168,11 +169,11 @@ fun MemoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                 item(key = "mm$ym") {
                     Text("${ym.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)} ${ym.year}", style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         list.chunked(3).forEach { row ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 row.forEach { m ->
-                                    Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(6.dp)).clickable { viewing = m }) {
+                                    Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(6.dp)).clickable(role = Role.Button) { viewing = m }) {
                                         MemoryTile(m, fetch, Modifier.fillMaxSize())
                                     }
                                 }
@@ -207,7 +208,7 @@ private fun MemoryTile(m: MemoryItem, fetch: suspend (String) -> Boolean, modifi
     if (!m.imageUri.isNullOrBlank()) {
         SyncedImage(m.imageUri, m.title, modifier, ContentScale.Crop, fetch)
     } else {
-        Box(modifier.background(MaterialTheme.colorScheme.primaryContainer).padding(10.dp), contentAlignment = Alignment.BottomStart) {
+        Box(modifier.background(MaterialTheme.colorScheme.primaryContainer).padding(12.dp), contentAlignment = Alignment.BottomStart) {
             Text(m.title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -276,7 +277,7 @@ private fun NewMemoryForm(viewModel: UniverseViewModel, onDone: () -> Unit) {
         Text("New memory", style = MaterialTheme.typography.titleLarge)
         Box(
             Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
-                .clickable(enabled = !busy) { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                .clickable(role = Role.Button, enabled = !busy) { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             contentAlignment = Alignment.Center
         ) {
             val p = photo
@@ -288,7 +289,7 @@ private fun NewMemoryForm(viewModel: UniverseViewModel, onDone: () -> Unit) {
         }
         OutlinedTextField(title, { title = it }, placeholder = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(story, { story = it }, placeholder = { Text("The story") }, minLines = 2, modifier = Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedTextField(place, { place = it }, placeholder = { Text("Place") }, singleLine = true, modifier = Modifier.weight(1f))
             OutlinedTextField(date, { date = it }, label = { Text("Date") }, singleLine = true, isError = !dateOk, modifier = Modifier.weight(1f))
         }

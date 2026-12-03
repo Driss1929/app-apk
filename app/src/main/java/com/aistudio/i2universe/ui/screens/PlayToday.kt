@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -77,7 +78,7 @@ fun PlayTodayTab(uiState: UniverseUiState, viewModel: UniverseViewModel, onOpenC
 
         item {
             Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.large) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when {
                         mine == null -> {
                             OutlinedTextField(
@@ -117,7 +118,7 @@ fun PlayTodayTab(uiState: UniverseUiState, viewModel: UniverseViewModel, onOpenC
                 Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.large) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         Text("TODAY'S CHALLENGE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(ch.titleEn, style = MaterialTheme.typography.titleMedium)
                         Text(ch.promptEn, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(12.dp))
@@ -144,7 +145,7 @@ fun PlayTodayTab(uiState: UniverseUiState, viewModel: UniverseViewModel, onOpenC
             Surface(
                 color = MaterialTheme.colorScheme.surface,
                 shape = MaterialTheme.shapes.large,
-                modifier = Modifier.fillMaxWidth().clickable(enabled = current != null) { current?.let(onOpenChapter) }
+                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, enabled = current != null) { current?.let(onOpenChapter) }
             ) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
@@ -156,7 +157,7 @@ fun PlayTodayTab(uiState: UniverseUiState, viewModel: UniverseViewModel, onOpenC
                         )
                         Text("$completed", style = MaterialTheme.typography.titleSmall)
                     }
-                    Spacer(Modifier.width(14.dp))
+                    Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
                         Text("CONTINUE YOUR JOURNEY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
@@ -190,7 +191,7 @@ private fun AnswerStatus(user: PartnerUsername, label: String, answered: Boolean
 private fun AnswerBubble(user: PartnerUsername, label: String, text: String) {
     Row(verticalAlignment = Alignment.Top) {
         PartnerAvatar(user = user, size = 32.dp)
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(12.dp))
         Column(
             Modifier.clip(RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 16.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 12.dp, vertical = 8.dp)
@@ -224,7 +225,7 @@ fun JourneyPathTab(uiState: UniverseUiState, onOpenChapter: (Int) -> Unit, onOpe
                         }
                         TextButton(onClick = onOpenFinalReport, modifier = Modifier.testTag("open_final_report_btn")) { Text("Report") }
                     }
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(12.dp))
                     LinearProgressIndicator(
                         progress = { completed / 50f },
                         modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
@@ -242,7 +243,7 @@ fun JourneyPathTab(uiState: UniverseUiState, onOpenChapter: (Int) -> Unit, onOpe
                     if (i > 0) RowDivider()
                     Row(
                         Modifier.fillMaxWidth()
-                            .clickable(enabled = p.isUnlocked) { onOpenChapter(ch.chapterNumber) }
+                            .clickable(role = Role.Button, enabled = p.isUnlocked) { onOpenChapter(ch.chapterNumber) }
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                             .testTag("open_chapter_${ch.chapterNumber}"),
                         verticalAlignment = Alignment.CenterVertically
@@ -265,7 +266,7 @@ fun JourneyPathTab(uiState: UniverseUiState, onOpenChapter: (Int) -> Unit, onOpe
                                 else -> Icon(Icons.Filled.Lock, contentDescription = "Locked", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                             }
                         }
-                        Spacer(Modifier.width(14.dp))
+                        Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
                             if (p.isUnlocked) {
                                 Text(ch.titleEn, style = MaterialTheme.typography.bodyLarge, fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal)

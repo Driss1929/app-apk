@@ -50,9 +50,9 @@ fun DecisionsProsConsCard(
         SectionHeader("Decisions", "Weigh big choices calmly together")
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(title, { title = it }, label = { Text("Decision Topic") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         OutlinedTextField(pros, { pros = it }, label = { Text("Pros (comma separated)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         OutlinedTextField(cons, { cons = it }, label = { Text("Cons (comma separated)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
         Button(
@@ -62,17 +62,17 @@ fun DecisionsProsConsCard(
         ) { Text("Create Decision Board") }
 
         decisions.take(5).forEach { d ->
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(d.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     if (d.pros.isNotEmpty()) Text("Pros: ${d.pros.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
                     if (d.cons.isNotEmpty()) Text("Cons: ${d.cons.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("yes" to "👍 Yes", "discuss" to "💬 Discuss", "wait" to "⏳ Wait").forEach { (v, lbl) ->
                             val picked = d.votes[viewer] == v
                             if (picked) {
@@ -120,9 +120,9 @@ fun SubscriptionsAndSavingsCard(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         WarmElevatedCard {
             SectionHeader("Currency Converter", "Approximate MAD ↔ EUR ↔ USD helper")
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             OutlinedTextField(madInput, { madInput = it }, label = { Text("Amount in MAD (DH)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = "≈ ${"%.2f".format(madAmount * 0.092)} EUR  •  ≈ ${"%.2f".format(madAmount * 0.10)} USD",
                 style = MaterialTheme.typography.titleSmall,
@@ -132,12 +132,12 @@ fun SubscriptionsAndSavingsCard(
 
         WarmElevatedCard {
             SectionHeader("Savings Goals", "Save together for trips, home, or gifts")
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(goalTitle, { goalTitle = it }, label = { Text("Goal") }, singleLine = true, modifier = Modifier.weight(1f))
                 OutlinedTextField(goalTarget, { goalTarget = it }, label = { Text("Target MAD") }, singleLine = true, modifier = Modifier.width(120.dp))
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Button(
                 onClick = {
                     val t = goalTarget.toDoubleOrNull() ?: 0.0
@@ -151,7 +151,7 @@ fun SubscriptionsAndSavingsCard(
             ) { Text("Create Savings Goal") }
 
             savingsGoals.forEach { g ->
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 val pct = (g.savedMad / g.targetMad).toFloat().coerceIn(0f, 1f)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("${g.emoji} ${g.title}", style = MaterialTheme.typography.titleSmall)
@@ -169,12 +169,12 @@ fun SubscriptionsAndSavingsCard(
 
         WarmElevatedCard {
             SectionHeader("Subscriptions")
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(subName, { subName = it }, label = { Text("Service") }, singleLine = true, modifier = Modifier.weight(1f))
                 OutlinedTextField(subAmt, { subAmt = it }, label = { Text("MAD/mo") }, singleLine = true, modifier = Modifier.width(105.dp))
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(subRenewal, { subRenewal = it }, label = { Text("Renewal") }, singleLine = true, modifier = Modifier.weight(1f))
                 Button(
@@ -192,7 +192,7 @@ fun SubscriptionsAndSavingsCard(
                 Text(
                     "${s.name} · ${s.amountMad.toInt()} MAD (${s.renewalDate}) · ${s.paidBy.displayName}",
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 6.dp)
+                    modifier = Modifier.padding(top = 8.dp)
                 )
             }
         }
@@ -226,7 +226,7 @@ fun RamadanModeCard(
         if (ramadanEnabled) {
             Spacer(Modifier.height(8.dp))
             Text("${sky.moonEmoji} Moon Phase: ${sky.moonPhaseName} (${sky.moonIlluminationPct}% lit)", style = MaterialTheme.typography.labelLarge)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(goalText, { goalText = it }, label = { Text("Add Ramadan / Eid intention") }, singleLine = true, modifier = Modifier.weight(1f))
                 Button(onClick = { onAddGoal(goalText); goalText = "" }, enabled = goalText.isNotBlank()) { Text("Add") }

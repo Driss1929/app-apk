@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -55,9 +56,9 @@ fun FeedPostRow(post: FeedPost, viewer: PartnerUsername, viewModel: UniverseView
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
 
     Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 4.dp)) {
+        Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
             PartnerAvatar(user = post.author, size = 42.dp)
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 // Header: Name  @handle · 2h  [pinned]  …
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -118,7 +119,7 @@ fun FeedPostRow(post: FeedPost, viewer: PartnerUsername, viewModel: UniverseView
                     val grouped = post.reactions.groupBy { it.emoji }
                     Text(
                         grouped.entries.joinToString("  ") { (e, l) -> if (l.size > 1) "$e ${l.size}" else e },
-                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)
+                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp)
                     )
                 }
 
@@ -150,8 +151,8 @@ fun FeedPostRow(post: FeedPost, viewer: PartnerUsername, viewModel: UniverseView
                                 val chosen = post.reactions.any { it.username == viewer && it.emoji == e }
                                 Text(e, fontSize = 22.sp, modifier = Modifier.clip(CircleShape)
                                     .background(if (chosen) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                                    .clickable { repo.reactToFeedPost(post.id, viewer, e); showEmoji = false }
-                                    .padding(6.dp))
+                                    .clickable(role = Role.Button) { repo.reactToFeedPost(post.id, viewer, e); showEmoji = false }
+                                    .padding(8.dp))
                             }
                         }
                     }
@@ -171,18 +172,18 @@ fun FeedPostRow(post: FeedPost, viewer: PartnerUsername, viewModel: UniverseView
                                     Text(c.text, style = MaterialTheme.typography.bodyMedium)
                                     Row {
                                         if (depth == 0) Text("Reply", style = MaterialTheme.typography.labelMedium, color = secondary,
-                                            modifier = Modifier.clickable { replyTo = c }.padding(end = 14.dp, top = 2.dp))
+                                            modifier = Modifier.clickable(role = Role.Button) { replyTo = c }.padding(end = 16.dp, top = 2.dp))
                                         if (c.author == viewer) Text("Delete", style = MaterialTheme.typography.labelMedium, color = secondary,
-                                            modifier = Modifier.clickable { repo.deleteFeedComment(post.id, c.id, viewer) }.padding(top = 2.dp))
+                                            modifier = Modifier.clickable(role = Role.Button) { repo.deleteFeedComment(post.id, c.id, viewer) }.padding(top = 2.dp))
                                     }
                                 }
                             }
                         }
                         replyTo?.let { r ->
                             Text("Replying to ${r.author.displayName} · Cancel", style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { replyTo = null }.padding(top = 6.dp))
+                                color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable(role = Role.Button) { replyTo = null }.padding(top = 8.dp))
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp, bottom = 8.dp, end = 8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp, end = 8.dp)) {
                             TextField(
                                 value = comment,
                                 onValueChange = { comment = it },
@@ -247,11 +248,11 @@ fun FeedPostRow(post: FeedPost, viewer: PartnerUsername, viewModel: UniverseView
 private fun ActionButton(icon: ImageVector, description: String, count: String?, tint: Color, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 8.dp)
+        modifier = Modifier.clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp, vertical = 8.dp)
     ) {
         Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(19.dp))
         if (count != null) {
-            Spacer(Modifier.width(5.dp))
+            Spacer(Modifier.width(4.dp))
             Text(count, style = MaterialTheme.typography.labelMedium, color = tint)
         }
     }
@@ -304,7 +305,7 @@ private fun PostMedia(post: FeedPost, fetch: suspend (String) -> Boolean) {
     val shape = RoundedCornerShape(12.dp)
     val gap = 3.dp
 
-    Column(Modifier.padding(top = 8.dp, end = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.padding(top = 8.dp, end = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when (photosHere.size) {
             0 -> Unit
             1 -> AsyncImage(photosHere[0], "Photo by ${post.author.displayName}", contentScale = ContentScale.Crop,
@@ -319,7 +320,7 @@ private fun PostMedia(post: FeedPost, fetch: suspend (String) -> Boolean) {
                     }
                 }
             }
-            else -> LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            else -> LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(photosHere) { uri ->
                     AsyncImage(uri, null, contentScale = ContentScale.Crop, modifier = Modifier.size(width = 220.dp, height = 280.dp).clip(shape))
                 }
@@ -332,7 +333,7 @@ private fun PostMedia(post: FeedPost, fetch: suspend (String) -> Boolean) {
                 missingVideos.takeIf { it > 0 }?.let { "$it video${if (it > 1) "s" else ""}" }
             )
             Box(
-                Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceVariant).padding(14.dp)
+                Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp)
             ) {
                 Text("${parts.joinToString(" and ")} saved on ${post.author.displayName}'s phone", style = MaterialTheme.typography.bodySmall, color = secondary)
             }
@@ -344,14 +345,14 @@ private fun PostMedia(post: FeedPost, fetch: suspend (String) -> Boolean) {
 private fun PostPoll(post: FeedPost, viewer: PartnerUsername, viewModel: UniverseViewModel) {
     val pct = FeedEngine.pollPercentages(post)
     val voted = post.pollOptions.any { viewer in it.voters }
-    Column(Modifier.padding(top = 8.dp, end = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.padding(top = 8.dp, end = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         post.pollOptions.forEachIndexed { i, opt ->
             val chosen = viewer in opt.voters
             val fill = if (voted) pct[i] / 100f else 0f
             Box(
                 Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(10.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable(enabled = !post.isDraft) { viewModel.repo.voteFeedPoll(post.id, viewer, i) }
+                    .clickable(role = Role.Button, enabled = !post.isDraft) { viewModel.repo.voteFeedPoll(post.id, viewer, i) }
             ) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(fill).background(
                     if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.28f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)

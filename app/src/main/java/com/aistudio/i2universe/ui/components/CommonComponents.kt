@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.components
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -119,13 +120,13 @@ fun UniverseTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.weight(1f)
             ) {
                 Icon(
@@ -152,7 +153,7 @@ fun UniverseTopBar(
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 // The signed-in account's own profile only; switching profiles is removed.
                 Row(
@@ -160,7 +161,7 @@ fun UniverseTopBar(
                     modifier = Modifier.heightIn(min = 40.dp).testTag("current_profile_chip")
                 ) {
                     PartnerAvatar(user = viewer, size = 22.dp)
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(viewer.displayName, style = MaterialTheme.typography.labelMedium)
                 }
 
@@ -235,7 +236,7 @@ fun SubTabStrip(
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
-                        .clickable(
+                        .clickable(role = Role.Tab,
                             interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                             indication = null
                         ) { onSelect(key) }
@@ -248,7 +249,7 @@ fun SubTabStrip(
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
                         color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 10.dp, bottom = 8.dp)
+                        modifier = Modifier.padding(top = 12.dp, bottom = 8.dp)
                     )
                     Box(
                         Modifier
@@ -272,7 +273,7 @@ fun WarmElevatedCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val cardMod = if (onClick != null) {
-        modifier.fillMaxWidth().clickable(onClick = onClick)
+        modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
     } else {
         modifier.fillMaxWidth()
     }
@@ -297,7 +298,7 @@ fun PillBadge(text: String, color: Color = WarmGold.copy(alpha = 0.16f), textCol
             text = text,
             style = MaterialTheme.typography.labelSmall,
             color = textColor,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
         )
     }
 }

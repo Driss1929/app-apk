@@ -123,14 +123,14 @@ private fun ActiveQuizSessionView(
 
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 PillBadge(text = "Question ${index + 1} / ${questions.size}")
                 PillBadge(text = q.dimension.replaceFirstChar { it.uppercase() })
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             LinearProgressIndicator(progress = { (index + 1).toFloat() / questions.size }, modifier = Modifier.fillMaxWidth())
         }
 
@@ -140,7 +140,7 @@ private fun ActiveQuizSessionView(
                     text = pickText(uiState.lang, q.promptEn, q.promptFr, q.promptDarija),
                     style = MaterialTheme.typography.headlineSmall
                 )
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(16.dp))
 
                 when (q.format) {
                     "whos_more_likely", "predict_partner", "this_or_that", "multiple_choice", "true_false", "scenario", "emoji_reaction", "anonymous_guess" -> {
@@ -182,13 +182,13 @@ private fun ActiveQuizSessionView(
 
                     "ranking" -> {
                         val choiceMap = q.optionsJson?.choices.orEmpty().associateBy { it.value }
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             rankedList.forEachIndexed { i, itemVal ->
                                 val opt = choiceMap[itemVal]
                                 val label = if (opt != null) pickText(uiState.lang, opt.en, opt.fr, opt.darija) else itemVal
                                 Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
@@ -242,8 +242,8 @@ private fun ActiveQuizSessionView(
                 if (needsPrediction) {
                     Spacer(Modifier.height(12.dp))
                     Text("Predict what ${uiState.partner.displayName} will pick:", style = MaterialTheme.typography.labelLarge)
-                    Spacer(Modifier.height(6.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Spacer(Modifier.height(8.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         q.optionsJson?.choices.orEmpty().forEach { opt ->
                             FilterChip(
                                 selected = predictionVal == opt.value,
@@ -257,7 +257,7 @@ private fun ActiveQuizSessionView(
         }
 
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 if (q.allowSkip) {
                     OutlinedButton(
                         onClick = {
@@ -311,7 +311,7 @@ private fun SealedWaitingView(
         verticalArrangement = Arrangement.Center
     ) {
         Icon(Icons.Filled.HourglassTop, contentDescription = null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(16.dp))
         Text(heading, style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
         Text(desc, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -337,7 +337,7 @@ private fun ChapterComparisonView(
         item {
             WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Text("Chapter $chapterNumber Unlocked!", style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Text("Similarity: ${report.similarityPercentage}% • Matches: ${report.matchingCount} • Complementary: ${report.differentCount}", fontWeight = FontWeight.Bold)
                 report.overallPredictionAccuracy?.let {
                     Text("Prediction Accuracy: $it%", style = MaterialTheme.typography.bodyMedium)
@@ -348,7 +348,7 @@ private fun ChapterComparisonView(
         items(report.allItems, key = { it.question.stableId }) { item ->
             WarmElevatedCard {
                 Text(pickText(uiState.lang, item.question.promptEn, item.question.promptFr, item.question.promptDarija), style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Text("Idriss: ${formatPayload(item.idrissAnswer, item.idrissSkipped)}", style = MaterialTheme.typography.bodySmall)
                 Text("Imane: ${formatPayload(item.imaneAnswer, item.imaneSkipped)}", style = MaterialTheme.typography.bodySmall)
                 item.similarityScore?.let {
@@ -396,7 +396,7 @@ fun FinalReportScreen(uiState: UniverseUiState, onBack: () -> Unit) {
                 WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
                     Text("Overall Quiz Alignment: ${report.overallSimilarityScore}%", style = MaterialTheme.typography.headlineMedium)
                     Text("Idriss knows Imane: ${report.howWellIdrissKnowsImane}% • Imane knows Idriss: ${report.howWellImaneKnowsIdriss}%")
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(report.disclaimer, style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -407,7 +407,7 @@ fun FinalReportScreen(uiState: UniverseUiState, onBack: () -> Unit) {
                         Text(d.label, style = MaterialTheme.typography.titleSmall)
                         Text("${d.score}% (${d.answeredCount} Qs)", style = MaterialTheme.typography.labelLarge)
                     }
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     LinearProgressIndicator(progress = { (d.score / 100f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
                 }
             }

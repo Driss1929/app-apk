@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.unit.sp
 import android.Manifest
@@ -128,7 +129,7 @@ private fun ConsentMatrixTab(uiState: UniverseUiState, viewModel: UniverseViewMo
     @Composable
     fun Section(title: String, footer: String, toggles: List<Toggle>) {
         Text(title.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 16.dp, bottom = 6.dp))
+            modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
         GroupedCard {
             toggles.forEachIndexed { i, t ->
                 if (i > 0) RowDivider()
@@ -146,7 +147,7 @@ private fun ConsentMatrixTab(uiState: UniverseUiState, viewModel: UniverseViewMo
             }
         }
         Text(footer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
     }
 
     // iOS Settings layout: uppercase section headers, grouped rows, explanatory footers.
@@ -173,15 +174,15 @@ private fun ThemesStatsTab(uiState: UniverseUiState, viewModel: UniverseViewMode
 
     @Composable
     fun Header(t: String) = Text(t.uppercase(), style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, bottom = 6.dp))
+        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
 
     @Composable
     fun Footer(t: String) = Text(t, style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
+        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
 
     @Composable
     fun SwitchRow(label: String, checked: Boolean, tag: String? = null, onChange: (Boolean) -> Unit) {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             Switch(checked = checked, onCheckedChange = onChange, modifier = if (tag != null) Modifier.testTag(tag) else Modifier)
         }
@@ -189,7 +190,7 @@ private fun ThemesStatsTab(uiState: UniverseUiState, viewModel: UniverseViewMode
 
     @Composable
     fun CheckRow(label: String, detail: String? = null, selected: Boolean, onClick: () -> Unit) {
-        Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(label, style = MaterialTheme.typography.bodyLarge)
                 if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -207,8 +208,8 @@ private fun ThemesStatsTab(uiState: UniverseUiState, viewModel: UniverseViewMode
                     ThemePreset.entries.forEach { preset ->
                         val active = uiState.themePreset == preset
                         Box(
-                            Modifier.size(48.dp).clip(CircleShape).clickable { viewModel.repo.setThemePreset(viewer, preset) }
-                                .padding(6.dp).clip(CircleShape).background(Color(themeAccent(preset)))
+                            Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) { viewModel.repo.setThemePreset(viewer, preset) }
+                                .padding(8.dp).clip(CircleShape).background(Color(themeAccent(preset)))
                                 .border(if (active) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
@@ -217,7 +218,7 @@ private fun ThemesStatsTab(uiState: UniverseUiState, viewModel: UniverseViewMode
                     }
                 }
                 RowDivider()
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Row {
                         Text("Text size", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         Text("${(ws.fontScale * 100).toInt()}%", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -310,13 +311,13 @@ private fun ThemesStatsTab(uiState: UniverseUiState, viewModel: UniverseViewMode
                 }
                 if (!ws.appLockPin.isNullOrBlank()) {
                     RowDivider()
-                    Row(Modifier.fillMaxWidth().clickable { viewModel.repo.updateAccessibilityPrefs(clearAppLockPin = true) }.padding(16.dp)) {
+                    Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { viewModel.repo.updateAccessibilityPrefs(clearAppLockPin = true) }.padding(16.dp)) {
                         Text("Turn off app PIN", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
                     }
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notifGranted) {
                     RowDivider()
-                    Row(Modifier.fillMaxWidth().clickable { notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }.padding(16.dp)) {
+                    Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }.padding(16.dp)) {
                         Text("Allow notifications", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
                     }
                 }
@@ -373,7 +374,7 @@ private fun WellnessEmergencySupportTab(uiState: UniverseUiState, viewModel: Uni
                     OutlinedTextField(sleep, { sleep = it }, label = { Text("Sleep h") }, singleLine = true, modifier = Modifier.weight(1f))
                     OutlinedTextField(walk, { walk = it }, label = { Text("Walk m") }, singleLine = true, modifier = Modifier.weight(1f))
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = { viewModel.repo.logHabit(viewer, water.toIntOrNull() ?: 6, sleep.toDoubleOrNull() ?: 7.5, walk.toIntOrNull() ?: 20, "") },
                     modifier = Modifier.fillMaxWidth()
@@ -388,7 +389,7 @@ private fun WellnessEmergencySupportTab(uiState: UniverseUiState, viewModel: Uni
                 OutlinedTextField(allergies, { allergies = it }, label = { Text("Allergies / Meds") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(4.dp))
                 OutlinedTextField(contact, { contact = it }, label = { Text("Emergency Contact") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = { viewModel.repo.saveEmergencyCard(viewer, myCard.copy(bloodType = blood, allergies = allergies, emergencyContact = contact)); viewModel.showBanner("Emergency card saved.") },
                     modifier = Modifier.fillMaxWidth()
@@ -405,7 +406,7 @@ private fun WellnessEmergencySupportTab(uiState: UniverseUiState, viewModel: Uni
                 OutlinedTextField(reflTitle, { reflTitle = it }, label = { Text("Reflection / Boundary Topic") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(4.dp))
                 OutlinedTextField(reflBody, { reflBody = it }, label = { Text("Gentle thoughts") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = { viewModel.repo.addSupportReflection(viewer, "weekly_reflection", reflTitle, reflBody); reflTitle = ""; reflBody = "" },
                     enabled = reflTitle.isNotBlank() && reflBody.isNotBlank(),
@@ -421,11 +422,11 @@ private fun WellnessEmergencySupportTab(uiState: UniverseUiState, viewModel: Uni
             var agBody by remember { mutableStateOf("") }
             WarmElevatedCard {
                 SectionHeader("Agreements", "Living vows & agreements with version history")
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(agTitle, { agTitle = it }, label = { Text("Agreement Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(4.dp))
                 OutlinedTextField(agBody, { agBody = it }, label = { Text("Our Promise") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = { viewModel.repo.addAgreement(viewer, agTitle, agBody); agTitle = ""; agBody = "" },
                     enabled = agTitle.isNotBlank() && agBody.isNotBlank(),
@@ -469,13 +470,13 @@ private fun AuditAndBackupTab(uiState: UniverseUiState, viewModel: UniverseViewM
         item {
             WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)) {
                 SectionHeader("Sync & Pairing", "Live Firestore sync backed by your Google account")
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Text("Signed in as: ${currentUser?.email ?: currentUser?.displayName ?: "Authenticated Partner"}", style = MaterialTheme.typography.bodySmall)
                 Text(
                     text = "Wake streaks: Idriss ${uiState.raw.wakeStreaks.idrissStreak}d · Imane ${uiState.raw.wakeStreaks.imaneStreak}d · Mutual ${uiState.raw.wakeStreaks.mutualStreak}d",
                     style = MaterialTheme.typography.labelMedium
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 when (val cs = uiState.cloudSyncStatus) {
                     CloudSyncStatus.Loading -> Text("Syncing workspace status...", style = MaterialTheme.typography.bodySmall)
                     is CloudSyncStatus.Error -> Text("Cloud notice: ${cs.message}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
@@ -496,7 +497,7 @@ private fun AuditAndBackupTab(uiState: UniverseUiState, viewModel: UniverseViewM
                                         .size(140.dp)
                                         .clip(RoundedCornerShape(12.dp))
                                         .background(Color.White)
-                                        .padding(6.dp)
+                                        .padding(8.dp)
                                 )
                             }
                         }
@@ -530,14 +531,14 @@ private fun AuditAndBackupTab(uiState: UniverseUiState, viewModel: UniverseViewM
                         dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text("Cancel") } }
                     )
                 }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Text("Pair with Partner's Workspace", style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(joinWsId, { joinWsId = it }, label = { Text("Workspace ID") }, singleLine = true, modifier = Modifier.weight(1f))
                     OutlinedTextField(joinCode, { joinCode = it }, label = { Text("Invite Code") }, singleLine = true, modifier = Modifier.width(120.dp))
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 FilledTonalButton(
                     onClick = {
                         viewModel.joinPartnerWorkspace(joinWsId, joinCode)
@@ -596,7 +597,7 @@ private fun AuditAndBackupTab(uiState: UniverseUiState, viewModel: UniverseViewM
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Filled.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text("Erase ${uiState.viewer.displayName}'s Private Records", color = MaterialTheme.colorScheme.error)
                 }
             }

@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -89,7 +90,7 @@ fun CoupleHero(
                         Image(painterResource(R.drawable.hero_couple_sanctuary), "Cover photo", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     }
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.05f), Color.Black.copy(alpha = 0.35f)))))
-                    Row(Modifier.align(Alignment.TopEnd).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.align(Alignment.TopEnd).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         GlassIcon(Icons.Filled.AddPhotoAlternate, "Change cover photo", onPickPhoto)
                         GlassIcon(Icons.Filled.EditCalendar, "Edit relationship dates", onEditDates, Modifier.testTag("edit_dates_btn"))
                     }
@@ -97,7 +98,7 @@ fun CoupleHero(
                 Row(Modifier.align(Alignment.BottomCenter), verticalAlignment = Alignment.CenterVertically) {
                     RingedAvatar { PartnerAvatar(user = viewer, size = 68.dp) }
                     Box(
-                        Modifier.padding(horizontal = 6.dp).size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface),
+                        Modifier.padding(horizontal = 8.dp).size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface),
                         contentAlignment = Alignment.Center
                     ) { Icon(Icons.Filled.Favorite, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp)) }
                     RingedAvatar { PartnerAvatar(user = partner, size = 68.dp) }
@@ -126,22 +127,22 @@ fun CoupleHero(
                     FilledTonalButton(onClick = onEditDates) { Text("Set the day your story began") }
                 }
                 milestone?.let { m ->
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(12.dp))
                     Text(
                         if (m.daysUntil == 0L) "${m.emoji} ${m.label} is today" else "${m.emoji} ${m.label} in ${m.daysUntil} day${if (m.daysUntil == 1L) "" else "s"}",
                         style = MaterialTheme.typography.labelLarge,
                         color = accent,
                         modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
                     )
                 }
 
                 // Partner status, only what they chose to share
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(16.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     PartnerAvatar(user = partner, size = 36.dp)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         if (partnerConsent.moodVisibility) {
                             val mood = partnerPresence.moods.firstOrNull()?.let { RelationshipMilestones.moodDisplay[it] }
@@ -170,12 +171,12 @@ fun CoupleHero(
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.clip(RoundedCornerShape(14.dp))
-                                .clickable {
+                                .clickable(role = Role.Button) {
                                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                     viewModel.repo.sendAffection(viewer, b.id, b.label, b.emoji)
                                     viewModel.showBanner("${b.emoji} Sent “${b.label}” to ${partner.displayName}")
                                 }
-                                .padding(horizontal = 8.dp, vertical = 6.dp)
+                                .padding(horizontal = 8.dp, vertical = 8.dp)
                                 .testTag("hero_love_${b.id}")
                         ) {
                             Box(
@@ -196,12 +197,12 @@ fun CoupleHero(
 
 @Composable
 private fun RingedAvatar(content: @Composable () -> Unit) {
-    Box(Modifier.border(3.dp, MaterialTheme.colorScheme.surface, CircleShape).padding(3.dp)) { content() }
+    Box(Modifier.border(3.dp, MaterialTheme.colorScheme.surface, CircleShape).padding(4.dp)) { content() }
 }
 
 @Composable
 private fun GlassIcon(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier.size(48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(modifier.size(48.dp).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
         Box(Modifier.size(36.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, tint = Color.White, modifier = Modifier.size(18.dp))
         }
