@@ -396,7 +396,7 @@ class UniverseViewModel(
                 }
             }
         } else if (!consent.weatherVisibility && !consent.batteryVisibility) {
-            _banner.value = "Enable Battery or Live Weather sharing in Consent Matrix first."
+            _banner.value = "Enable Battery or Live Weather sharing in Care → Sharing first."
         } else if (consent.weatherVisibility && loc == null) {
             _banner.value = "Refresh GPS location first so live weather uses your real coordinates."
         }

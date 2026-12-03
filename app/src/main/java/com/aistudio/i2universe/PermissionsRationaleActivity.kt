@@ -29,7 +29,7 @@ class PermissionsRationaleActivity : ComponentActivity() {
                             style = MaterialTheme.typography.headlineSmall
                         )
                         Text(
-                            text = "I² Universe reads your daily step count and sleep duration solely when you tap Sync in Habits & Support so you can log wellness without manual typing. Your partner only sees wellness summaries if you explicitly opt in inside your Consent Matrix.",
+                            text = "I² Universe reads your daily step count and sleep duration solely when you tap Sync in Care → Habits, so you can log wellness without typing. Your partner only sees a summary if you turn it on in Care → Sharing.",
                             style = MaterialTheme.typography.bodyMedium
                         )
                         Button(onClick = { finish() }) {

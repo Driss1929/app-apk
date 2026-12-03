@@ -47,7 +47,7 @@ fun DecisionsProsConsCard(
     var cons by remember { mutableStateOf("") }
 
     WarmElevatedCard {
-        SectionHeader("Shared Decisions & Pros/Cons", "Weigh big choices calmly together")
+        SectionHeader("Decisions", "Weigh big choices calmly together")
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(title, { title = it }, label = { Text("Decision Topic") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
@@ -119,7 +119,7 @@ fun SubscriptionsAndSavingsCard(
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         WarmElevatedCard {
-            SectionHeader("MAD Currency Quick Converter", "Approximate MAD ↔ EUR ↔ USD helper")
+            SectionHeader("Currency Converter", "Approximate MAD ↔ EUR ↔ USD helper")
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(madInput, { madInput = it }, label = { Text("Amount in MAD (DH)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(6.dp))
@@ -131,7 +131,7 @@ fun SubscriptionsAndSavingsCard(
         }
 
         WarmElevatedCard {
-            SectionHeader("Shared Savings Goals", "Save together for trips, home, or gifts")
+            SectionHeader("Savings Goals", "Save together for trips, home, or gifts")
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(goalTitle, { goalTitle = it }, label = { Text("Goal") }, singleLine = true, modifier = Modifier.weight(1f))
@@ -168,7 +168,7 @@ fun SubscriptionsAndSavingsCard(
         }
 
         WarmElevatedCard {
-            SectionHeader("Shared Subscriptions Tracker")
+            SectionHeader("Subscriptions")
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(subName, { subName = it }, label = { Text("Service") }, singleLine = true, modifier = Modifier.weight(1f))

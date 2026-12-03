@@ -337,7 +337,7 @@ fun HomeScreen(
                     val outgoing = raw.widgets[viewer]
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         SectionHeader(
-                            title = "Live Widget Studio",
+                            title = "Widget",
                             subtitle = "Send live notes, doodles, stickers, water the plant & shake hearts"
                         )
                         if (incoming != null) {
@@ -385,7 +385,7 @@ fun HomeScreen(
                                     .clip(RoundedCornerShape(14.dp))
                             )
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("50-Chapter Adventure", style = MaterialTheme.typography.titleMedium)
+                                Text("Journey", style = MaterialTheme.typography.titleMedium)
                                 Text("Active: Chapter $unlockedMax of 50 • 1,540 prompts", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             FilledTonalButton(onClick = onOpenPlay, modifier = Modifier.testTag("home_open_play_btn")) {

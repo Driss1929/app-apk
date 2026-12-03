@@ -32,7 +32,7 @@ fun PlayScreen(
     var subTab by remember { mutableStateOf("journey") }
     val allTabs = buildList {
         add("journey" to "50 Chapters")
-        add("daily" to "Daily & Challenges")
+        add("daily" to "Daily")
         if (uiState.experienceMode != ExperienceMode.SIMPLE) {
             add("games" to "Games")
             add("court" to "Love Court")
@@ -81,7 +81,7 @@ private fun JourneyTab(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("50-Chapter Adventure", style = MaterialTheme.typography.headlineSmall)
+                        Text("Journey", style = MaterialTheme.typography.headlineSmall)
                         Text("$completed / 50 Chapters Completed • 1,540 total prompts", style = MaterialTheme.typography.bodySmall)
                     }
                     FilledTonalButton(onClick = onOpenFinalReport, modifier = Modifier.testTag("open_final_report_btn")) {
@@ -161,7 +161,7 @@ private fun DailyAndChallengesTab(uiState: UniverseUiState, viewModel: UniverseV
     ) {
         item {
             WarmElevatedCard {
-                SectionHeader("Daily Couple Question", "Pool of 370 prompts • Revealed once both answer")
+                SectionHeader("Question of the Day", "Pool of 370 prompts • Revealed once both answer")
                 Spacer(Modifier.height(8.dp))
                 if (dailyQ != null) {
                     Text(
@@ -196,7 +196,7 @@ private fun DailyAndChallengesTab(uiState: UniverseUiState, viewModel: UniverseV
             val chall = uiState.currentChallenge
             val doneList = chall?.let { uiState.raw.completedChallenges[it.challengeKey].orEmpty() }.orEmpty()
             WarmElevatedCard {
-                SectionHeader("Today's Surprise Challenge", "370 gentle relationship dares")
+                SectionHeader("Today's Challenge", "370 gentle relationship dares")
                 Spacer(Modifier.height(8.dp))
                 if (chall != null) {
                     Text(pickText(uiState.lang, chall.titleEn, chall.titleFr, chall.titleDarija), style = MaterialTheme.typography.titleMedium)
@@ -223,7 +223,7 @@ private fun GamesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            SectionHeader("Multiplayer Games", "Turn-validated with secret partner redaction")
+            SectionHeader("Games", "Turn-validated with secret partner redaction")
             Spacer(Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(GameEngine.supportedGames) { gm ->
@@ -265,7 +265,7 @@ private fun LoveCourtTab(uiState: UniverseUiState, viewModel: UniverseViewModel)
     ) {
         item {
             WarmElevatedCard {
-                SectionHeader("Playful Love Court", "Lighthearted debates solved with mint tea & fairness")
+                SectionHeader("Love Court", "Lighthearted debates solved with mint tea & fairness")
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(title, { title = it }, label = { Text("Case Title (e.g. Blanket Monopoly)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))
@@ -355,7 +355,7 @@ private fun PetAndHomeTab(uiState: UniverseUiState, viewModel: UniverseViewModel
 
         item {
             WarmElevatedCard {
-                SectionHeader("Virtual Riad & Olive Garden", "8 rooms • Mood: ${home.lightingMood}")
+                SectionHeader("Our Home & Garden", "8 rooms • Mood: ${home.lightingMood}")
                 Spacer(Modifier.height(8.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(listOf("living_room", "kitchen", "tea_terrace", "courtyard", "library", "stargazing_roof", "memory_gallery", "bedroom")) { room ->
@@ -398,7 +398,7 @@ private fun PetAndHomeTab(uiState: UniverseUiState, viewModel: UniverseViewModel
 
         item {
             WarmElevatedCard {
-                SectionHeader("Blind Dream Home Builder", "Submit independent blueprints & compare")
+                SectionHeader("Dream Home", "Submit independent blueprints & compare")
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(dreamLoc, { dreamLoc = it }, label = { Text("Dream Neighborhood / City") }, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))
@@ -439,7 +439,7 @@ private fun Questions36AndSwipeTab(uiState: UniverseUiState, viewModel: Universe
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            SectionHeader("Swipe-to-Match Decks", "Discover mutual picks cleanly")
+            SectionHeader("Swipe to Match", "Discover mutual picks cleanly")
             Spacer(Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(extras.swipeDecks.keys.toList()) { key ->

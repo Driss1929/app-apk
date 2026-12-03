@@ -87,7 +87,7 @@ fun CoupleOsmMapCard(
     }
 
     WarmElevatedCard {
-        SectionHeader("Interactive Couple Map", "OpenStreetMap live pins, midpoint & travel ETA")
+        SectionHeader("Map", "OpenStreetMap live pins, midpoint & travel ETA")
         Spacer(Modifier.height(8.dp))
 
         val mapViewRef = remember { mutableStateOf<MapView?>(null) }
@@ -169,7 +169,7 @@ fun CoupleOsmMapCard(
             )
         } else {
             Text(
-                text = "Enable GPS sharing in Consent Matrix & refresh GPS on Home to calculate live distance, midpoint & travel ETA.",
+                text = "Turn on location sharing in Care → Sharing, then refresh your location on Home to see distance, midpoint and travel time.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -328,18 +328,18 @@ fun ActiveCallStudioDialog(
                         modifier = Modifier
                             .size(52.dp)
                             .clip(CircleShape)
-                            .background(if (micMuted) Color(0xFF9C27B0) else Color.White.copy(alpha = 0.16f))
+                            .background(if (micMuted) Color.White else Color.White.copy(alpha = 0.18f))
                     ) {
-                        Icon(if (micMuted) Icons.Filled.MicOff else Icons.Filled.Mic, contentDescription = "Toggle Mic", tint = Color.White)
+                        Icon(if (micMuted) Icons.Filled.MicOff else Icons.Filled.Mic, contentDescription = if (micMuted) "Unmute" else "Mute", tint = if (micMuted) Color.Black else Color.White)
                     }
                     IconButton(
                         onClick = { speakerOn = !speakerOn },
                         modifier = Modifier
                             .size(52.dp)
                             .clip(CircleShape)
-                            .background(if (speakerOn) Color(0xFF2E7D32) else Color.White.copy(alpha = 0.16f))
+                            .background(if (speakerOn) Color.White else Color.White.copy(alpha = 0.18f))
                     ) {
-                        Icon(Icons.Filled.VolumeUp, contentDescription = "Toggle Speaker", tint = Color.White)
+                        Icon(Icons.Filled.VolumeUp, contentDescription = if (speakerOn) "Speaker on" else "Speaker off", tint = if (speakerOn) Color.Black else Color.White)
                     }
                     if (call.kind == "video") {
                         IconButton(
@@ -349,7 +349,7 @@ fun ActiveCallStudioDialog(
                                 .clip(CircleShape)
                                 .background(Color.White.copy(alpha = 0.16f))
                         ) {
-                            Icon(Icons.Filled.Cameraswitch, contentDescription = "Switch Camera", tint = Color.White)
+                            Icon(Icons.Filled.Cameraswitch, contentDescription = "Switch camera", tint = Color.White)
                         }
                     }
                     IconButton(
@@ -357,9 +357,9 @@ fun ActiveCallStudioDialog(
                         modifier = Modifier
                             .size(56.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFD32F2F))
+                            .background(Color(0xFFFF3B30))
                     ) {
-                        Icon(Icons.Filled.CallEnd, contentDescription = "End Call", tint = Color.White)
+                        Icon(Icons.Filled.CallEnd, contentDescription = "End call", tint = Color.White)
                     }
                 }
             }

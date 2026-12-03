@@ -400,7 +400,7 @@ fun FinalReportScreen(uiState: UniverseUiState, onBack: () -> Unit) {
                     Text(report.disclaimer, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            item { SectionHeader("8 Personality Dimensions") }
+            item { SectionHeader("Personality") }
             items(report.dimensions, key = { it.dimension }) { d ->
                 WarmElevatedCard {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

@@ -39,13 +39,13 @@ fun OurLifeScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         SubTabStrip(
             tabs = listOf(
-                "feed" to "Feed & Stories",
-                "memories" to "Memories & Ritual",
-                "journals" to "Journals & Letters",
+                "feed" to "Feed",
+                "memories" to "Memories",
+                "journals" to "Journal",
                 "capsules" to "Time Capsules",
                 "encyclopedia" to "Encyclopedia",
-                "vault" to "Private Vault",
-                "extras" to "Jar & Wrapped"
+                "vault" to "Vault",
+                "extras" to "Jar & Recap"
             ),
             selectedKey = subTab,
             onSelect = { subTab = it },
@@ -94,7 +94,7 @@ private fun MemoriesAndRitualTab(uiState: UniverseUiState, viewModel: UniverseVi
             val today = LocalDate.now().toString()
             val todayRitual = uiState.raw.photoRituals.firstOrNull { it.dateKey == today }
             WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                SectionHeader("Daily 1-Photo Ritual", "Today's prompt: Capture something that feels peaceful")
+                SectionHeader("Photo of the Day", "Today's prompt: Capture something that feels peaceful")
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { ritualPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
@@ -123,7 +123,7 @@ private fun MemoriesAndRitualTab(uiState: UniverseUiState, viewModel: UniverseVi
 
         item {
             WarmElevatedCard {
-                SectionHeader("Add to Memory Wall")
+                SectionHeader("New Memory")
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(title, { title = it }, label = { Text("Memory Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))
@@ -179,7 +179,7 @@ private fun JournalsAndLettersTab(uiState: UniverseUiState, viewModel: UniverseV
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             WarmElevatedCard {
-                SectionHeader("Write Journal Entry", "Private entries never leak to your partner")
+                SectionHeader("New Entry", "Private entries never leak to your partner")
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("private" to "🔒 Private", "shared_now" to "💞 Share Now", "scheduled" to "📅 Scheduled").forEach { (k, lbl) ->
@@ -217,7 +217,7 @@ private fun JournalsAndLettersTab(uiState: UniverseUiState, viewModel: UniverseV
         if (uiState.trashedJournals.isNotEmpty()) {
             item {
                 WarmElevatedCard(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)) {
-                    SectionHeader("Deleted Journals Trash (${uiState.trashedJournals.size})", "Tap Restore to bring any private entry back")
+                    SectionHeader("Recently Deleted (${uiState.trashedJournals.size})", "Tap Restore to bring any private entry back")
                     Spacer(Modifier.height(6.dp))
                     uiState.trashedJournals.forEach { tj ->
                         Row(
@@ -237,7 +237,7 @@ private fun JournalsAndLettersTab(uiState: UniverseUiState, viewModel: UniverseV
 
         item {
             WarmElevatedCard {
-                SectionHeader("Send Secret Letter")
+                SectionHeader("Write a Letter")
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(lTitle, { lTitle = it }, label = { Text("Letter Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))
@@ -270,7 +270,7 @@ private fun TimeCapsulesTab(uiState: UniverseUiState, viewModel: UniverseViewMod
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             WarmElevatedCard {
-                SectionHeader("Time Capsules & Open-When Letters")
+                SectionHeader("Time Capsules")
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(title, { title = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))
@@ -372,7 +372,7 @@ private fun VaultTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
         } else {
             item {
                 WarmElevatedCard {
-                    SectionHeader("Private Couple Vault", "Keep travel IDs, important notes & PIN protection")
+                    SectionHeader("Vault", "Keep travel IDs, important notes & PIN protection")
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(pinInput, { pinInput = it }, label = { Text(if (savedPin == null) "Set 4-8 digit PIN" else "Update PIN") }, singleLine = true, modifier = Modifier.weight(1f))
@@ -429,7 +429,7 @@ private fun JarCouponsWrappedTab(uiState: UniverseUiState, viewModel: UniverseVi
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                SectionHeader("Privacy-Safe Couple Wrapped", "Only counts shared activity — never leaks private journals or cycle notes")
+                SectionHeader("Your Recap", "Only counts shared activity — never leaks private journals or cycle notes")
                 Spacer(Modifier.height(6.dp))
                 val completedCh = uiState.raw.chapterProgress.values.count { it.resultsUnlocked }
                 Text("Messages sent: ${uiState.raw.messages.size} • Chapters unlocked: $completedCh / 50")
@@ -440,7 +440,7 @@ private fun JarCouponsWrappedTab(uiState: UniverseUiState, viewModel: UniverseVi
         }
         item {
             WarmElevatedCard {
-                SectionHeader("Call Log & Check-In History", "Track voice & video moments together")
+                SectionHeader("Calls & Check-ins", "Track voice & video moments together")
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     FilledTonalButton(
@@ -496,7 +496,7 @@ private fun JarCouponsWrappedTab(uiState: UniverseUiState, viewModel: UniverseVi
         }
         item {
             WarmElevatedCard {
-                SectionHeader("Inside-Joke Dictionary")
+                SectionHeader("Inside Jokes")
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(jokeTerm, { jokeTerm = it }, label = { Text("Phrase / Word") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(4.dp))

@@ -78,11 +78,11 @@ fun ProfileCareScreen(
         }
         SubTabStrip(
             tabs = listOf(
-                "cycle" to "Cycle & Care",
-                "consent" to "Consent Matrix",
-                "profile" to "Themes & Stats",
+                "cycle" to "Cycle",
+                "consent" to "Sharing",
+                "profile" to "Appearance",
                 "wellness" to "Habits & Support",
-                "audit" to "Audit & Backup"
+                "audit" to "Privacy & Data"
             ),
             selectedKey = subTab,
             onSelect = { subTab = it },
@@ -136,7 +136,7 @@ private fun CycleCareTab(uiState: UniverseUiState, viewModel: UniverseViewModel)
             val wellness = uiState.raw.cycleWellness
             item {
                 WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                    SectionHeader("Imane's Private Cycle Sanctuary", "100% private to you unless explicitly toggled in Consent Matrix")
+                    SectionHeader("Your Cycle", "Only you can see this unless you choose to share it")
                     Spacer(Modifier.height(6.dp))
                     if (ins.hasEnoughData) {
                         if (ins.daysLate > 0) {
@@ -266,7 +266,7 @@ private fun CycleCareTab(uiState: UniverseUiState, viewModel: UniverseViewModel)
             }
             item {
                 WarmElevatedCard {
-                    SectionHeader("Log Daily Comfort & Support Note", "For today, ${LocalDate.now()}")
+                    SectionHeader("How Are You Today?", "For today, ${LocalDate.now()}")
                     Text("Discomfort: ${pain.toInt()} / 5")
                     Slider(pain, { pain = it }, valueRange = 1f..5f, steps = 3)
                     Text("Energy: ${energy.toInt()} / 5")
@@ -330,7 +330,7 @@ private fun CycleCareTab(uiState: UniverseUiState, viewModel: UniverseViewModel)
             val view = uiState.idrissCycleView
             item {
                 WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                    SectionHeader("Partner Care & Cycle Summary", "Filtered strictly by Imane's Consent Matrix")
+                    SectionHeader("Imane's Cycle", "Only what Imane chooses to share")
                     Spacer(Modifier.height(8.dp))
                     if (!view.sharedAny) {
                         Text("Imane currently keeps all cycle details private. Ask warmly how her day is going instead!", style = MaterialTheme.typography.bodyMedium)
@@ -493,7 +493,7 @@ private fun ThemesStatsTab(uiState: UniverseUiState, viewModel: UniverseViewMode
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             WarmElevatedCard {
-                SectionHeader("7 Theme Presets", "Personalized per account (${viewer.displayName})")
+                SectionHeader("Theme", "Personalized per account (${viewer.displayName})")
                 Spacer(Modifier.height(10.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(ThemePreset.entries) { preset ->
@@ -535,16 +535,16 @@ private fun ThemesStatsTab(uiState: UniverseUiState, viewModel: UniverseViewMode
         item {
             val ws = uiState.raw.workspace
             val moduleLabels = mapOf(
-                "clocks" to "Dual Clocks & Sky",
-                "quick_bar" to "Search / AI / Calm Bar",
-                "wake_studio" to "Wake Alarms & Streaks",
-                "mood_affection" to "Mood & Affection Pings",
-                "live_widget" to "Live Widget Studio",
-                "journey" to "50-Chapter Adventure",
-                "distance_checkin" to "GPS Distance & Check-Ins"
+                "clocks" to "Clocks",
+                "quick_bar" to "Shortcuts",
+                "wake_studio" to "Wake-ups",
+                "mood_affection" to "Mood",
+                "live_widget" to "Widget",
+                "journey" to "Journey",
+                "distance_checkin" to "Distance"
             )
             WarmElevatedCard {
-                SectionHeader("Customize Home Dashboard", "Show, hide, or reorder home sections")
+                SectionHeader("Home Layout", "Show, hide, or reorder home sections")
                 Spacer(Modifier.height(6.dp))
                 ws.dashboardOrder.forEachIndexed { idx, modId ->
                     val visible = modId !in ws.hiddenDashboardModules
@@ -609,7 +609,7 @@ private fun ThemesStatsTab(uiState: UniverseUiState, viewModel: UniverseViewMode
             }
 
             WarmElevatedCard {
-                SectionHeader("Accessibility, Notifications & Lock", "Typography scale, FLAG_SECURE, haptics & PIN/Biometrics")
+                SectionHeader("Accessibility & Security", "Typography scale, FLAG_SECURE, haptics & PIN/Biometrics")
                 Spacer(Modifier.height(8.dp))
                 Text("Text Scale: ${(ws.fontScale * 100).toInt()}%", style = MaterialTheme.typography.labelLarge)
                 Slider(
@@ -712,7 +712,7 @@ private fun WellnessEmergencySupportTab(uiState: UniverseUiState, viewModel: Uni
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             WarmElevatedCard {
-                SectionHeader("Daily Wellness & Habits")
+                SectionHeader("Habits")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(water, { water = it }, label = { Text("Water") }, singleLine = true, modifier = Modifier.weight(1f))
                     OutlinedTextField(sleep, { sleep = it }, label = { Text("Sleep h") }, singleLine = true, modifier = Modifier.weight(1f))
@@ -727,7 +727,7 @@ private fun WellnessEmergencySupportTab(uiState: UniverseUiState, viewModel: Uni
         }
         item {
             WarmElevatedCard {
-                SectionHeader("Consent-Gated Emergency Card")
+                SectionHeader("Emergency Card")
                 OutlinedTextField(blood, { blood = it }, label = { Text("Blood Type") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(4.dp))
                 OutlinedTextField(allergies, { allergies = it }, label = { Text("Allergies / Meds") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -746,7 +746,7 @@ private fun WellnessEmergencySupportTab(uiState: UniverseUiState, viewModel: Uni
         }
         item {
             WarmElevatedCard {
-                SectionHeader("Support & Weekly Reflections")
+                SectionHeader("Weekly Reflection")
                 OutlinedTextField(reflTitle, { reflTitle = it }, label = { Text("Reflection / Boundary Topic") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(4.dp))
                 OutlinedTextField(reflBody, { reflBody = it }, label = { Text("Gentle thoughts") }, modifier = Modifier.fillMaxWidth())
@@ -765,7 +765,7 @@ private fun WellnessEmergencySupportTab(uiState: UniverseUiState, viewModel: Uni
             var agTitle by remember { mutableStateOf("") }
             var agBody by remember { mutableStateOf("") }
             WarmElevatedCard {
-                SectionHeader("Relationship Agreements & Promises", "Living vows & agreements with version history")
+                SectionHeader("Agreements", "Living vows & agreements with version history")
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(agTitle, { agTitle = it }, label = { Text("Agreement Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(4.dp))
@@ -813,7 +813,7 @@ private fun AuditAndBackupTab(uiState: UniverseUiState, viewModel: UniverseViewM
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)) {
-                SectionHeader("Cloud Sync & QR Partner Pairing", "Live Firestore sync backed by your Google account")
+                SectionHeader("Sync & Pairing", "Live Firestore sync backed by your Google account")
                 Spacer(Modifier.height(6.dp))
                 Text("Signed in as: ${currentUser?.email ?: currentUser?.displayName ?: "Authenticated Partner"}", style = MaterialTheme.typography.bodySmall)
                 Text(
@@ -878,7 +878,7 @@ private fun AuditAndBackupTab(uiState: UniverseUiState, viewModel: UniverseViewM
         }
         item {
             WarmElevatedCard {
-                SectionHeader("Portable Backup, PDF Export & Data Control", "Archive JSON, generate PDF keepsakes, restore, or erase private data")
+                SectionHeader("Backup & Export", "Archive JSON, generate PDF keepsakes, restore, or erase private data")
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Button(
@@ -939,7 +939,7 @@ private fun AuditAndBackupTab(uiState: UniverseUiState, viewModel: UniverseViewM
                 }
             }
         }
-        item { SectionHeader("Sensitive Access & Consent Audit Log") }
+        item { SectionHeader("Access Log") }
         items(uiState.raw.accessLogs, key = { it.id }) { log ->
             WarmElevatedCard {
                 Text("${log.actorUsername.displayName} • ${log.action}", style = MaterialTheme.typography.titleSmall)

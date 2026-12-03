@@ -539,7 +539,7 @@ private fun SharedLinksTab(uiState: UniverseUiState, repo: com.aistudio.i2univer
     ) {
         item {
             WarmElevatedCard {
-                SectionHeader("Shared Links Inbox", "Save reels, spots, songs, or date inspiration")
+                SectionHeader("Shared Links", "Save reels, spots, songs, or date inspiration")
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(title, { title = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))

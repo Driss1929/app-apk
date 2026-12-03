@@ -43,11 +43,11 @@ fun PlannerScreen(
         SubTabStrip(
             tabs = listOf(
                 "calendar" to "Calendar",
-                "tasks" to "Lists & Notes",
-                "finances" to "Finances & Gifts",
-                "dates" to "Dates & Bucket",
-                "media" to "Media & Recipes",
-                "morocco" to "Morocco & Map"
+                "tasks" to "Lists",
+                "finances" to "Money & Gifts",
+                "dates" to "Dates",
+                "media" to "Watch & Cook",
+                "morocco" to "Map"
             ),
             selectedKey = subTab,
             onSelect = { subTab = it },
@@ -188,7 +188,7 @@ private fun ListsAndNotesTab(uiState: UniverseUiState, viewModel: UniverseViewMo
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             WarmElevatedCard {
-                SectionHeader("Shared Tasks, Grocery & Packing")
+                SectionHeader("Shared Lists")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("task" to "Tasks", "grocery" to "Grocery", "packing" to "Packing").forEach { (k, lbl) ->
                         FilterChip(selected = listType == k, onClick = { listType = k }, label = { Text(lbl) })
@@ -210,7 +210,7 @@ private fun ListsAndNotesTab(uiState: UniverseUiState, viewModel: UniverseViewMo
         }
         item {
             WarmElevatedCard {
-                SectionHeader("Shared Sticky Notes")
+                SectionHeader("Sticky Notes")
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(noteTitle, { noteTitle = it }, label = { Text("Note Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(4.dp))
@@ -255,7 +255,7 @@ private fun FinancesAndGiftsTab(uiState: UniverseUiState, viewModel: UniverseVie
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             WarmElevatedCard {
-                SectionHeader("Shared Expenses (MAD / EUR / USD)")
+                SectionHeader("Shared Expenses")
                 Text("MAD Total: ${totalMad.toInt()} MAD (Idriss ${idrissMad.toInt()} • Imane ${imaneMad.toInt()})", style = MaterialTheme.typography.bodySmall)
                 if (totalMad > 0.0) {
                     val idrissRatio = (idrissMad / totalMad).toFloat().coerceIn(0f, 1f)
@@ -332,7 +332,7 @@ private fun FinancesAndGiftsTab(uiState: UniverseUiState, viewModel: UniverseVie
         }
         item {
             WarmElevatedCard {
-                SectionHeader("Wishlist & Secret Gift Surprises", "Secret surprises are hidden from your partner automatically")
+                SectionHeader("Wishlist & Gifts", "Secret surprises are hidden from your partner automatically")
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(giftTitle, { giftTitle = it }, label = { Text("Gift idea") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -385,7 +385,7 @@ private fun DatesAndBucketTab(uiState: UniverseUiState, viewModel: UniverseViewM
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             WarmElevatedCard {
-                SectionHeader("508 Date Ideas Generator", "Filter by mood or spin a surprise date")
+                SectionHeader("Date Ideas", "Filter by mood or spin a surprise date")
                 Spacer(Modifier.height(6.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(listOf("all", "romantic", "cozy", "adventure", "cultural", "foodie", "budget", "home")) { v ->
@@ -414,7 +414,7 @@ private fun DatesAndBucketTab(uiState: UniverseUiState, viewModel: UniverseViewM
         }
         item {
             WarmElevatedCard {
-                SectionHeader("Couple Bucket List")
+                SectionHeader("Bucket List")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(bucketTitle, { bucketTitle = it }, label = { Text("Dream goal") }, singleLine = true, modifier = Modifier.weight(1f))
                     Button(onClick = { viewModel.repo.addBucketItem(uiState.viewer, bucketTitle, "dream"); bucketTitle = "" }, enabled = bucketTitle.isNotBlank()) { Text("Add") }
@@ -448,7 +448,7 @@ private fun MediaAndRecipesTab(uiState: UniverseUiState, viewModel: UniverseView
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             WarmElevatedCard {
-                SectionHeader("Weekly Meal Planner", "Plan cozy dinners & Moroccan meals together")
+                SectionHeader("Meal Plan", "Plan cozy dinners & Moroccan meals together")
                 Spacer(Modifier.height(6.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(weekDays) { day ->
@@ -498,7 +498,7 @@ private fun MediaAndRecipesTab(uiState: UniverseUiState, viewModel: UniverseView
         }
         item {
             WarmElevatedCard {
-                SectionHeader("Watchlist & Couple Radio")
+                SectionHeader("Watchlist & Music")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(mediaTitle, { mediaTitle = it }, label = { Text("Movie / Series") }, singleLine = true, modifier = Modifier.weight(1f))
                     Button(onClick = { viewModel.repo.addWatchMedia(uiState.viewer, mediaTitle, "movie", ""); mediaTitle = "" }, enabled = mediaTitle.isNotBlank()) { Text("Add") }
@@ -516,7 +516,7 @@ private fun MediaAndRecipesTab(uiState: UniverseUiState, viewModel: UniverseView
         }
         item {
             WarmElevatedCard {
-                SectionHeader("Shared Recipe Book", "Tap to push ingredients directly to Grocery List")
+                SectionHeader("Recipes", "Tap to push ingredients directly to Grocery List")
                 OutlinedTextField(recipeTitle, { recipeTitle = it }, label = { Text("Dish Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(4.dp))
                 OutlinedTextField(recipeIngredients, { recipeIngredients = it }, label = { Text("Ingredients (comma separated)") }, modifier = Modifier.fillMaxWidth())
@@ -560,7 +560,7 @@ private fun MoroccoAndMapTab(uiState: UniverseUiState, viewModel: UniverseViewMo
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             WarmElevatedCard {
-                SectionHeader("Morocco 12-City Passport", "${visited.size} / ${cities.size} cities stamped")
+                SectionHeader("City Passport", "${visited.size} / ${cities.size} cities stamped")
                 Spacer(Modifier.height(8.dp))
                 cities.forEach { c ->
                     val checked = c.slug in visited
@@ -579,7 +579,7 @@ private fun MoroccoAndMapTab(uiState: UniverseUiState, viewModel: UniverseViewMo
         }
         item {
             WarmElevatedCard {
-                SectionHeader("Moroccan Culinary Checklist", "${tried.size} / ${dishes.size} dishes tasted")
+                SectionHeader("Food Checklist", "${tried.size} / ${dishes.size} dishes tasted")
                 dishes.forEach { d ->
                     val checked = d.id in tried
                     Row(modifier = Modifier.fillMaxWidth().clickable { viewModel.repo.toggleMoroccoDish(d.id) }.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -591,7 +591,7 @@ private fun MoroccoAndMapTab(uiState: UniverseUiState, viewModel: UniverseViewMo
         }
         item {
             WarmElevatedCard {
-                SectionHeader("Travel Itineraries & Trips", "Plan future getaways, dates & MAD budget")
+                SectionHeader("Trips", "Plan future getaways, dates & MAD budget")
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(tripDest, { tripDest = it }, label = { Text("Destination (e.g., Chefchaouen)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(4.dp))
@@ -643,7 +643,7 @@ private fun MoroccoAndMapTab(uiState: UniverseUiState, viewModel: UniverseViewMo
         }
         item {
             WarmElevatedCard {
-                SectionHeader("Love Map Pins")
+                SectionHeader("Places")
                 OutlinedTextField(placeTitle, { placeTitle = it }, label = { Text("Meaningful Spot") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
