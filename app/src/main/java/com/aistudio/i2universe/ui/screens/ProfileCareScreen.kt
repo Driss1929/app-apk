@@ -1,5 +1,7 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.unit.sp
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -159,203 +161,187 @@ private fun ConsentMatrixTab(uiState: UniverseUiState, viewModel: UniverseViewMo
 @Composable
 private fun ThemesStatsTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
     val viewer = uiState.viewer
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val ws = uiState.raw.workspace
+    val context = LocalContext.current
+    val bioSupported = remember(context) { canUseBiometrics(context) }
+    var newAppPin by remember { mutableStateOf("") }
+    var notifGranted by remember { mutableStateOf(NotificationHelper.hasNotificationPermission(context)) }
+    val notifPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        notifGranted = ok
+        if (ok) viewModel.showBanner("Notifications turned on.")
+    }
+
+    @Composable
+    fun Header(t: String) = Text(t.uppercase(), style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, bottom = 6.dp))
+
+    @Composable
+    fun Footer(t: String) = Text(t, style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
+
+    @Composable
+    fun SwitchRow(label: String, checked: Boolean, tag: String? = null, onChange: (Boolean) -> Unit) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Switch(checked = checked, onCheckedChange = onChange, modifier = if (tag != null) Modifier.testTag(tag) else Modifier)
+        }
+    }
+
+    @Composable
+    fun CheckRow(label: String, detail: String? = null, selected: Boolean, onClick: () -> Unit) {
+        Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.bodyLarge)
+                if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (selected) Icon(Icons.Filled.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary)
+        }
+    }
+
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        // ---------- Appearance ----------
         item {
-            WarmElevatedCard {
-                SectionHeader("Theme", "Personalized per account (${viewer.displayName})")
-                Spacer(Modifier.height(10.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(ThemePreset.entries) { preset ->
+            Header("Appearance")
+            GroupedCard {
+                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    ThemePreset.entries.forEach { preset ->
                         val active = uiState.themePreset == preset
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable {
-                            viewModel.repo.setThemePreset(viewer, preset)
-                        }) {
-                            Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(preset.swatchHex))
-                                    .border(if (active) 3.dp else 1.dp, MaterialTheme.colorScheme.primary, CircleShape)
-                            )
-                            Text(preset.label.split(' ').first(), style = MaterialTheme.typography.labelSmall)
+                        Box(
+                            Modifier.size(36.dp).clip(CircleShape).background(Color(preset.swatchHex))
+                                .border(if (active) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+                                .clickable { viewModel.repo.setThemePreset(viewer, preset) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (active) Icon(Icons.Filled.Check, contentDescription = "${preset.label} selected", tint = Color.White, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
-                Spacer(Modifier.height(10.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Reduced Motion (calm animations)")
-                    Switch(checked = uiState.raw.workspace.reducedMotion, onCheckedChange = { viewModel.repo.setReducedMotion(it) })
-                }
-                Spacer(Modifier.height(10.dp))
-                Text("Typography Style (${uiState.fontPreset.label})", style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.height(6.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(FontPreset.entries) { fp ->
-                        FilterChip(
-                            selected = uiState.fontPreset == fp,
-                            onClick = { viewModel.repo.setFontPreset(viewer, fp) },
-                            label = { Text(fp.label, style = MaterialTheme.typography.labelSmall) }
-                        )
+                RowDivider()
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                    Row {
+                        Text("Text size", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        Text("${(ws.fontScale * 100).toInt()}%", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    Slider(value = ws.fontScale, onValueChange = { viewModel.repo.updateAccessibilityPrefs(fontScale = it) }, valueRange = 0.85f..1.35f)
+                }
+                RowDivider()
+                SwitchRow("Reduce motion", ws.reducedMotion) { viewModel.repo.setReducedMotion(it) }
+            }
+            Footer("${uiState.themePreset.label}. Each of you has your own theme.")
+        }
+        item {
+            Header("Headline font")
+            GroupedCard {
+                FontPreset.entries.filter { it != FontPreset.CAIRO_ARABIC }.forEachIndexed { i, fp ->
+                    if (i > 0) RowDivider()
+                    CheckRow(fp.label, selected = uiState.fontPreset == fp) { viewModel.repo.setFontPreset(viewer, fp) }
                 }
             }
         }
 
+        // ---------- Home ----------
         item {
-            val ws = uiState.raw.workspace
             val moduleLabels = mapOf(
-                "clocks" to "Clocks",
-                "quick_bar" to "Shortcuts",
-                "wake_studio" to "Wake-ups",
-                "mood_affection" to "Mood",
-                "live_widget" to "Widget",
-                "journey" to "Journey",
-                "distance_checkin" to "Distance"
+                "clocks" to "Clocks", "quick_bar" to "Shortcuts", "wake_studio" to "Wake-ups", "mood_affection" to "Mood",
+                "live_widget" to "Widget", "journey" to "Journey", "distance_checkin" to "Distance"
             )
-            WarmElevatedCard {
-                SectionHeader("Home Layout", "Show, hide, or reorder home sections")
-                Spacer(Modifier.height(6.dp))
+            Header("Home screen")
+            GroupedCard {
                 ws.dashboardOrder.forEachIndexed { idx, modId ->
-                    val visible = modId !in ws.hiddenDashboardModules
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            Checkbox(
-                                checked = visible,
-                                onCheckedChange = { viewModel.repo.toggleDashboardModule(modId) }
-                            )
-                            Text(moduleLabels[modId] ?: modId, style = MaterialTheme.typography.bodySmall)
+                    if (idx > 0) RowDivider()
+                    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(moduleLabels[modId] ?: modId, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { viewModel.repo.moveDashboardModule(modId, -1) }, enabled = idx > 0) {
+                            Icon(Icons.Filled.ArrowUpward, contentDescription = "Move ${moduleLabels[modId]} up", modifier = Modifier.size(18.dp))
                         }
-                        Row {
-                            IconButton(
-                                onClick = { viewModel.repo.moveDashboardModule(modId, -1) },
-                                enabled = idx > 0,
-                                modifier = Modifier.size(32.dp)
-                            ) { Icon(Icons.Filled.ArrowUpward, contentDescription = "Move up", modifier = Modifier.size(16.dp)) }
-                            IconButton(
-                                onClick = { viewModel.repo.moveDashboardModule(modId, 1) },
-                                enabled = idx < ws.dashboardOrder.lastIndex,
-                                modifier = Modifier.size(32.dp)
-                            ) { Icon(Icons.Filled.ArrowDownward, contentDescription = "Move down", modifier = Modifier.size(16.dp)) }
+                        IconButton(onClick = { viewModel.repo.moveDashboardModule(modId, 1) }, enabled = idx < ws.dashboardOrder.lastIndex) {
+                            Icon(Icons.Filled.ArrowDownward, contentDescription = "Move ${moduleLabels[modId]} down", modifier = Modifier.size(18.dp))
                         }
+                        Switch(checked = modId !in ws.hiddenDashboardModules, onCheckedChange = { viewModel.repo.toggleDashboardModule(modId) })
                     }
+                }
+            }
+            Footer("Turn sections on or off and set their order on Home.")
+        }
+        item {
+            Header("Experience")
+            GroupedCard {
+                ExperienceMode.entries.forEachIndexed { i, mode ->
+                    if (i > 0) RowDivider()
+                    CheckRow(mode.label, mode.description, uiState.experienceMode == mode) { viewModel.repo.setExperienceMode(viewer, mode) }
                 }
             }
         }
 
+        // ---------- Sounds & security ----------
         item {
-            WarmElevatedCard {
-                SectionHeader("Experience Mode", "Choose how clean or deep the tabs appear")
-                Spacer(Modifier.height(8.dp))
-                ExperienceMode.entries.forEach { mode ->
-                    val selected = uiState.experienceMode == mode
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clickable { viewModel.repo.setExperienceMode(viewer, mode) }.padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(selected = selected, onClick = { viewModel.repo.setExperienceMode(viewer, mode) })
-                        Column {
-                            Text(mode.label, fontWeight = FontWeight.SemiBold)
-                            Text(mode.description, style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
+            Header("Sounds & haptics")
+            GroupedCard {
+                SwitchRow("Sound effects", ws.soundEffectsEnabled) { viewModel.repo.updateAccessibilityPrefs(soundEffects = it) }
+                RowDivider()
+                SwitchRow("Haptics", ws.hapticsEnabled) { viewModel.repo.updateAccessibilityPrefs(haptics = it) }
             }
         }
-
         item {
-            val ws = uiState.raw.workspace
-            val context = LocalContext.current
-            val bioSupported = remember(context) { canUseBiometrics(context) }
-            var newAppPin by remember { mutableStateOf("") }
-            var notifGranted by remember { mutableStateOf(NotificationHelper.hasNotificationPermission(context)) }
-            val notifPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-                notifGranted = ok
-                if (ok) viewModel.showBanner("Android notifications enabled.")
-            }
-
-            WarmElevatedCard {
-                SectionHeader("Accessibility & Security", "Typography scale, FLAG_SECURE, haptics & PIN/Biometrics")
-                Spacer(Modifier.height(8.dp))
-                Text("Text Scale: ${(ws.fontScale * 100).toInt()}%", style = MaterialTheme.typography.labelLarge)
-                Slider(
-                    value = ws.fontScale,
-                    onValueChange = { viewModel.repo.updateAccessibilityPrefs(fontScale = it) },
-                    valueRange = 0.85f..1.35f
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Alarm & UI Sound Effects")
-                    Switch(checked = ws.soundEffectsEnabled, onCheckedChange = { viewModel.repo.updateAccessibilityPrefs(soundEffects = it) })
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Haptic Feedback & Heartbeat")
-                    Switch(checked = ws.hapticsEnabled, onCheckedChange = { viewModel.repo.updateAccessibilityPrefs(haptics = it) })
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Block Screenshots & App Preview")
-                    Switch(
-                        checked = ws.screenCaptureRestricted,
-                        onCheckedChange = { viewModel.repo.updateAccessibilityPrefs(screenCaptureRestricted = it) },
-                        modifier = Modifier.testTag("flag_secure_switch")
-                    )
-                }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notifGranted) {
-                    Spacer(Modifier.height(6.dp))
-                    FilledTonalButton(
-                        onClick = { notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Filled.Notifications, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Allow System Notifications")
-                    }
-                }
+            Header("Privacy & security")
+            GroupedCard {
                 if (bioSupported) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Require Biometric / Device Unlock")
-                        Switch(checked = ws.biometricLockEnabled, onCheckedChange = { viewModel.repo.updateAccessibilityPrefs(biometricLock = it) })
-                    }
+                    SwitchRow("Require fingerprint or device unlock", ws.biometricLockEnabled) { viewModel.repo.updateAccessibilityPrefs(biometricLock = it) }
+                    RowDivider()
                 }
-                Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                SwitchRow("Block screenshots & app preview", ws.screenCaptureRestricted, "flag_secure_switch") {
+                    viewModel.repo.updateAccessibilityPrefs(screenCaptureRestricted = it)
+                }
+                RowDivider()
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = newAppPin,
                         onValueChange = { newAppPin = it.filter { ch -> ch.isDigit() }.take(8) },
-                        label = { Text(if (ws.appLockPin.isNullOrBlank()) "Set App Lock PIN (4-8 digits)" else "PIN active (${ws.appLockPin.length} digits)") },
+                        placeholder = { Text(if (ws.appLockPin.isNullOrBlank()) "App PIN (4–8 digits)" else "Change PIN") },
                         singleLine = true,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword),
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                         modifier = Modifier.weight(1f)
                     )
-                    Button(
-                        onClick = {
-                            viewModel.repo.updateAccessibilityPrefs(appLockPin = newAppPin)
-                            newAppPin = ""
-                            viewModel.showBanner("App Lock PIN configured.")
-                        },
+                    TextButton(
+                        onClick = { viewModel.repo.updateAccessibilityPrefs(appLockPin = newAppPin); newAppPin = ""; viewModel.showBanner("App PIN set.") },
                         enabled = newAppPin.length >= 4
                     ) { Text("Set") }
                 }
                 if (!ws.appLockPin.isNullOrBlank()) {
-                    TextButton(onClick = { viewModel.repo.updateAccessibilityPrefs(clearAppLockPin = true) }) {
-                        Text("Remove App Lock PIN", color = MaterialTheme.colorScheme.error)
+                    RowDivider()
+                    Row(Modifier.fillMaxWidth().clickable { viewModel.repo.updateAccessibilityPrefs(clearAppLockPin = true) }.padding(16.dp)) {
+                        Text("Turn off app PIN", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notifGranted) {
+                    RowDivider()
+                    Row(Modifier.fillMaxWidth().clickable { notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }.padding(16.dp)) {
+                        Text("Allow notifications", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
+            Footer(if (ws.appLockPin.isNullOrBlank()) "Add a PIN to lock the app when it opens." else "The app asks for your PIN when it opens.")
         }
 
-        item { SectionHeader("Achievements", "${uiState.unlockedAchievementKeys.size} / ${uiState.extras?.achievements?.size ?: 0} unlocked") }
-        items(uiState.extras?.achievements.orEmpty(), key = { it.key }) { ach ->
-            val unlocked = ach.key in uiState.unlockedAchievementKeys
-            WarmElevatedCard(
-                containerColor = if (unlocked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
-            ) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(pickText(uiState.lang, ach.titleEn, ach.titleFr, ach.titleDarija), style = MaterialTheme.typography.titleSmall)
-                    PillBadge(text = if (unlocked) "Unlocked" else "Locked")
+        // ---------- Achievements ----------
+        item {
+            val all = uiState.extras?.achievements.orEmpty()
+            Header("Achievements · ${uiState.unlockedAchievementKeys.size} of ${all.size}")
+            GroupedCard {
+                all.forEachIndexed { i, ach ->
+                    val unlocked = ach.key in uiState.unlockedAchievementKeys
+                    if (i > 0) RowDivider()
+                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (unlocked) "🏆" else "🔒", fontSize = 20.sp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(ach.titleEn, style = MaterialTheme.typography.bodyLarge,
+                                color = if (unlocked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(ach.descriptionEn, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                 }
-                Text(pickText(uiState.lang, ach.descriptionEn, ach.descriptionFr, ach.descriptionDarija), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
