@@ -19,9 +19,9 @@ import com.aistudio.i2universe.domain.ThemePreset
 val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(22.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 /** Spacing scale (4-pt grid). */
@@ -35,53 +35,46 @@ object Spacing {
     val xxl = 32.dp
 }
 
+/** Flowly coral: deep enough that white text on it passes 4.5:1. */
+val FlowlyCoral = Color(0xFFC93353)
+val FlowlyCoralDark = Color(0xFFFF7A93)
+val FlowlyBlush = Color(0xFFFFEFF2)
+
 /**
- * Apple-style neutrals: each theme preset keeps its accent (primary/secondary), while
- * backgrounds, cards, separators and secondary text follow the iOS grouped system palette.
+ * Flowly look (from the Flowly period-tracker Figma): one coral accent across the app,
+ * white rounded cards on a soft blush background, near-black text, soft pink fills.
  */
-private fun ColorScheme.withAppleNeutrals(dark: Boolean): ColorScheme {
+private fun ColorScheme.withFlowly(dark: Boolean): ColorScheme {
     return if (dark) {
-        val card = Color(0xFF1C1C1E)
+        val card = Color(0xFF1E1719)
+        val accent = FlowlyCoralDark
         copy(
-            background = Color(0xFF000000),
-            onBackground = Color(0xFFFFFFFF),
-            surface = card,
-            onSurface = Color(0xFFFFFFFF),
-            surfaceVariant = Color(0xFF2C2C2E),
-            onSurfaceVariant = Color(0xFF98989F),
-            surfaceContainerLowest = Color(0xFF000000),
-            surfaceContainerLow = card,
-            surfaceContainer = Color(0xFF161618),
-            surfaceContainerHigh = Color(0xFF2C2C2E),
-            surfaceContainerHighest = Color(0xFF3A3A3C),
-            outline = Color(0xFF545458),
-            outlineVariant = Color(0xFF38383A),
-            primaryContainer = primary.copy(alpha = 0.18f).compositeOver(card),
-            // Tonal buttons and selected chips: accent-tinted, like iOS tinted buttons.
-            secondaryContainer = primary.copy(alpha = 0.18f).compositeOver(card),
-            onSecondaryContainer = primary,
+            primary = accent, onPrimary = Color(0xFF2A0A12),
+            background = Color(0xFF120D0F), onBackground = Color(0xFFFFFFFF),
+            surface = card, onSurface = Color(0xFFFFFFFF),
+            surfaceVariant = Color(0xFF2E2427), onSurfaceVariant = Color(0xFFB9A9AD),
+            surfaceContainerLowest = Color(0xFF120D0F), surfaceContainerLow = card,
+            surfaceContainer = Color(0xFF1A1315), surfaceContainerHigh = Color(0xFF2E2427),
+            surfaceContainerHighest = Color(0xFF3A2E31),
+            outline = Color(0xFF5E4E52), outlineVariant = Color(0xFF3A2E31),
+            primaryContainer = accent.copy(alpha = 0.20f).compositeOver(card), onPrimaryContainer = accent,
+            secondaryContainer = accent.copy(alpha = 0.20f).compositeOver(card), onSecondaryContainer = accent,
             tertiaryContainer = tertiary.copy(alpha = 0.22f).compositeOver(card),
         )
     } else {
         val card = Color(0xFFFFFFFF)
+        val accent = FlowlyCoral
         copy(
-            background = Color(0xFFF2F2F7),
-            onBackground = Color(0xFF000000),
-            surface = card,
-            onSurface = Color(0xFF1C1C1E),
-            surfaceVariant = Color(0xFFE9E9EE),
-            onSurfaceVariant = Color(0xFF6C6C70),
-            surfaceContainerLowest = card,
-            surfaceContainerLow = card,
-            surfaceContainer = Color(0xFFF9F9F9),
-            surfaceContainerHigh = card,
-            surfaceContainerHighest = Color(0xFFE5E5EA),
-            outline = Color(0xFFC6C6C8),
-            outlineVariant = Color(0xFFE0E0E5),
-            primaryContainer = primary.copy(alpha = 0.10f).compositeOver(card),
-            // Tonal buttons and selected chips: accent-tinted, like iOS tinted buttons.
-            secondaryContainer = primary.copy(alpha = 0.10f).compositeOver(card),
-            onSecondaryContainer = primary,
+            primary = accent, onPrimary = Color.White,
+            background = Color(0xFFFFF7F8), onBackground = Color(0xFF111111),
+            surface = card, onSurface = Color(0xFF111111),
+            surfaceVariant = Color(0xFFFDE4E9), onSurfaceVariant = Color(0xFF6E6468),
+            surfaceContainerLowest = card, surfaceContainerLow = card,
+            surfaceContainer = Color(0xFFFFF7F8), surfaceContainerHigh = card,
+            surfaceContainerHighest = Color(0xFFF6E6EA),
+            outline = Color(0xFFE2CDD2), outlineVariant = Color(0xFFF1E2E6),
+            primaryContainer = Color(0xFFFDE4E9), onPrimaryContainer = Color(0xFFB4233F),
+            secondaryContainer = Color(0xFFFDE4E9), onSecondaryContainer = Color(0xFFB4233F),
             tertiaryContainer = tertiary.copy(alpha = 0.16f).compositeOver(card),
         )
     }
@@ -97,7 +90,7 @@ fun I2UniverseTheme(
     content: @Composable () -> Unit
 ) {
     val isDark = darkTheme || themePreset == ThemePreset.MIDNIGHT
-    val scheme = colorSchemeFor(themePreset, darkTheme).withAppleNeutrals(isDark)
+    val scheme = colorSchemeFor(themePreset, darkTheme).withFlowly(isDark)
     val layoutDirection = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     val baseDensity = LocalDensity.current
     val scaledDensity = Density(

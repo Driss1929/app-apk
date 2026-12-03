@@ -107,81 +107,44 @@ fun UniverseTopBar(
     onSelectLanguage: (LanguageCode) -> Unit,
     onToggleDark: () -> Unit
 ) {
-    var langExpanded by remember { mutableStateOf(false) }
-
-    // Flat iOS navigation bar: no shadow, hairline separator underneath.
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.97f),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+    // Flowly header: two-tone wordmark on the page background, round utility button on the right.
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(start = 20.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-      Column {
+        Text(
+            text = androidx.compose.ui.text.buildAnnotatedString {
+                pushStyle(androidx.compose.ui.text.SpanStyle(color = MaterialTheme.colorScheme.onSurface)); append("I² "); pop()
+                pushStyle(androidx.compose.ui.text.SpanStyle(color = MaterialTheme.colorScheme.primary)); append("Universe"); pop()
+            },
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f)
+        )
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.heightIn(min = 48.dp).testTag("current_profile_chip")
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Favorite,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(22.dp)
-                )
-                Column {
-                    Text(
-                        text = "I² Universe",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = "$coins coins · $xp XP",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                // The signed-in account's own profile only; switching profiles is removed.
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.heightIn(min = 40.dp).testTag("current_profile_chip")
-                ) {
-                    PartnerAvatar(user = viewer, size = 22.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(viewer.displayName, style = MaterialTheme.typography.labelMedium)
-                }
-
-                // English-only app: no language picker.
-                IconButton(
-                    onClick = onToggleDark,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .testTag("dark_theme_toggle")
-                ) {
-                    Icon(
-                        imageVector = if (darkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                        contentDescription = "Toggle light or dark theme",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
+            PartnerAvatar(user = viewer, size = 32.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(viewer.displayName, style = MaterialTheme.typography.labelLarge)
         }
-        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-      }
+        Spacer(Modifier.width(8.dp))
+        Box(
+            Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
+                .clickable(role = Role.Button, onClick = onToggleDark).testTag("dark_theme_toggle"),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = if (darkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                contentDescription = "Toggle light or dark theme",
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(22.dp)
+            )
+        }
     }
 }
 

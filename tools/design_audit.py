@@ -14,32 +14,30 @@ def ratio(a, b):
     return (l1 + .05) / (l2 + .05)
 
 def theme_pairs(root):
-    col = open(os.path.join(root, 'ui/theme/Color.kt')).read()
     thm = open(os.path.join(root, 'ui/theme/Theme.kt')).read()
-    pairs = []
     def get(src, name):
-        m = re.search(name + r'\s*=\s*Color\(0x([0-9A-Fa-f]{8})\)', src)
-        return m.group(1)[2:] if m else None
-    light = {k: get(thm.split('val card = Color(0xFFFFFFFF)')[1], k) for k in ('onSurface', 'onSurfaceVariant', 'background')}
-    dark = {k: get(thm.split('val card = Color(0xFF1C1C1E)')[1], k) for k in ('onSurfaceVariant', 'background')}
-    pairs += [('light: body text on card', light['onSurface'], 'FFFFFF', 4.5),
-              ('light: secondary text on card', light['onSurfaceVariant'], 'FFFFFF', 4.5),
-              ('light: secondary text on background', light['onSurfaceVariant'], light['background'], 4.5),
-              ('dark: secondary text on card', dark['onSurfaceVariant'], '1C1C1E', 4.5),
-              ('dark: secondary text on background', dark['onSurfaceVariant'], '000000', 4.5)]
-    named = dict(re.findall(r'val (\w+) = Color\(0x[0-9A-Fa-f]{2}([0-9A-Fa-f]{6})\)', col))
-    for block in re.finditer(r'ThemePreset\.(\w+) -> (light|dark)ColorScheme\(\s*primary = (?:Color\(0x[0-9A-Fa-f]{2}([0-9A-Fa-f]{6})\)|(\w+))', col):
-        name, mode, hx, ref = block.groups()
-        hx = hx or named.get(ref)
-        if not hx: continue
-        bgs = [('card', 'FFFFFF'), ('background', 'F2F2F7')] if mode == 'light' else [('card', '1C1C1E'), ('background', '000000')]
-        for bn, bg in bgs:
-            pairs.append((f'{mode} {name}: accent text on {bn}', hx, bg, 4.5))
-    m = re.search(r'else -> darkColorScheme\(\s*primary = (\w+)', col)
-    if m and m.group(1) in named:
-        pairs.append(('dark default: accent on card', named[m.group(1)], '1C1C1E', 4.5))
-    # inline colour literals used as text in screens
-    return pairs
+        m = re.search(r'\b' + name + r'\s*=\s*Color\(0x[0-9A-Fa-f]{2}([0-9A-Fa-f]{6})\)', src)
+        return m.group(1) if m else None
+    top = {k: get(thm, k) for k in ('FlowlyCoral', 'FlowlyCoralDark', 'FlowlyBlush')}
+    dk = thm.split('if (dark) {')[1].split('} else {')[0]
+    lt = thm.split('} else {')[1]
+    D = {k: get(dk, k) for k in ('card', 'background', 'onSurfaceVariant', 'onSurface')}
+    L = {k: get(lt, k) for k in ('card', 'background', 'onSurfaceVariant', 'onSurface', 'primaryContainer', 'onPrimaryContainer')}
+    return [
+        ('light: body text on card', L['onSurface'], L['card'], 4.5),
+        ('light: secondary text on card', L['onSurfaceVariant'], L['card'], 4.5),
+        ('light: secondary text on page', L['onSurfaceVariant'], L['background'], 4.5),
+        ('light: secondary text on blush', L['onSurfaceVariant'], top['FlowlyBlush'], 4.5),
+        ('light: coral text on card', top['FlowlyCoral'], L['card'], 4.5),
+        ('light: coral text on blush', top['FlowlyCoral'], top['FlowlyBlush'], 4.5),
+        ('light: white on coral button', 'FFFFFF', top['FlowlyCoral'], 4.5),
+        ('light: tinted chip text', L['onPrimaryContainer'], L['primaryContainer'], 4.5),
+        ('dark: body text on card', D['onSurface'], D['card'], 4.5),
+        ('dark: secondary text on card', D['onSurfaceVariant'], D['card'], 4.5),
+        ('dark: coral text on card', top['FlowlyCoralDark'], D['card'], 4.5),
+        ('dark: coral text on page', top['FlowlyCoralDark'], D['background'], 4.5),
+        ('tab bar: icon on dark pill', 'FFFFFF', '1C1C1E', 3.0),
+    ]
 
 def contrast(root):
     out = []

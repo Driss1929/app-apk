@@ -55,11 +55,11 @@ import kotlin.math.sin
 
 /** Calm health palette, separate from the app accent (Flo / Apple Health inspired). */
 private object HealthColors {
-    val period = Color(0xFFD63A5A)
+    val period = Color(0xFFC93353)
     val periodSoft = Color(0xFFFDE4E9)
     val periodInk = Color(0xFFB4233F)
-    val fertile = Color(0xFF3FB4AC)
-    val ovulation = Color(0xFF1F8A84)
+    val fertile = Color(0xFF8E6CC4)
+    val ovulation = Color(0xFF6B4FA3)
 }
 
 private val shortDate: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
@@ -87,7 +87,7 @@ private fun ImaneCycle(uiState: UniverseUiState, viewModel: UniverseViewModel) {
 
     val blush = if (MaterialTheme.colorScheme.background.luminance() > 0.5f)
         Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, Color(0xFFFFF0F2))) else Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background))
-    LazyColumn(Modifier.fillMaxSize().background(blush), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         // ---------- Calendar (Flowly) ----------
         item {
             Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp)) {

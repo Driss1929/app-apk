@@ -7,8 +7,14 @@ them as references only; none of them is installed or run here.
 `tools/design_audit.py` checks the rules that can be checked by machine.
 
 ## Look
-- **Apple neutrals.** The background is #F2F2F7 in light mode and #000 in dark mode.
-  Cards are #FFF in light mode and #1C1C1E in dark mode. Cards are flat, with no shadows.
+- **Flowly look** (from the Flowly period-tracker Figma file).
+  - The page background is a white-to-blush (#FFEFF2) gradient.
+  - Cards are white and rounded (20 to 28dp corners), with no shadows.
+  - Dark mode uses a warm near-black.
+  - The accent is coral #C93353, deepened from Flowly's #F0506E so white text on it
+    passes 4.5:1. Dark mode uses #FF7A93.
+  - The tab bar is a floating dark pill of round icon buttons, with the active one in coral.
+  - The header is a two-tone "I² Universe" wordmark.
 - **60/30/10 colour.**
   - 60% is the background.
   - 30% is the grouped cards.

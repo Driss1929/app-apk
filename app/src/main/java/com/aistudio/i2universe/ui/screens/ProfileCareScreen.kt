@@ -192,20 +192,6 @@ private fun ThemesStatsTab(uiState: UniverseUiState, viewModel: UniverseViewMode
         item {
             Header("Appearance")
             GroupedCard {
-                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    ThemePreset.entries.forEach { preset ->
-                        val active = uiState.themePreset == preset
-                        Box(
-                            Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) { viewModel.repo.setThemePreset(viewer, preset) }
-                                .padding(8.dp).clip(CircleShape).background(Color(themeAccent(preset)))
-                                .border(if (active) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (active) Icon(Icons.Filled.Check, contentDescription = "${preset.label} selected", tint = Color.White, modifier = Modifier.size(18.dp))
-                        }
-                    }
-                }
-                RowDivider()
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Row {
                         Text("Text size", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
@@ -216,7 +202,7 @@ private fun ThemesStatsTab(uiState: UniverseUiState, viewModel: UniverseViewMode
                 RowDivider()
                 SwitchRow("Reduce motion", ws.reducedMotion) { viewModel.repo.setReducedMotion(it) }
             }
-            Footer("${uiState.themePreset.label}. Each of you has your own theme.")
+            Footer("Dark mode is the moon button at the top of every screen.")
         }
         item {
             Header("Headline font")
@@ -623,15 +609,4 @@ private fun AuditAndBackupTab(uiState: UniverseUiState, viewModel: UniverseViewM
         },
         dismissButton = { TextButton(onClick = { confirmWipe = false }) { Text("Cancel") } }
     )
-}
-
-/** The swatch shows each theme's accent: the preset backgrounds are near-white and vanish on a white card. */
-private fun themeAccent(p: ThemePreset): Long = when (p) {
-    ThemePreset.ROMANTIC_CREAM -> 0xFF7A1C3D
-    ThemePreset.BURGUNDY -> 0xFF6B1433
-    ThemePreset.MIDNIGHT -> 0xFFE06C93
-    ThemePreset.SOFT_LAVENDER -> 0xFF6B3E8C
-    ThemePreset.OCEAN_BLUE -> 0xFF1B5B7E
-    ThemePreset.FOREST_GREEN -> 0xFF1E563F
-    ThemePreset.RAMADAN -> 0xFF8A4B18
 }

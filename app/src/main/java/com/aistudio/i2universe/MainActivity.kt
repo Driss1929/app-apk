@@ -1,5 +1,13 @@
 package com.aistudio.i2universe
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Brush
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
@@ -274,7 +282,10 @@ private fun MainShellScreen(
         if (visibleTabs.none { it.hub == activeHub }) activeHub = MainHub.HOME
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    val pageBrush = if (MaterialTheme.colorScheme.background.luminance() > 0.5f)
+        Brush.verticalGradient(listOf(Color.White, com.aistudio.i2universe.ui.theme.FlowlyBlush))
+    else Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background))
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().background(pageBrush)) {
         val isWide = maxWidth >= 600.dp
 
         Scaffold(
@@ -293,39 +304,35 @@ private fun MainShellScreen(
             },
             bottomBar = {
                 if (!isWide) {
-                    // iOS tab bar: hairline on top, no pill indicator, accent tint for the active tab.
-                    Column {
-                        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                        NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                            tonalElevation = 0.dp
+                    // Flowly floating tab bar: dark pill of round icon buttons, active one filled coral.
+                    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 12.dp), contentAlignment = Alignment.Center) {
+                        Row(
+                            Modifier.clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFF1C1C1E)).padding(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             visibleTabs.forEach { tab ->
                                 val selected = tab.hub == activeHub
-                                NavigationBarItem(
-                                    selected = selected,
-                                    onClick = { activeHub = tab.hub },
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                            contentDescription = tab.label
-                                        )
-                                    },
-                                    label = { Text(tab.label, maxLines = 1, style = MaterialTheme.typography.labelSmall) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        indicatorColor = Color.Transparent,
-                                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                    ),
-                                    modifier = Modifier.testTag("nav_${tab.hub.routeKey}")
-                                )
+                                Box(
+                                    Modifier.size(52.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                                        .background(if (selected) MaterialTheme.colorScheme.primary else Color.White)
+                                        .clickable(role = androidx.compose.ui.semantics.Role.Tab) { activeHub = tab.hub }
+                                        .semantics { this.selected = selected }
+                                        .testTag("nav_${tab.hub.routeKey}"),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                        contentDescription = tab.label,
+                                        tint = if (selected) Color.White else Color(0xFF1C1C1E),
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
+            },
+            containerColor = Color.Transparent
         ) { innerPadding ->
             Box(
                 modifier = Modifier
