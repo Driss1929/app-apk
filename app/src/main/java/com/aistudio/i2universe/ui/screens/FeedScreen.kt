@@ -16,6 +16,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -131,211 +137,239 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
         }
     }
 
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // ---------- Stories row ----------
-        item {
-            val grouped = FeedEngine.activeStoriesByAuthor(raw.stories, viewer, now)
-            val myHighlights = raw.storyHighlights.sortedBy { it.createdAt }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Bluesky-style: flat white list, tabbed filters, hairline dividers, floating compose button.
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+            // ---------- Stories row ----------
+            item {
+                val grouped = FeedEngine.activeStoriesByAuthor(raw.stories, viewer, now)
+                val myHighlights = raw.storyHighlights.sortedBy { it.createdAt }
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    item {
+                        StoryBubble(
+                            label = "Add story",
+                            ring = MaterialTheme.colorScheme.outlineVariant,
+                            onClick = { showStoryComposer = true }
+                        ) { Icon(Icons.Filled.Add, contentDescription = "Add a story", tint = MaterialTheme.colorScheme.primary) }
+                    }
+                    items(grouped, key = { it.first.id }) { (author, list) ->
+                        val unseen = FeedEngine.hasUnseen(list, viewer)
+                        StoryBubble(
+                            label = if (author == viewer) "Your story" else author.displayName,
+                            ring = if (unseen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                            onClick = { openStories = list }
+                        ) {
+                            val first = list.first()
+                            if (first.mediaUri != null) {
+                                SyncedImage(first.mediaUri, null, Modifier.fillMaxSize(), ContentScale.Crop) { viewModel.ensurePhoto(context, it) }
+                            } else {
+                                Box(Modifier.fillMaxSize().background(Color(first.backgroundArgb)), contentAlignment = Alignment.Center) {
+                                    Text(author.displayName.take(1), color = Color.White, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                    items(myHighlights, key = { "h${it.id}" }) { h ->
+                        StoryBubble(
+                            label = h.title,
+                            ring = MaterialTheme.colorScheme.tertiary,
+                            onClick = { if (h.stories.isNotEmpty()) openStories = h.stories }
+                        ) {
+                            val first = h.stories.firstOrNull()
+                            if (first?.mediaUri != null) {
+                                SyncedImage(first.mediaUri, null, Modifier.fillMaxSize(), ContentScale.Crop) { viewModel.ensurePhoto(context, it) }
+                            } else {
+                                Box(Modifier.fillMaxSize().background(Color(first?.backgroundArgb ?: 0xFF444444)), contentAlignment = Alignment.Center) {
+                                    Text("★", color = Color.White)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---------- Feed tabs (like Bluesky's Following / Discover) ----------
+            item {
+                com.aistudio.i2universe.ui.components.SubTabStrip(
+                    tabs = FeedFilter.entries.map { f ->
+                        f.name to (if (f == FeedFilter.ALL && unread > 0) "${f.label} · $unread" else f.label)
+                    },
+                    selectedKey = filter.name,
+                    onSelect = { key -> filter = FeedFilter.valueOf(key) }
+                )
+            }
+
+            val posts = FeedEngine.visibleFeed(raw.feedPosts, viewer, filter, now)
+            if (posts.isEmpty()) {
                 item {
-                    StoryBubble(
-                        label = "Add story",
-                        ring = MaterialTheme.colorScheme.outline,
-                        onClick = { showStoryComposer = true }
-                    ) { Icon(Icons.Filled.Add, contentDescription = "Add a story") }
-                }
-                items(grouped, key = { it.first.id }) { (author, list) ->
-                    val unseen = FeedEngine.hasUnseen(list, viewer)
-                    StoryBubble(
-                        label = if (author == viewer) "Your story" else author.displayName,
-                        ring = if (unseen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                        onClick = { openStories = list }
-                    ) {
-                        val first = list.first()
-                        if (first.mediaUri != null) {
-                            SyncedImage(first.mediaUri, null, Modifier.fillMaxSize(), ContentScale.Crop) { viewModel.ensurePhoto(context, it) }
-                        } else {
-                            Box(Modifier.fillMaxSize().background(Color(first.backgroundArgb)), contentAlignment = Alignment.Center) {
-                                Text(author.displayName.take(1), color = Color.White, fontWeight = FontWeight.Bold)
-                            }
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            when (filter) {
+                                FeedFilter.ALL -> "Your feed is empty"
+                                FeedFilter.DRAFTS -> "No drafts"
+                                else -> "Nothing in ${filter.label}"
+                            },
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            when (filter) {
+                                FeedFilter.ALL -> "Write the first post, just for the two of you."
+                                FeedFilter.DRAFTS -> "Drafts are only visible to you."
+                                else -> "Posts you ${if (filter == FeedFilter.SAVED) "save" else "mark"} will show up here."
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                        if (filter == FeedFilter.ALL) {
+                            Spacer(Modifier.height(16.dp))
+                            Button(onClick = { composerOpen = true }) { Text("Write a post") }
                         }
                     }
                 }
-                items(myHighlights, key = { "h${it.id}" }) { h ->
-                    StoryBubble(
-                        label = h.title,
-                        ring = MaterialTheme.colorScheme.tertiary,
-                        onClick = { if (h.stories.isNotEmpty()) openStories = h.stories }
-                    ) {
-                        val first = h.stories.firstOrNull()
-                        if (first?.mediaUri != null) {
-                            SyncedImage(first.mediaUri, null, Modifier.fillMaxSize(), ContentScale.Crop) { viewModel.ensurePhoto(context, it) }
-                        } else {
-                            Box(Modifier.fillMaxSize().background(Color(first?.backgroundArgb ?: 0xFF444444)), contentAlignment = Alignment.Center) {
-                                Text("★", color = Color.White)
-                            }
-                        }
-                    }
-                }
+            }
+            items(posts, key = { it.id }) { post ->
+                FeedPostRow(post, viewer, viewModel)
+                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
 
-        // ---------- Composer (collapsed row, Bluesky style) ----------
-        if (!composerOpen) item {
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                shape = MaterialTheme.shapes.large,
-                modifier = Modifier.fillMaxWidth().clickable { composerOpen = true }.testTag("feed_composer_open")
-            ) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    com.aistudio.i2universe.ui.components.PartnerAvatar(user = viewer, size = 36.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Text("What's new, ${viewer.displayName}?", style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                    Text("Only ${viewer.partner().displayName}", style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+        // ---------- Floating compose button ----------
+        FloatingActionButton(
+            onClick = { composerOpen = true },
+            shape = CircleShape,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).testTag("feed_composer_open")
+        ) {
+            Icon(Icons.Filled.Edit, contentDescription = "New post")
         }
-        if (composerOpen) item {
-            WarmElevatedCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { resetComposer(); composerOpen = false }) { Text("Cancel") }
-                    Text("New Post", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
-                        textAlign = TextAlign.Center)
-                    Text("Private", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(end = 12.dp))
-                }
-                Spacer(Modifier.height(6.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("text" to "Post", "poll" to "Poll", "question" to "Question", "life_update" to "Life update", "quote" to "Quote")
-                        .forEach { (k, label) -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(label) }) }
-                }
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    label = {
-                        Text(
-                            when (kind) {
-                                "poll" -> "Ask a question"
-                                "question" -> "Ask ${viewer.partner().displayName} anything"
-                                "quote" -> "A quote that made you think of us"
-                                "life_update" -> "What's new?"
-                                else -> "What's on your mind? Use #tags and @${viewer.partner().id}"
-                            }
-                        )
-                    },
-                    minLines = 2,
-                    modifier = Modifier.fillMaxWidth().testTag("feed_composer_text")
-                )
-                if (kind == "poll") {
-                    pollOptions.forEachIndexed { i, opt ->
-                        OutlinedTextField(
-                            value = opt,
-                            onValueChange = { v -> pollOptions = pollOptions.toMutableList().also { it[i] = v } },
-                            label = { Text("Option ${i + 1}") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
-                        )
+    }
+
+    // ---------- Full-screen composer (Bluesky) ----------
+    if (composerOpen) {
+        val limit = 1000
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { composerOpen = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                Column(Modifier.fillMaxSize().imePadding()) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { resetComposer(); composerOpen = false }) { Text("Cancel") }
+                        Spacer(Modifier.weight(1f))
+                        TextButton(onClick = { submit(asDraft = true) }, enabled = text.isNotBlank() || media.isNotEmpty()) { Text("Save draft") }
+                        Button(
+                            onClick = { submit(asDraft = false) },
+                            enabled = (text.isNotBlank() || media.isNotEmpty()) && text.length <= limit && !importing,
+                            modifier = Modifier.testTag("feed_publish_btn")
+                        ) { Text(if (scheduleHours > 0) "Schedule" else "Post", fontWeight = FontWeight.SemiBold) }
                     }
-                    if (pollOptions.size < 4) TextButton(onClick = { pollOptions = pollOptions + "" }) { Text("+ Add option") }
-                }
-                if (media.isNotEmpty()) {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 6.dp)) {
-                        items(media) { uri ->
-                            Box {
-                                if (VideoEditEngine.isVideoUri(uri)) {
-                                    Box(Modifier.size(72.dp).clip(RoundedCornerShape(10.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
-                                        Text("🎬", fontSize = 26.sp)
-                                    }
-                                } else {
-                                    AsyncImage(uri, null, contentScale = ContentScale.Crop, modifier = Modifier.size(72.dp).clip(RoundedCornerShape(10.dp)))
-                                }
-                                Text(
-                                    "✕",
-                                    color = Color.White,
-                                    modifier = Modifier.align(Alignment.TopEnd).background(Color.Black.copy(alpha = 0.5f), CircleShape)
-                                        .clickable { media = media - uri }.padding(horizontal = 6.dp)
+                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.Top) {
+                            com.aistudio.i2universe.ui.components.PartnerAvatar(user = viewer, size = 42.dp)
+                            Spacer(Modifier.width(12.dp))
+                            TextField(
+                                value = text,
+                                onValueChange = { text = it },
+                                placeholder = {
+                                    Text(
+                                        when (kind) {
+                                            "poll" -> "Ask a question…"
+                                            "question" -> "Ask ${viewer.partner().displayName} anything…"
+                                            "quote" -> "A quote that made you think of us…"
+                                            "life_update" -> "What's new in your life?"
+                                            else -> "What's up?"
+                                        },
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                },
+                                textStyle = MaterialTheme.typography.bodyLarge,
+                                colors = TextFieldDefaults.colors(
+                                    focusedContainerColor = Color.Transparent,
+                                    unfocusedContainerColor = Color.Transparent,
+                                    focusedIndicatorColor = Color.Transparent,
+                                    unfocusedIndicatorColor = Color.Transparent
+                                ),
+                                modifier = Modifier.weight(1f).heightIn(min = 140.dp).testTag("feed_composer_text")
+                            )
+                        }
+                        if (kind == "poll") {
+                            pollOptions.forEachIndexed { i, opt ->
+                                OutlinedTextField(
+                                    value = opt,
+                                    onValueChange = { v -> pollOptions = pollOptions.toMutableList().also { it[i] = v } },
+                                    placeholder = { Text("Choice ${i + 1}") },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(start = 54.dp, top = 6.dp)
                                 )
                             }
+                            if (pollOptions.size < 4) {
+                                TextButton(onClick = { pollOptions = pollOptions + "" }, modifier = Modifier.padding(start = 46.dp)) { Text("Add choice") }
+                            }
+                        }
+                        if (media.isNotEmpty()) {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(start = 54.dp, top = 8.dp)) {
+                                items(media) { uri ->
+                                    Box {
+                                        if (VideoEditEngine.isVideoUri(uri)) {
+                                            Box(Modifier.size(110.dp).clip(RoundedCornerShape(12.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
+                                                Text("🎬", fontSize = 30.sp)
+                                            }
+                                        } else {
+                                            AsyncImage(uri, null, contentScale = ContentScale.Crop, modifier = Modifier.size(110.dp).clip(RoundedCornerShape(12.dp)))
+                                        }
+                                        Box(
+                                            Modifier.align(Alignment.TopEnd).padding(6.dp).size(24.dp).clip(CircleShape)
+                                                .background(Color.Black.copy(alpha = 0.6f)).clickable { media = media - uri },
+                                            contentAlignment = Alignment.Center
+                                        ) { Icon(Icons.Filled.Close, contentDescription = "Remove", tint = Color.White, modifier = Modifier.size(14.dp)) }
+                                    }
+                                }
+                            }
                         }
                     }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(
-                        onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                        enabled = !importing && kind != "poll"
-                    ) { Text(if (importing) "Adding…" else "Photos (${media.size}/10)") }
-                    Spacer(Modifier.width(6.dp))
-                    OutlinedButton(
-                        onClick = { showVideoEditor = true },
-                        enabled = !importing && kind != "poll" && media.size < 10
-                    ) { Text("Reel") }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Publish:", style = MaterialTheme.typography.labelMedium)
-                    listOf(0L to "now", 1L to "1h", 24L to "24h").forEach { (h, l) ->
-                        FilterChip(
-                            selected = scheduleHours == h,
-                            onClick = { scheduleHours = h },
-                            label = { Text(l) },
-                            modifier = Modifier.padding(start = 4.dp)
+
+                    // Bottom toolbar: post type, schedule, media, character count
+                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    ) {
+                        items(listOf("text" to "Post", "poll" to "Poll", "question" to "Question", "life_update" to "Life update", "quote" to "Quote")) { (k, label) ->
+                            FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(label) })
+                        }
+                        items(listOf(0L to "Now", 1L to "In 1 h", 24L to "In 24 h")) { (h, l) ->
+                            FilterChip(selected = scheduleHours == h, onClick = { scheduleHours = h }, label = { Text(l) })
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                            enabled = !importing && kind != "poll" && media.size < 10
+                        ) { Icon(Icons.Filled.Image, contentDescription = "Add photos", tint = MaterialTheme.colorScheme.primary) }
+                        IconButton(
+                            onClick = { showVideoEditor = true },
+                            enabled = !importing && kind != "poll" && media.size < 10
+                        ) { Icon(Icons.Filled.Movie, contentDescription = "Make a reel", tint = MaterialTheme.colorScheme.primary) }
+                        if (importing) Text("Adding…", style = MaterialTheme.typography.labelMedium)
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            "${limit - text.length}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (text.length > limit) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(end = 12.dp)
                         )
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { submit(asDraft = true) }, modifier = Modifier.weight(1f)) { Text("Save draft") }
-                    Button(onClick = { submit(asDraft = false) }, modifier = Modifier.weight(1f).testTag("feed_publish_btn")) {
-                        Text(if (scheduleHours > 0) "Schedule" else "Post")
-                    }
-                }
-                if (media.isNotEmpty()) {
-                    Text(
-                        "Photos are stored on this phone for now and appear on ${viewer.partner().displayName}'s phone once media sync is set up. Location data is removed.",
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                }
             }
-        }
-
-        // ---------- Filters ----------
-        item {
-            // One scrolling row of pills, like Bluesky's feed switcher.
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(FeedFilter.entries) { f ->
-                    val active = filter == f
-                    Text(
-                        if (f == FeedFilter.ALL && unread > 0) "${f.label} · $unread new" else f.label,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
-                            .clickable { filter = f }
-                            .padding(horizontal = 14.dp, vertical = 8.dp)
-                    )
-                }
-            }
-        }
-
-        val posts = FeedEngine.visibleFeed(raw.feedPosts, viewer, filter, now)
-        if (posts.isEmpty()) {
-            item {
-                Text(
-                    when (filter) {
-                        FeedFilter.ALL -> "Nothing here yet. Write the first post, just for the two of you."
-                        FeedFilter.DRAFTS -> "No drafts. Drafts are only visible to you."
-                        else -> "No posts in ${filter.label}."
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth().padding(24.dp),
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-        items(posts, key = { it.id }) { post ->
-            FeedPostRow(post, viewer, viewModel)
         }
     }
 

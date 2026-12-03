@@ -54,7 +54,7 @@ fun FeedPostRow(post: FeedPost, viewer: PartnerUsername, viewModel: UniverseView
     var replyTo by remember { mutableStateOf<FeedComment?>(null) }
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
 
-    Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+    Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 4.dp)) {
             PartnerAvatar(user = post.author, size = 42.dp)
             Spacer(Modifier.width(10.dp))
