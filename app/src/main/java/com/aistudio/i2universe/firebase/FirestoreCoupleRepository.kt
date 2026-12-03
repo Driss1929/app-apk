@@ -429,4 +429,63 @@ class FirestoreCoupleRepository(private val db: FirebaseFirestore) {
             Result.failure(e)
         }
     }
+
+    // ==================== SHARED PHOTOS (free tier, no Cloud Storage) ====================
+
+    /**
+     * Stores one compressed photo as its own document under the couple workspace.
+     * Security rules limit it to the two members and to under 1 MB.
+     */
+    suspend fun uploadMedia(
+        workspaceId: String,
+        memberUids: List<String>,
+        mediaId: String,
+        bytes: ByteArray
+    ): Result<Unit> {
+        val path = "workspaces/$workspaceId/media/$mediaId"
+        return try {
+            val uid = requireUserId()
+            validateId(workspaceId)
+            validateId(mediaId)
+            require(bytes.size in 1 until MAX_MEDIA_BYTES) { "Photo is too large to sync." }
+            val ref = db.collection("workspaces").document(workspaceId).collection("media").document(mediaId)
+            ref.set(
+                mapOf(
+                    "workspaceId" to workspaceId,
+                    "ownerUid" to uid,
+                    "memberUids" to memberUids.take(2),
+                    "mime" to "image/jpeg",
+                    "sizeBytes" to bytes.size.toLong(),
+                    "data" to com.google.firebase.firestore.Blob.fromBytes(bytes),
+                    "createdAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.CREATE, path)
+            Result.failure(e)
+        }
+    }
+
+    /** Downloads a photo's bytes, or null when it doesn't exist or isn't readable. */
+    suspend fun fetchMedia(workspaceId: String, mediaId: String): ByteArray? {
+        return try {
+            requireUserId()
+            validateId(workspaceId)
+            validateId(mediaId)
+            val snap = db.collection("workspaces").document(workspaceId).collection("media").document(mediaId).get().await()
+            snap.getBlob("data")?.toBytes()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    companion object {
+        /** Firestore documents are capped at 1 MiB; stay safely below it. */
+        const val MAX_MEDIA_BYTES = 950_000
+    }
 }

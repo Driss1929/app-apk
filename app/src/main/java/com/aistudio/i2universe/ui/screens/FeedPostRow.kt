@@ -109,7 +109,8 @@ fun FeedPostRow(post: FeedPost, viewer: PartnerUsername, viewModel: UniverseView
                         style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp))
                 }
 
-                PostMedia(post)
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                PostMedia(post) { viewModel.ensurePhoto(ctx, it) }
                 if (post.kind == "poll" && post.pollOptions.isNotEmpty()) PostPoll(post, viewer, viewModel)
 
                 // Reaction summary, like Bluesky's counts but with emoji.
@@ -207,7 +208,11 @@ fun FeedPostRow(post: FeedPost, viewer: PartnerUsername, viewModel: UniverseView
                     }
                 }
                 if (post.isDraft && mine) {
-                    TextButton(onClick = { repo.publishDraft(post.id, viewer) }) { Text("Publish now", fontWeight = FontWeight.SemiBold) }
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    TextButton(onClick = {
+                        repo.publishDraft(post.id, viewer)
+                        viewModel.sharePhotos(ctx, post.mediaUris)
+                    }) { Text("Publish now", fontWeight = FontWeight.SemiBold) }
                 }
             }
         }
@@ -286,13 +291,16 @@ private fun PostMenu(
 
 /** Photos in a Bluesky-like grid (1 large, 2 side-by-side, 3–4 as a 2×2), then any videos. */
 @Composable
-private fun PostMedia(post: FeedPost) {
+private fun PostMedia(post: FeedPost, fetch: suspend (String) -> Boolean) {
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
     val videosHere = post.mediaUris.filter { VideoEditEngine.isVideoUri(it) && MediaImport.isAvailableHere(it) }
     val missingVideos = post.mediaUris.count { VideoEditEngine.isVideoUri(it) } - videosHere.size
-    val photos = post.mediaUris.filterNot { VideoEditEngine.isVideoUri(it) }
-    val photosHere = photos.filter { MediaImport.isAvailableHere(it) }
-    val missingPhotos = photos.size - photosHere.size
+    // Photos sync between phones; SyncedImage downloads any that aren't here yet.
+    val photosHere = post.mediaUris.filterNot { VideoEditEngine.isVideoUri(it) }
+    val missingPhotos = 0
+    @Composable
+    fun AsyncImage(model: String, contentDescription: String?, contentScale: ContentScale, modifier: Modifier) =
+        com.aistudio.i2universe.ui.components.SyncedImage(model, contentDescription, modifier, contentScale, fetch)
     val shape = RoundedCornerShape(12.dp)
     val gap = 3.dp
 

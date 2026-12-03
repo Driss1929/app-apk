@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.screens
 
+import kotlinx.coroutines.launch
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -61,17 +62,24 @@ fun HomeScreen(
     var moodNote by remember { mutableStateOf(raw.presence[viewer]?.note.orEmpty()) }
     var checkInNote by remember { mutableStateOf("") }
 
+    val photoScope = androidx.compose.runtime.rememberCoroutineScope()
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) {
+        if (uri != null) photoScope.launch {
+            val copy = MediaImport.importImage(context, uri)
+            if (copy == null) {
+                viewModel.showBanner("That photo couldn't be added.")
+                return@launch
+            }
             repo.updateWorkspaceDates(
                 nickname = ws.coupleNickname,
                 relationshipStart = ws.relationshipStartDate,
                 firstMeeting = ws.firstMeetingDate,
                 nextMeeting = ws.nextMeetingDate,
                 anniversary = ws.anniversaryDate,
-                couplePhotoUri = uri.toString()
+                couplePhotoUri = copy
             )
-            viewModel.showBanner("Hero sanctuary photo updated.")
+            viewModel.sharePhotos(context, listOf(copy))
+            viewModel.showBanner("Cover photo updated.")
         }
     }
 
@@ -133,11 +141,12 @@ fun HomeScreen(
                         .height(225.dp)
                 ) {
                     if (!ws.couplePhotoUri.isNullOrBlank()) {
-                        AsyncImage(
-                            model = ws.couplePhotoUri,
-                            contentDescription = "Couple sanctuary cover photo",
+                        SyncedImage(
+                            uri = ws.couplePhotoUri,
+                            contentDescription = "Couple cover photo",
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize(),
+                            fetch = { viewModel.ensurePhoto(context, it) }
                         )
                     } else {
                         Image(

@@ -246,6 +246,28 @@ class UniverseViewModel(
         _banner.value = msg
     }
 
+    // ==================== SHARED PHOTOS ====================
+
+    private fun syncedWorkspace() = (cloudSyncFlow.value as? CloudSyncStatus.Synced)?.workspace
+
+    /**
+     * Uploads shared photos so they appear on the partner's phone. Call only once the
+     * content is actually shared (never for drafts). Videos are skipped.
+     */
+    fun sharePhotos(context: android.content.Context, uris: List<String>) {
+        val ws = syncedWorkspace() ?: return
+        val app = context.applicationContext
+        viewModelScope.launch {
+            val failed = uris.filter { com.aistudio.i2universe.ui.components.PhotoSync.mediaIdOf(it) != null }
+                .count { !com.aistudio.i2universe.ui.components.PhotoSync.upload(app, cloudRepo, ws, it) }
+            if (failed > 0) _banner.value = "$failed photo(s) couldn't sync yet. They're safe on this phone."
+        }
+    }
+
+    /** Downloads a partner's photo when it isn't on this phone yet. */
+    suspend fun ensurePhoto(context: android.content.Context, uri: String): Boolean =
+        com.aistudio.i2universe.ui.components.PhotoSync.ensureLocal(context.applicationContext, cloudRepo, syncedWorkspace()?.id, uri)
+
     // ==================== CLOUD SYNC & WAKE ALARM BRIDGE ====================
 
     fun sendWakeAlarmWithSync(

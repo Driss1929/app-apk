@@ -37,6 +37,7 @@ import com.aistudio.i2universe.data.*
 import com.aistudio.i2universe.domain.*
 import com.aistudio.i2universe.domain.FeedEngine.FeedFilter
 import com.aistudio.i2universe.ui.components.MediaImport
+import com.aistudio.i2universe.ui.components.SyncedImage
 import com.aistudio.i2universe.ui.components.SectionHeader
 import com.aistudio.i2universe.ui.components.WarmElevatedCard
 import com.aistudio.i2universe.ui.viewmodel.UniverseUiState
@@ -115,6 +116,8 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                 }
                 val publishAt = if (scheduleHours > 0 && !asDraft) Instant.now().plusSeconds(scheduleHours * 3600) else null
                 repo.addFeedPost(viewer, effectiveKind, text, media, opts, asDraft, publishAt)
+                // Drafts keep their photos on this phone until published.
+                if (!asDraft) viewModel.sharePhotos(context, media)
                 viewModel.showBanner(
                     when {
                         asDraft -> "Draft saved. Only you can see it."
@@ -150,7 +153,7 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                     ) {
                         val first = list.first()
                         if (first.mediaUri != null) {
-                            AsyncImage(first.mediaUri, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                            SyncedImage(first.mediaUri, null, Modifier.fillMaxSize(), ContentScale.Crop) { viewModel.ensurePhoto(context, it) }
                         } else {
                             Box(Modifier.fillMaxSize().background(Color(first.backgroundArgb)), contentAlignment = Alignment.Center) {
                                 Text(author.displayName.take(1), color = Color.White, fontWeight = FontWeight.Bold)
@@ -166,7 +169,7 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                     ) {
                         val first = h.stories.firstOrNull()
                         if (first?.mediaUri != null) {
-                            AsyncImage(first.mediaUri, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                            SyncedImage(first.mediaUri, null, Modifier.fillMaxSize(), ContentScale.Crop) { viewModel.ensurePhoto(context, it) }
                         } else {
                             Box(Modifier.fillMaxSize().background(Color(first?.backgroundArgb ?: 0xFF444444)), contentAlignment = Alignment.Center) {
                                 Text("★", color = Color.White)
@@ -417,6 +420,7 @@ private fun StoryComposerDialog(viewer: PartnerUsername, viewModel: UniverseView
             TextButton(
                 onClick = {
                     viewModel.repo.addStory(viewer, text, photo, color, hours)
+                    viewModel.sharePhotos(context, listOfNotNull(photo))
                     viewModel.showBanner("Story shared for $hours h.")
                     onDismiss()
                 },
@@ -470,10 +474,9 @@ private fun StoryViewer(stories: List<Story>, viewer: PartnerUsername, viewModel
                     )
                 }
         ) {
-            if (story.mediaUri != null && MediaImport.isAvailableHere(story.mediaUri)) {
-                AsyncImage(story.mediaUri, "Story photo", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-            } else if (story.mediaUri != null) {
-                Text("📷 Photo on ${story.author.displayName}'s phone", color = Color.White, modifier = Modifier.align(Alignment.Center))
+            if (story.mediaUri != null) {
+                val ctx = LocalContext.current
+                SyncedImage(story.mediaUri, "Story photo", Modifier.fillMaxSize(), ContentScale.Fit) { viewModel.ensurePhoto(ctx, it) }
             }
             if (story.text.isNotBlank()) {
                 Text(

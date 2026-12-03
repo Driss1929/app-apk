@@ -63,6 +63,20 @@ object MediaImport {
         }
     }
 
+    /** Copies a picked video byte-for-byte into private storage (videos stay on this phone). */
+    suspend fun importVideo(context: Context, source: Uri): String? = withContext(Dispatchers.IO) {
+        try {
+            val dir = File(context.filesDir, "media").apply { mkdirs() }
+            val file = File(dir, "${UUID.randomUUID()}.mp4")
+            context.contentResolver.openInputStream(source)?.use { input ->
+                file.outputStream().use { input.copyTo(it) }
+            } ?: return@withContext null
+            Uri.fromFile(file).toString()
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     /** True when [uri] points at a private copy that exists on this phone. */
     fun isAvailableHere(uri: String): Boolean =
         !uri.startsWith("file://") || File(Uri.parse(uri).path ?: "").exists()

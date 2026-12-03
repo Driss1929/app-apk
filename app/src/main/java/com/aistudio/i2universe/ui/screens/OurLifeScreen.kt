@@ -19,6 +19,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import kotlinx.coroutines.launch
 import com.aistudio.i2universe.domain.PartnerUsername
 import com.aistudio.i2universe.ui.components.PillBadge
 import com.aistudio.i2universe.ui.components.SectionHeader
@@ -72,11 +73,20 @@ private fun MemoriesAndRitualTab(uiState: UniverseUiState, viewModel: UniverseVi
     var ritualCaption by remember { mutableStateOf("") }
     var ritualPhoto by remember { mutableStateOf<String?>(null) }
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val photoScope = rememberCoroutineScope()
+    // Keep private copies: picker links expire after a restart.
     val memPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) pickedPhoto = uri.toString()
+        if (uri != null) photoScope.launch {
+            pickedPhoto = com.aistudio.i2universe.ui.components.MediaImport.importImage(context, uri)
+                ?: run { viewModel.showBanner("That photo couldn't be added."); null }
+        }
     }
     val ritualPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) ritualPhoto = uri.toString()
+        if (uri != null) photoScope.launch {
+            ritualPhoto = com.aistudio.i2universe.ui.components.MediaImport.importImage(context, uri)
+                ?: run { viewModel.showBanner("That photo couldn't be added."); null }
+        }
     }
 
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -98,6 +108,7 @@ private fun MemoriesAndRitualTab(uiState: UniverseUiState, viewModel: UniverseVi
                 Button(
                     onClick = {
                         viewModel.repo.submitPhotoRitual(uiState.viewer, "Capture something peaceful", ritualPhoto.orEmpty(), ritualCaption)
+                        viewModel.sharePhotos(context, listOfNotNull(ritualPhoto))
                         ritualCaption = ""; ritualPhoto = null
                     },
                     enabled = ritualPhoto != null || ritualCaption.isNotBlank(),
@@ -127,6 +138,7 @@ private fun MemoriesAndRitualTab(uiState: UniverseUiState, viewModel: UniverseVi
                     Button(
                         onClick = {
                             viewModel.repo.addMemory(uiState.viewer, title, caption, LocalDate.now().toString(), location, pickedPhoto)
+                            viewModel.sharePhotos(context, listOfNotNull(pickedPhoto))
                             title = ""; caption = ""; location = ""; pickedPhoto = null
                         },
                         enabled = title.isNotBlank(),
@@ -139,11 +151,12 @@ private fun MemoriesAndRitualTab(uiState: UniverseUiState, viewModel: UniverseVi
         items(uiState.raw.memories, key = { it.id }) { m ->
             WarmElevatedCard {
                 if (!m.imageUri.isNullOrBlank()) {
-                    AsyncImage(
-                        model = m.imageUri,
+                    com.aistudio.i2universe.ui.components.SyncedImage(
+                        uri = m.imageUri,
                         contentDescription = m.title,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(14.dp))
+                        modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(14.dp)),
+                        fetch = { viewModel.ensurePhoto(context, it) }
                     )
                     Spacer(Modifier.height(8.dp))
                 }

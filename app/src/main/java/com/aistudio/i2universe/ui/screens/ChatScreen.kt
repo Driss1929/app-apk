@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.screens
 
+import kotlinx.coroutines.launch
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -63,17 +64,26 @@ fun ChatScreen(
         repo.purgeExpiredMessages()
     }
 
+    val mediaScope = androidx.compose.runtime.rememberCoroutineScope()
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) {
+        if (uri != null) mediaScope.launch {
             val mime = context.contentResolver.getType(uri).orEmpty()
             val isVideo = mime.startsWith("video/")
+            // Keep a private copy: picker links expire after a restart.
+            val copy = if (isVideo) com.aistudio.i2universe.ui.components.MediaImport.importVideo(context, uri)
+                else com.aistudio.i2universe.ui.components.MediaImport.importImage(context, uri)
+            if (copy == null) {
+                viewModel.showBanner("That file couldn't be added.")
+                return@launch
+            }
             repo.sendMessage(
                 viewer,
                 if (isVideo) "video" else "image",
                 if (isVideo) "🎬 Shared video clip" else "Shared photo",
-                mediaUri = uri.toString(),
+                mediaUri = copy,
                 replyToId = replyTarget?.id
             )
+            if (!isVideo) viewModel.sharePhotos(context, listOf(copy))
             replyTarget = null
         }
     }
@@ -271,14 +281,15 @@ fun ChatScreen(
                             }
 
                             if (!msg.mediaUri.isNullOrBlank() && msg.kind == "image") {
-                                AsyncImage(
-                                    model = msg.mediaUri,
+                                com.aistudio.i2universe.ui.components.SyncedImage(
+                                    uri = msg.mediaUri,
                                     contentDescription = "Shared photo",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(170.dp)
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .clip(RoundedCornerShape(12.dp)),
+                                    fetch = { viewModel.ensurePhoto(context, it) }
                                 )
                             }
 

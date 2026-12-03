@@ -299,6 +299,45 @@ service cloud.firestore {
                          isValidId(messageId) &&
                          existing().senderUid == request.auth.uid;
       }
+
+      // ==================== SHARED PHOTOS ====================
+      // One compressed JPEG per document; readable only by the two workspace members.
+      match /media/{mediaId} {
+        allow get: if isSignedIn() &&
+                      isValidId(workspaceId) &&
+                      isValidId(mediaId) &&
+                      (request.auth.uid in existing().memberUids);
+        allow list: if false;
+
+        allow create: if isSignedIn() &&
+                         isValidId(workspaceId) &&
+                         isValidId(mediaId) &&
+                         incoming().keys().hasOnly([
+                           'workspaceId', 'ownerUid', 'memberUids', 'mime', 'sizeBytes', 'data', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasAll([
+                           'workspaceId', 'ownerUid', 'memberUids', 'mime', 'sizeBytes', 'data', 'createdAt'
+                         ]) &&
+                         incoming().workspaceId == workspaceId &&
+                         incoming().ownerUid == request.auth.uid &&
+                         incoming().mime == 'image/jpeg' &&
+                         incoming().data is bytes &&
+                         incoming().data.size() > 0 &&
+                         incoming().data.size() < 950000 &&
+                         incoming().sizeBytes == incoming().data.size() &&
+                         incoming().createdAt == request.time &&
+                         exists(/databases/$(database)/documents/workspaces/$(workspaceId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.memberUids &&
+                         incoming().memberUids == get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.memberUids;
+
+        // Photos are immutable once shared.
+        allow update: if false;
+
+        allow delete: if isSignedIn() &&
+                         isValidId(workspaceId) &&
+                         isValidId(mediaId) &&
+                         existing().ownerUid == request.auth.uid;
+      }
     }
   }
 }
