@@ -118,7 +118,7 @@ fun PartnerWidgetPreviewCard(
                         ) {
                             Icon(Icons.Filled.Brush, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Customize")
+                            Text("Edit", maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -229,6 +229,13 @@ fun PartnerWidgetPreviewCard(
                             Box(contentAlignment = Alignment.Center) { Text(em) }
                         }
                     }
+                }
+                // Reply gets its own row so the field has room to type.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     OutlinedTextField(
                         value = replyText,
                         onValueChange = { replyText = it },
