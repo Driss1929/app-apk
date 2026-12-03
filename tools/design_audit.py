@@ -43,7 +43,11 @@ def theme_pairs(root):
 
 def contrast(root):
     out = []
-    for label, fg, bg, need in theme_pairs(root):
+    cyc = open(os.path.join(root, 'ui/screens/CycleScreen.kt')).read()
+    hc = dict(re.findall(r'val (period\w*) = Color\(0x[0-9A-Fa-f]{2}([0-9A-Fa-f]{6})\)', cyc))
+    extra = [('Cycle: white on period/today', 'FFFFFF', hc.get('period', 'FFFFFF'), 4.5),
+             ('Cycle: period day number', hc.get('periodInk', '000000'), hc.get('periodSoft', 'FFFFFF'), 4.5)]
+    for label, fg, bg, need in theme_pairs(root) + extra:
         r = ratio(fg, bg)
         if r < need: out.append(('Theme', f'{label}: #{fg} on #{bg} = {r:.2f}:1 (needs {need}:1)'))
     return out

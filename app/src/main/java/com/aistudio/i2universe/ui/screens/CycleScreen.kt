@@ -1,5 +1,10 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.material.icons.filled.Mood
+import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -50,7 +55,9 @@ import kotlin.math.sin
 
 /** Calm health palette, separate from the app accent (Flo / Apple Health inspired). */
 private object HealthColors {
-    val period = Color(0xFFE5486F)
+    val period = Color(0xFFD63A5A)
+    val periodSoft = Color(0xFFFDE4E9)
+    val periodInk = Color(0xFFB4233F)
     val fertile = Color(0xFF3FB4AC)
     val ovulation = Color(0xFF1F8A84)
 }
@@ -78,23 +85,80 @@ private fun ImaneCycle(uiState: UniverseUiState, viewModel: UniverseViewModel) {
     var comfortSheet by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<CyclePeriodLog?>(null) }
 
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    val blush = if (MaterialTheme.colorScheme.background.luminance() > 0.5f)
+        Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, Color(0xFFFFF0F2))) else Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background))
+    LazyColumn(Modifier.fillMaxSize().background(blush), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // ---------- Calendar (Flowly) ----------
+        item {
+            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp)) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedIconButton(onClick = { month = month.minusMonths(1) }, shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { Icon(Icons.Filled.ChevronLeft, "Previous month") }
+                        Text("${month.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)} ${month.year}", style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                        OutlinedIconButton(onClick = { month = month.plusMonths(1) }, shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { Icon(Icons.Filled.ChevronRight, "Next month") }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    HealthCalendar(month, CycleEngine.computeMonthlyCalendar(month, periods, wellness, ins), today)
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Legend(filled = HealthColors.periodSoft, label = "Period")
+                        Legend(dashed = HealthColors.period, label = "Predicted")
+                        Legend(filled = HealthColors.fertile.copy(alpha = 0.22f), label = "Fertile")
+                    }
+                }
+            }
+        }
+        // ---------- Today card (Flowly) ----------
+        item {
+            val lastStart = periods.mapNotNull { runCatching { LocalDate.parse(it.startDate) }.getOrNull() }.filter { !it.isAfter(today) }.maxOrNull()
+            val cycleDay = lastStart?.let { java.time.temporal.ChronoUnit.DAYS.between(it, today).toInt() + 1 }
+            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp)) {
+                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(today.format(java.time.format.DateTimeFormatter.ofPattern("MMMM d", Locale.ENGLISH)), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(cycleDay?.let { "Cycle day $it" } ?: "Log a period to start", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        FilledIconButton(onClick = { editing = null; periodSheet = true }, modifier = Modifier.size(48.dp).testTag("cycle_log_period_btn"),
+                            colors = IconButtonDefaults.filledIconButtonColors(containerColor = HealthColors.period, contentColor = Color.White)) {
+                            Icon(Icons.Filled.WaterDrop, contentDescription = "Log period")
+                        }
+                        Text("Log period", style = MaterialTheme.typography.labelSmall)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        FilledTonalIconButton(onClick = { comfortSheet = true }, modifier = Modifier.size(48.dp).testTag("cycle_log_feel_btn")) {
+                            Icon(Icons.Filled.Mood, contentDescription = "How I feel today")
+                        }
+                        Text("How I feel", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+            if (ins.hasEnoughData) {
+                val fs = ins.fertileWindowStart?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                val fe = ins.fertileWindowEnd?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                val chance = when {
+                    fs == null || fe == null -> null
+                    !today.isBefore(fs) && !today.isAfter(fe) -> "Higher"
+                    !today.isBefore(fs.minusDays(2)) && !today.isAfter(fe.plusDays(2)) -> "Medium"
+                    else -> "Low"
+                }
+                if (chance != null) Row(Modifier.padding(start = 8.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Chance of conception (est.)", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(end = 12.dp))
+                    Surface(shape = CircleShape, border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface), color = Color.Transparent) {
+                        Text(chance, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                    }
+                }
+            }
+        }
         // ---------- Ring ----------
         item {
-            Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.extraLarge) {
+            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp)) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    CycleRing(ins, today, Modifier.size(232.dp))
-                    Spacer(Modifier.height(16.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Button(
-                            onClick = { editing = null; periodSheet = true },
-                            colors = ButtonDefaults.buttonColors(containerColor = HealthColors.period, contentColor = Color.White),
-                            modifier = Modifier.testTag("cycle_log_period_btn")
-                        ) { Text("Log period") }
-                        FilledTonalButton(onClick = { comfortSheet = true }, modifier = Modifier.testTag("cycle_log_feel_btn")) {
-                            Text("How I feel today")
-                        }
-                    }
+                    CycleRing(ins, today, Modifier.size(216.dp))
                     Spacer(Modifier.height(12.dp))
                     Text(
                         "Estimates only, based on the dates you log. Not medical advice and not contraception.",
@@ -129,30 +193,6 @@ private fun ImaneCycle(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 16.dp, top = 8.dp)
                     )
-                }
-            }
-        }
-
-        // ---------- Calendar ----------
-        item {
-            Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.large) {
-                Column(Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "${month.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)} ${month.year}",
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.weight(1f)
-                        )
-                        IconButton(onClick = { month = month.minusMonths(1) }) { Icon(Icons.Filled.ChevronLeft, "Previous month") }
-                        IconButton(onClick = { month = month.plusMonths(1) }) { Icon(Icons.Filled.ChevronRight, "Next month") }
-                    }
-                    HealthCalendar(month, CycleEngine.computeMonthlyCalendar(month, periods, wellness, ins), today)
-                    Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Legend(filled = HealthColors.period, label = "Period")
-                        Legend(dashed = HealthColors.period, label = "Predicted")
-                        Legend(filled = HealthColors.fertile.copy(alpha = 0.22f), label = "Fertile")
-                    }
                 }
             }
         }
@@ -358,7 +398,8 @@ private fun HealthCalendar(month: YearMonth, markers: List<CycleEngine.CycleDayM
                         Modifier.weight(1f).aspectRatio(1f).padding(4.dp).clip(CircleShape)
                             .background(
                                 when {
-                                    m.isPeriod -> HealthColors.period
+                                    isToday -> HealthColors.period
+                                    m.isPeriod -> HealthColors.periodSoft
                                     m.isFertileWindow && !m.isPredictedPeriod -> HealthColors.fertile.copy(alpha = 0.22f)
                                     else -> Color.Transparent
                                 }
@@ -378,15 +419,15 @@ private fun HealthCalendar(month: YearMonth, markers: List<CycleEngine.CycleDayM
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 "${m.date.dayOfMonth}",
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
                                 color = when {
-                                    m.isPeriod -> Color.White
-                                    isToday -> MaterialTheme.colorScheme.primary
+                                    isToday -> Color.White
+                                    m.isPeriod -> HealthColors.periodInk
                                     else -> MaterialTheme.colorScheme.onSurface
                                 }
                             )
-                            if (m.hasWellness) Box(Modifier.size(4.dp).clip(CircleShape).background(if (m.isPeriod) Color.White else MaterialTheme.colorScheme.onSurfaceVariant))
+                            if (m.hasWellness || isToday) Box(Modifier.size(4.dp).clip(CircleShape).background(if (isToday) Color.White else MaterialTheme.colorScheme.onSurfaceVariant))
                         }
                     }
                 }
@@ -491,7 +532,10 @@ private fun FeelForm(onSave: (Int, Int, Double, Int, List<String>, String, Strin
                 FilterChip(
                     selected = key in symptoms,
                     onClick = { symptoms = if (key in symptoms) symptoms - key else symptoms + key },
-                    label = { Text(label) }
+                    label = { Text(label, modifier = Modifier.padding(vertical = 8.dp)) },
+                    shape = CircleShape,
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HealthColors.period, selectedLabelColor = Color.White),
+                    border = null
                 )
             }
         }
