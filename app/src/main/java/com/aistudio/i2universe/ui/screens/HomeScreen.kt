@@ -129,105 +129,15 @@ fun HomeScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 1. HERO SANCTUARY CARD (Pinned)
+        // 1. Between-style couple header (avatars, days together, milestone, partner status, love buttons)
         item(key = "hero_sanctuary") {
-            Card(
-                shape = MaterialTheme.shapes.extraLarge,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(225.dp)
-                ) {
-                    if (!ws.couplePhotoUri.isNullOrBlank()) {
-                        SyncedImage(
-                            uri = ws.couplePhotoUri,
-                            contentDescription = "Couple cover photo",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                            fetch = { viewModel.ensurePhoto(context, it) }
-                        )
-                    } else {
-                        Image(
-                            painter = painterResource(id = R.drawable.hero_couple_sanctuary),
-                            contentDescription = "Idriss and Imane couple sanctuary banner",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(
-                                        Color.Black.copy(alpha = 0.18f),
-                                        Color(0xFF280B16).copy(alpha = 0.84f)
-                                    )
-                                )
-                            )
-                    )
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(18.dp),
-                        verticalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            PillBadge(
-                                text = uiState.connectionMode.label,
-                                color = Color.White.copy(alpha = 0.22f),
-                                textColor = Color.White
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                IconButton(
-                                    onClick = {
-                                        photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                                    },
-                                    modifier = Modifier.size(48.dp)
-                                ) {
-                                    Icon(Icons.Filled.AddPhotoAlternate, contentDescription = "Pick couple cover photo", tint = Color.White)
-                                }
-                                IconButton(
-                                    onClick = { showDatesDialog = true },
-                                    modifier = Modifier.size(48.dp).testTag("edit_dates_btn")
-                                ) {
-                                    Icon(Icons.Filled.EditCalendar, contentDescription = "Edit relationship dates", tint = Color.White)
-                                }
-                            }
-                        }
-
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(
-                                text = ws.coupleNickname,
-                                style = MaterialTheme.typography.displaySmall,
-                                color = Color.White
-                            )
-                            val daysText = ws.relationshipStartDate?.let { startStr ->
-                                runCatching {
-                                    val days = ChronoUnit.DAYS.between(LocalDate.parse(startStr), LocalDate.now())
-                                    "$days days together • Since $startStr"
-                                }.getOrNull()
-                            } ?: "Tap calendar icon to set your authentic relationship start date"
-                            Text(
-                                text = daysText,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White.copy(alpha = 0.9f)
-                            )
-                            Text(
-                                text = "${dualDate.gregorian}  •  ${dualDate.hijri}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFFFFE5EE)
-                            )
-                        }
-                    }
-                }
-            }
+            CoupleHero(
+                uiState = uiState,
+                viewModel = viewModel,
+                calendarLine = "${dualDate.gregorian}  •  ${dualDate.hijri}",
+                onPickPhoto = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                onEditDates = { showDatesDialog = true }
+            )
         }
 
         // 2..N CUSTOMIZABLE DASHBOARD MODULES
