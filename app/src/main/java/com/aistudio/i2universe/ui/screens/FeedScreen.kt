@@ -79,6 +79,7 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
     var importing by remember { mutableStateOf(false) }
     var openStories by remember { mutableStateOf<List<Story>?>(null) }
     var showStoryComposer by remember { mutableStateOf(false) }
+    var showVideoEditor by remember { mutableStateOf(false) }
 
     // Count unread before marking the feed seen.
     val unread = remember(raw.feedPosts.size) {
@@ -106,7 +107,11 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
             kind == "poll" && opts.size < 2 -> viewModel.showBanner("A poll needs at least 2 options.")
             text.isBlank() && media.isEmpty() -> viewModel.showBanner("Write something or add a photo.")
             else -> {
-                val effectiveKind = if (kind == "text" && media.isNotEmpty()) "photo" else kind
+                val effectiveKind = when {
+                    kind == "text" && media.any { VideoEditEngine.isVideoUri(it) } -> "video"
+                    kind == "text" && media.isNotEmpty() -> "photo"
+                    else -> kind
+                }
                 val publishAt = if (scheduleHours > 0 && !asDraft) Instant.now().plusSeconds(scheduleHours * 3600) else null
                 repo.addFeedPost(viewer, effectiveKind, text, media, opts, asDraft, publishAt)
                 viewModel.showBanner(
@@ -212,7 +217,13 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 6.dp)) {
                         items(media) { uri ->
                             Box {
-                                AsyncImage(uri, null, contentScale = ContentScale.Crop, modifier = Modifier.size(72.dp).clip(RoundedCornerShape(10.dp)))
+                                if (VideoEditEngine.isVideoUri(uri)) {
+                                    Box(Modifier.size(72.dp).clip(RoundedCornerShape(10.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
+                                        Text("🎬", fontSize = 26.sp)
+                                    }
+                                } else {
+                                    AsyncImage(uri, null, contentScale = ContentScale.Crop, modifier = Modifier.size(72.dp).clip(RoundedCornerShape(10.dp)))
+                                }
                                 Text(
                                     "✕",
                                     color = Color.White,
@@ -228,7 +239,13 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                         onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                         enabled = !importing && kind != "poll"
                     ) { Text(if (importing) "Adding…" else "Photos (${media.size}/10)") }
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(6.dp))
+                    OutlinedButton(
+                        onClick = { showVideoEditor = true },
+                        enabled = !importing && kind != "poll" && media.size < 10
+                    ) { Text("Reel") }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Publish:", style = MaterialTheme.typography.labelMedium)
                     listOf(0L to "now", 1L to "1h", 24L to "24h").forEach { (h, l) ->
                         FilterChip(
@@ -290,6 +307,16 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
 
     if (showStoryComposer) {
         StoryComposerDialog(viewer, viewModel, onDismiss = { showStoryComposer = false })
+    }
+    if (showVideoEditor) {
+        VideoEditorDialog(
+            onDismiss = { showVideoEditor = false },
+            onExported = { uri ->
+                media = (media + uri).take(10)
+                showVideoEditor = false
+                viewModel.showBanner("Reel added to your post.")
+            }
+        )
     }
     openStories?.let { list ->
         StoryViewer(list, viewer, viewModel, onClose = { openStories = null })
@@ -364,8 +391,17 @@ private fun FeedPostCard(post: FeedPost, viewer: PartnerUsername, viewModel: Uni
                 modifier = Modifier.padding(vertical = 4.dp)
             )
         }
-        if (post.mediaUris.isNotEmpty()) {
-            val here = post.mediaUris.filter { MediaImport.isAvailableHere(it) }
+        val videosHere = post.mediaUris.filter { VideoEditEngine.isVideoUri(it) && MediaImport.isAvailableHere(it) }
+        videosHere.forEach { v ->
+            VideoPlayer(v, Modifier.fillMaxWidth().height(320.dp).padding(vertical = 4.dp))
+        }
+        val photoUris = post.mediaUris.filterNot { VideoEditEngine.isVideoUri(it) }
+        val missingVideos = post.mediaUris.count { VideoEditEngine.isVideoUri(it) } - videosHere.size
+        if (missingVideos > 0) {
+            Text("🎬 $missingVideos video(s) on ${post.author.displayName}'s phone", style = MaterialTheme.typography.labelMedium)
+        }
+        if (photoUris.isNotEmpty()) {
+            val here = photoUris.filter { MediaImport.isAvailableHere(it) }
             if (here.isEmpty()) {
                 Text("📷 ${post.mediaUris.size} photo(s) on ${post.author.displayName}'s phone", style = MaterialTheme.typography.labelMedium)
             } else if (here.size == 1) {

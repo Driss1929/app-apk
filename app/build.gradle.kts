@@ -100,5 +100,12 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
 
+    // On-device video editing and playback (Apache 2.0)
+    implementation("androidx.media3:media3-transformer:1.6.1")
+    implementation("androidx.media3:media3-effect:1.6.1")
+    implementation("androidx.media3:media3-common:1.6.1")
+    implementation("androidx.media3:media3-exoplayer:1.6.1")
+    implementation("androidx.media3:media3-ui:1.6.1")
+
     testImplementation("junit:junit:4.13.2")
 }
