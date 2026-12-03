@@ -56,7 +56,7 @@ class UniverseReminderWorker(
                 NotificationHelper.postPartnerNotification(
                     context = applicationContext,
                     title = "${cd.emoji} ${cd.title}",
-                    body = "$label (${cd.targetIso}) — celebration reminder in I² Universe.",
+                    body = "$label (${cd.targetIso}): celebration reminder in I² Universe.",
                     urgent = false,
                     notificationId = 4200 + (cd.id % 500).toInt()
                 )

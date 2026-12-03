@@ -1,5 +1,7 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Movie
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -131,7 +133,7 @@ fun VideoEditorDialog(onDismiss: () -> Unit, onExported: (String) -> Unit) {
                             Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
                             verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text("🎬", style = MaterialTheme.typography.displaySmall)
+                            Icon(Icons.Filled.Movie, contentDescription = null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text("Add up to ${VideoEditEngine.MAX_CLIPS} clips to start", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }

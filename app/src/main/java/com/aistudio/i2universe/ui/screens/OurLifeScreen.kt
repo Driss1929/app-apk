@@ -233,7 +233,7 @@ private fun JarCouponsWrappedTab(uiState: UniverseUiState, viewModel: UniverseVi
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                SectionHeader("Your Recap", "Only counts shared activity — never leaks private journals or cycle notes")
+                SectionHeader("Your Recap", "Counts shared activity only. Private journals and cycle notes stay private.")
                 Spacer(Modifier.height(6.dp))
                 val completedCh = uiState.raw.chapterProgress.values.count { it.resultsUnlocked }
                 Text("Messages sent: ${uiState.raw.messages.size} • Chapters unlocked: $completedCh / 50")
@@ -250,11 +250,11 @@ private fun JarCouponsWrappedTab(uiState: UniverseUiState, viewModel: UniverseVi
                     FilledTonalButton(
                         onClick = { viewModel.repo.logCallSession(uiState.viewer, "audio", 420, "completed") },
                         modifier = Modifier.weight(1f)
-                    ) { Text("📞 Log Audio Call") }
+                    ) { Text("Log audio call") }
                     OutlinedButton(
                         onClick = { viewModel.repo.logCallSession(uiState.viewer, "video", 900, "completed") },
                         modifier = Modifier.weight(1f)
-                    ) { Text("📹 Log Video Call") }
+                    ) { Text("Log video call") }
                 }
                 uiState.raw.callHistory.take(5).forEach { call ->
                     Text(
@@ -274,7 +274,7 @@ private fun JarCouponsWrappedTab(uiState: UniverseUiState, viewModel: UniverseVi
                     Button(onClick = { viewModel.repo.addAppreciation(uiState.viewer, jarText); jarText = "" }, enabled = jarText.isNotBlank()) { Text("Drop") }
                 }
                 uiState.raw.appreciationJar.take(6).forEach { a ->
-                    Text("🫙 ${a.authorUsername.displayName}: ${a.text}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+                    Text("${a.authorUsername.displayName}: ${a.text}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }
@@ -312,7 +312,7 @@ private fun JarCouponsWrappedTab(uiState: UniverseUiState, viewModel: UniverseVi
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Add Entry") }
                 uiState.raw.insideJokes.forEach { j ->
-                    Text("💬 ${j.term} — ${j.meaning}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+                    Text("${j.term}: ${j.meaning}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }

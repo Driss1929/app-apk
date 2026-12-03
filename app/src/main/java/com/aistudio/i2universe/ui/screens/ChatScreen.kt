@@ -335,7 +335,7 @@ fun ChatScreen(
                 }
                 Row(verticalAlignment = Alignment.Bottom) {
                     Box {
-                        IconButton(onClick = { attachOpen = true }, modifier = Modifier.size(44.dp)) {
+                        IconButton(onClick = { attachOpen = true }, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Filled.AddCircle, contentDescription = "Attach", tint = accent, modifier = Modifier.size(28.dp))
                         }
                         DropdownMenu(expanded = attachOpen, onDismissRequest = { attachOpen = false }) {

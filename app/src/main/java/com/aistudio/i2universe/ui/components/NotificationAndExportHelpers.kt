@@ -242,7 +242,7 @@ object QrAndExportHelper {
         }
 
         var y = 52f
-        canvas.drawText("I² Universe — ${state.workspace.coupleNickname}", 40f, y, titlePaint)
+        canvas.drawText("I² Universe · ${state.workspace.coupleNickname}", 40f, y, titlePaint)
         y += 22f
         canvas.drawText("Privacy-Filtered Couple Report for ${viewer.displayName}", 40f, y, bodyPaint)
         y += 28f

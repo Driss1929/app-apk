@@ -104,7 +104,7 @@ fun PartnerWidgetPreviewCard(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (isIncoming) {
-                        IconButton(onClick = onToggleMute, modifier = Modifier.size(40.dp)) {
+                        IconButton(onClick = onToggleMute, modifier = Modifier.size(48.dp)) {
                             Icon(
                                 imageVector = if (widget.mutedByRecipient) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
                                 contentDescription = "Toggle widget mute",

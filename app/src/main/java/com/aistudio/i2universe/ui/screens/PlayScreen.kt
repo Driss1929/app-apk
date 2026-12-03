@@ -80,7 +80,7 @@ private fun Questions36AndSwipeTab(uiState: UniverseUiState, viewModel: Universe
         if (matches.isNotEmpty()) {
             item {
                 WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                    Text("💞 Mutual Matches in $selectedDeck:", style = MaterialTheme.typography.titleSmall)
+                    Text("Mutual matches in $selectedDeck", style = MaterialTheme.typography.titleSmall)
                     matches.forEach { m -> Text("${m.emoji} ${m.title}", style = MaterialTheme.typography.bodyMedium) }
                 }
             }
@@ -101,7 +101,7 @@ private fun Questions36AndSwipeTab(uiState: UniverseUiState, viewModel: Universe
                         Button(
                             onClick = { viewModel.repo.swipeVote(uiState.viewer, selectedDeck, nextCard.id, "yes") },
                             modifier = Modifier.weight(1f)
-                        ) { Text("❤️ Yes!") }
+                        ) { Text("Yes") }
                     }
                 } else {
                     Text("You swiped through all cards in $selectedDeck!", style = MaterialTheme.typography.bodyMedium)

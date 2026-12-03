@@ -152,7 +152,7 @@ fun ChatBubble(
                             )
                             msg.kind == "video" && !msg.mediaUri.isNullOrBlank() ->
                                 if (MediaImport.isAvailableHere(msg.mediaUri)) VideoPlayer(msg.mediaUri, Modifier.width(240.dp).height(300.dp))
-                                else Text("🎬 Video on ${msg.senderUsername.displayName}'s phone", color = metaColor, style = MaterialTheme.typography.bodyMedium)
+                                else Text("Video on ${msg.senderUsername.displayName}'s phone", color = metaColor, style = MaterialTheme.typography.bodyMedium)
                             msg.kind == "voice" && !msg.mediaUri.isNullOrBlank() -> VoiceRow(msg, textColor, uiState, viewModel)
                         }
 

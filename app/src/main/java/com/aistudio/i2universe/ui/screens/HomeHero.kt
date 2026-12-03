@@ -128,7 +128,7 @@ fun CoupleHero(
                 milestone?.let { m ->
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        if (m.daysUntil == 0L) "${m.emoji} ${m.label} — today!" else "${m.emoji} ${m.label} in ${m.daysUntil} day${if (m.daysUntil == 1L) "" else "s"}",
+                        if (m.daysUntil == 0L) "${m.emoji} ${m.label} is today" else "${m.emoji} ${m.label} in ${m.daysUntil} day${if (m.daysUntil == 1L) "" else "s"}",
                         style = MaterialTheme.typography.labelLarge,
                         color = accent,
                         modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primaryContainer)
@@ -201,8 +201,9 @@ private fun RingedAvatar(content: @Composable () -> Unit) {
 
 @Composable
 private fun GlassIcon(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        modifier.size(36.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.35f)).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) { Icon(icon, contentDescription = description, tint = Color.White, modifier = Modifier.size(18.dp)) }
+    Box(modifier.size(48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(36.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = description, tint = Color.White, modifier = Modifier.size(18.dp))
+        }
+    }
 }

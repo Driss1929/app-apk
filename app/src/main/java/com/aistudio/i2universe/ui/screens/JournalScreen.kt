@@ -123,7 +123,7 @@ fun JournalTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                         uiState.raw.letters.forEachIndexed { i, l ->
                             if (i > 0) RowDivider()
                             Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                                Text("💌 ${l.title}", style = MaterialTheme.typography.titleSmall)
+                                Text(l.title, style = MaterialTheme.typography.titleSmall)
                                 Text(l.body, style = MaterialTheme.typography.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     if (l.senderUsername == viewer) "From you" else "From ${l.senderUsername.displayName}",

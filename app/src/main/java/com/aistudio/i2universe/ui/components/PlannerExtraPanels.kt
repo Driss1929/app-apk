@@ -70,8 +70,8 @@ fun DecisionsProsConsCard(
             ) {
                 Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(d.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    if (d.pros.isNotEmpty()) Text("✅ Pros: ${d.pros.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
-                    if (d.cons.isNotEmpty()) Text("⚠️ Cons: ${d.cons.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
+                    if (d.pros.isNotEmpty()) Text("Pros: ${d.pros.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
+                    if (d.cons.isNotEmpty()) Text("Cons: ${d.cons.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("yes" to "👍 Yes", "discuss" to "💬 Discuss", "wait" to "⏳ Wait").forEach { (v, lbl) ->
                             val picked = d.votes[viewer] == v
@@ -190,7 +190,7 @@ fun SubscriptionsAndSavingsCard(
             }
             subscriptions.forEach { s ->
                 Text(
-                    "🔄 ${s.name} — ${s.amountMad.toInt()} MAD (${s.renewalDate}) · ${s.paidBy.displayName}",
+                    "${s.name} · ${s.amountMad.toInt()} MAD (${s.renewalDate}) · ${s.paidBy.displayName}",
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 6.dp)
                 )
@@ -218,7 +218,7 @@ fun RamadanModeCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("🌙 Ramadan & Spiritual Companion", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Ramadan & Spiritual Companion", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text("Solar window (Casablanca): Dawn ~${sky.sunriseLabel} · Sunset / Maghrib ~${sky.sunsetLabel}", style = MaterialTheme.typography.bodySmall)
             }
             Switch(checked = ramadanEnabled, onCheckedChange = onToggleRamadanMode)

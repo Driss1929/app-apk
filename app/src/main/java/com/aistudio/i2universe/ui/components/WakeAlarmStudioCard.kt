@@ -200,7 +200,7 @@ fun WakeAlarmStudioCard(
                 FilterChip(
                     selected = mode == "emergency_alarm",
                     onClick = { mode = "emergency_alarm" },
-                    label = { Text("🚨 Emergency Alarm") }
+                    label = { Text("Emergency alarm") }
                 )
             }
 
@@ -228,7 +228,7 @@ fun WakeAlarmStudioCard(
                 value = note,
                 onValueChange = { note = it.take(300) },
                 label = { Text("Morning message for ${partner.displayName}") },
-                placeholder = { Text("Sabah el kheir! Time for coffee ☕") },
+                placeholder = { Text("Sabah el kheir! Time for coffee") },
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 2
             )

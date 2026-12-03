@@ -196,12 +196,12 @@ fun HomeScreen(
                             ws.nextMeetingDate?.let { nm ->
                                 val daysLeft = runCatching { ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(nm)) }.getOrNull()
                                 if (daysLeft != null) {
-                                    Text("✈️ Next meeting ($nm): ${if (daysLeft >= 0) "$daysLeft days left" else "Passed"}", style = MaterialTheme.typography.labelLarge)
+                                    Text("Next meeting ($nm): ${if (daysLeft >= 0) "$daysLeft days left" else "Passed"}", style = MaterialTheme.typography.labelLarge)
                                 }
                             }
                             ws.countdowns.forEach { cd ->
                                 val days = runCatching { ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(cd.targetIso)) }.getOrNull()
-                                Text("${cd.emoji} ${cd.title} (${cd.targetIso})${days?.let { " — $it d" } ?: ""}", style = MaterialTheme.typography.bodySmall)
+                                Text("${cd.emoji} ${cd.title} (${cd.targetIso})${days?.let { " · $it d" } ?: ""}", style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
@@ -465,7 +465,7 @@ fun HomeScreen(
                         }
                         raw.checkIns.firstOrNull()?.let { latest ->
                             Spacer(Modifier.height(6.dp))
-                            Text("Latest check-in: ${latest.username.displayName} — ${latest.label}", style = MaterialTheme.typography.bodySmall)
+                            Text("Latest check-in: ${latest.username.displayName}, ${latest.label}", style = MaterialTheme.typography.bodySmall)
                         }
 
                         Spacer(Modifier.height(10.dp))
@@ -478,7 +478,7 @@ fun HomeScreen(
                                 onClick = { repo.triggerThinkingOfYou(viewer) },
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("💭 Thinking ($countToPartner)")
+                                Text("Thinking of you ($countToPartner)")
                             }
                             OutlinedButton(
                                 onClick = { repo.toggleFocusMode(viewer, "Quiet Co-Study") },

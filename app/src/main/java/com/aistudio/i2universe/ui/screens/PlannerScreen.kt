@@ -106,7 +106,7 @@ private fun ListsAndNotesTab(uiState: UniverseUiState, viewModel: UniverseViewMo
         }
         items(uiState.raw.notes, key = { it.id }) { n ->
             WarmElevatedCard {
-                Text("📝 ${n.title}", style = MaterialTheme.typography.titleSmall)
+                Text(n.title, style = MaterialTheme.typography.titleSmall)
                 if (n.content.isNotBlank()) Text(n.content, style = MaterialTheme.typography.bodyMedium)
             }
         }
@@ -144,7 +144,7 @@ private fun MoroccoAndMapTab(uiState: UniverseUiState, viewModel: UniverseViewMo
                 cities.forEach { c ->
                     val checked = c.slug in visited
                     Row(
-                        modifier = Modifier.fillMaxWidth().clickable { viewModel.repo.toggleMoroccoVisited(c.slug) }.padding(vertical = 4.dp),
+                        modifier = Modifier.fillMaxWidth().clickable { viewModel.repo.toggleMoroccoVisited(c.slug) }.padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(checked = checked, onCheckedChange = { viewModel.repo.toggleMoroccoVisited(c.slug) })
@@ -161,9 +161,9 @@ private fun MoroccoAndMapTab(uiState: UniverseUiState, viewModel: UniverseViewMo
                 SectionHeader("Food Checklist", "${tried.size} / ${dishes.size} dishes tasted")
                 dishes.forEach { d ->
                     val checked = d.id in tried
-                    Row(modifier = Modifier.fillMaxWidth().clickable { viewModel.repo.toggleMoroccoDish(d.id) }.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.fillMaxWidth().clickable { viewModel.repo.toggleMoroccoDish(d.id) }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = checked, onCheckedChange = { viewModel.repo.toggleMoroccoDish(d.id) })
-                        Text("${d.emoji} ${d.name} — ${d.regionNote}", style = MaterialTheme.typography.bodySmall)
+                        Text("${d.emoji} ${d.name} · ${d.regionNote}", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -233,7 +233,7 @@ private fun MoroccoAndMapTab(uiState: UniverseUiState, viewModel: UniverseViewMo
                     ) { Text("Pin") }
                 }
                 uiState.raw.loveMapPlaces.forEach { p ->
-                    Text("📍 ${p.title} (${p.city}) — ${p.visitedDate}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+                    Text("${p.title}, ${p.city} · ${p.visitedDate}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }

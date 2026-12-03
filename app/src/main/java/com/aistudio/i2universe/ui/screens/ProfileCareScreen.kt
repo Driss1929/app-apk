@@ -207,9 +207,9 @@ private fun ThemesStatsTab(uiState: UniverseUiState, viewModel: UniverseViewMode
                     ThemePreset.entries.forEach { preset ->
                         val active = uiState.themePreset == preset
                         Box(
-                            Modifier.size(36.dp).clip(CircleShape).background(Color(preset.swatchHex))
-                                .border(if (active) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                                .clickable { viewModel.repo.setThemePreset(viewer, preset) },
+                            Modifier.size(48.dp).clip(CircleShape).clickable { viewModel.repo.setThemePreset(viewer, preset) }
+                                .padding(6.dp).clip(CircleShape).background(Color(themeAccent(preset)))
+                                .border(if (active) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             if (active) Icon(Icons.Filled.Check, contentDescription = "${preset.label} selected", tint = Color.White, modifier = Modifier.size(18.dp))
@@ -412,7 +412,7 @@ private fun WellnessEmergencySupportTab(uiState: UniverseUiState, viewModel: Uni
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Save Reflection") }
                 uiState.raw.supportReflections.take(5).forEach { r ->
-                    Text("🕊️ ${r.title} (${r.authorUsername.displayName}): ${r.body}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+                    Text("${r.title} (${r.authorUsername.displayName}): ${r.body}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }
@@ -433,7 +433,7 @@ private fun WellnessEmergencySupportTab(uiState: UniverseUiState, viewModel: Uni
                 ) { Text("Save Digital Promise") }
                 uiState.raw.agreements.forEach { ag ->
                     Spacer(Modifier.height(8.dp))
-                    Text("📜 ${ag.title}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(ag.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     Text(ag.promiseText, style = MaterialTheme.typography.bodySmall)
                     Text("Updated by ${ag.updatedBy.displayName} • ${ag.versionHistory.size} previous revision(s)", style = MaterialTheme.typography.labelSmall)
                 }
@@ -472,7 +472,7 @@ private fun AuditAndBackupTab(uiState: UniverseUiState, viewModel: UniverseViewM
                 Spacer(Modifier.height(6.dp))
                 Text("Signed in as: ${currentUser?.email ?: currentUser?.displayName ?: "Authenticated Partner"}", style = MaterialTheme.typography.bodySmall)
                 Text(
-                    text = "Wake Streaks — Idriss ${uiState.raw.wakeStreaks.idrissStreak}d · Imane ${uiState.raw.wakeStreaks.imaneStreak}d · Mutual ${uiState.raw.wakeStreaks.mutualStreak}d",
+                    text = "Wake streaks: Idriss ${uiState.raw.wakeStreaks.idrissStreak}d · Imane ${uiState.raw.wakeStreaks.imaneStreak}d · Mutual ${uiState.raw.wakeStreaks.mutualStreak}d",
                     style = MaterialTheme.typography.labelMedium
                 )
                 Spacer(Modifier.height(6.dp))
@@ -605,7 +605,7 @@ private fun AuditAndBackupTab(uiState: UniverseUiState, viewModel: UniverseViewM
             item { SectionHeader("Notification History (${uiState.raw.notificationLogs.size})") }
             items(uiState.raw.notificationLogs.take(15), key = { it.id }) { n ->
                 WarmElevatedCard {
-                    Text("🔔 ${n.title}", style = MaterialTheme.typography.titleSmall)
+                    Text(n.title, style = MaterialTheme.typography.titleSmall)
                     Text(n.body, style = MaterialTheme.typography.bodySmall)
                     Text(n.createdAt.take(19).replace('T', ' '), style = MaterialTheme.typography.labelSmall)
                 }
@@ -639,4 +639,15 @@ private fun AuditAndBackupTab(uiState: UniverseUiState, viewModel: UniverseViewM
             dismissButton = { TextButton(onClick = { confirmWipe = false }) { Text("Cancel") } }
         )
     }
+}
+
+/** The swatch shows each theme's accent: the preset backgrounds are near-white and vanish on a white card. */
+private fun themeAccent(p: ThemePreset): Long = when (p) {
+    ThemePreset.ROMANTIC_CREAM -> 0xFF7A1C3D
+    ThemePreset.BURGUNDY -> 0xFF6B1433
+    ThemePreset.MIDNIGHT -> 0xFFE06C93
+    ThemePreset.SOFT_LAVENDER -> 0xFF6B3E8C
+    ThemePreset.OCEAN_BLUE -> 0xFF1B5B7E
+    ThemePreset.FOREST_GREEN -> 0xFF1E563F
+    ThemePreset.RAMADAN -> 0xFF8A4B18
 }

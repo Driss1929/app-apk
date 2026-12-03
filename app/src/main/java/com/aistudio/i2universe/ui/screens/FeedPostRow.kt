@@ -71,7 +71,7 @@ fun FeedPostRow(post: FeedPost, viewer: PartnerUsername, viewModel: UniverseView
                     Text(meta, style = MaterialTheme.typography.bodySmall, color = secondary, maxLines = 1,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     Box {
-                        IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(32.dp)) {
+                        IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Outlined.MoreHoriz, contentDescription = "Post options", tint = secondary)
                         }
                         PostMenu(post, viewer, mine, menuOpen, onDismiss = { menuOpen = false },

@@ -1,5 +1,6 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.material.icons.filled.Star
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -183,7 +184,7 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                                 SyncedImage(first.mediaUri, null, Modifier.fillMaxSize(), ContentScale.Crop) { viewModel.ensurePhoto(context, it) }
                             } else {
                                 Box(Modifier.fillMaxSize().background(Color(first?.backgroundArgb ?: 0xFF444444)), contentAlignment = Alignment.Center) {
-                                    Text("★", color = Color.White)
+                                    Icon(Icons.Filled.Star, contentDescription = null, tint = Color.White)
                                 }
                             }
                         }
@@ -321,7 +322,7 @@ fun FeedAndStoriesTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
                                     Box {
                                         if (VideoEditEngine.isVideoUri(uri)) {
                                             Box(Modifier.size(110.dp).clip(RoundedCornerShape(12.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
-                                                Text("🎬", fontSize = 30.sp)
+                                                Icon(Icons.Filled.Movie, contentDescription = "Video", modifier = Modifier.size(32.dp))
                                             }
                                         } else {
                                             AsyncImage(uri, null, contentScale = ContentScale.Crop, modifier = Modifier.size(110.dp).clip(RoundedCornerShape(12.dp)))
@@ -533,7 +534,7 @@ private fun StoryViewer(stories: List<Story>, viewer: PartnerUsername, viewModel
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                     Text("${story.author.displayName} · ${relativeTime(story.createdAt)}", color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     if (paused) Text("Paused", color = Color.White, style = MaterialTheme.typography.labelSmall)
-                    TextButton(onClick = onClose) { Text("✕", color = Color.White) }
+                    IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Close story", tint = Color.White) }
                 }
             }
             Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter).background(Color.Black.copy(alpha = 0.35f)).padding(12.dp)) {
