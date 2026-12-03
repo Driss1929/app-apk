@@ -70,7 +70,7 @@ def scan(root):
                 if m:
                     touch.append((scr, f'line {i}: short tap row (height {m.group(1) or "pad " + m.group(2)})'))
                 # A11y
-                if re.search(r'Icon\([^)]*contentDescription = null', l) and re.search(r'IconButton|clickable', ' '.join(lines[max(0,i-3):i])):
+                if re.search(r'Icon\([^)]*contentDescription = null', l) and re.search(r'IconButton|clickable', ' '.join(lines[max(0,i-3):i])) and not re.search(r'\bText\(', ' '.join(lines[i:i+3])):  # icon beside a text label is decorative
                     a11y.append((scr, f'line {i}: tappable icon has no label'))
                 if re.search(r'(Text|Icon)\(\s*"[^"]*' + EMOJI.pattern, l) or re.search(r'Text\([^)]*\bif\b[^)]*"' + EMOJI.pattern, l):
                     a11y.append((scr, f'line {i}: emoji used as UI icon/label'))

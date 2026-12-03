@@ -1,5 +1,7 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -57,64 +59,103 @@ fun PlayScreen(
 @Composable
 private fun Questions36AndSwipeTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
     val extras = uiState.extras ?: return
-    var selectedDeck by remember { mutableStateOf("movies") }
+    val accent = MaterialTheme.colorScheme.primary
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    var selectedDeck by remember { mutableStateOf(extras.swipeDecks.keys.firstOrNull() ?: "movies") }
     val deckCards = extras.swipeDecks[selectedDeck].orEmpty()
     val myVotes = uiState.raw.swipeVotes[selectedDeck]?.get(uiState.viewer).orEmpty()
     val partnerVotes = uiState.raw.swipeVotes[selectedDeck]?.get(uiState.partner).orEmpty()
     val matches = deckCards.filter { myVotes[it.id] == "yes" && partnerVotes[it.id] == "yes" }
+    val questions = extras.the36Questions
+    var qIndex by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    val q = questions.getOrNull(qIndex.coerceIn(0, (questions.size - 1).coerceAtLeast(0)))
 
-    LazyColumn(
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    @Composable
+    fun Header(t: String) = Text(t.uppercase(), style = MaterialTheme.typography.labelMedium, color = muted,
+        modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
+
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        // ---------- 36 Questions: one at a time ----------
+        if (q != null) item {
+            Header("36 questions · set ${q.set} of 3")
+            GroupedCard {
+                Column(Modifier.fillMaxWidth().padding(20.dp)) {
+                    Text("Question ${q.number}", style = MaterialTheme.typography.labelLarge, color = accent)
+                    Spacer(Modifier.height(12.dp))
+                    Text(pickText(uiState.lang, q.en, q.fr, q.darija), style = MaterialTheme.typography.titleLarge)
+                    Spacer(Modifier.height(20.dp))
+                    LinearProgressIndicator(progress = { (qIndex + 1f) / questions.size }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { qIndex-- }, enabled = qIndex > 0) { Text("Previous") }
+                        Text("${qIndex + 1} of ${questions.size}", style = MaterialTheme.typography.bodySmall, color = muted,
+                            modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        Button(onClick = { qIndex++ }, enabled = qIndex < questions.lastIndex) { Text("Next") }
+                    }
+                }
+            }
+            Text("Take turns answering out loud. Sets get deeper as you go.", style = MaterialTheme.typography.bodySmall, color = muted,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
+        }
         item {
-            SectionHeader("Swipe to Match", "Discover mutual picks cleanly")
-            Spacer(Modifier.height(8.dp))
+            Header("Jump to a set")
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                (1..3).forEach { set ->
+                    val first = questions.indexOfFirst { it.set == set }
+                    SegmentedButton(selected = q?.set == set, onClick = { if (first >= 0) qIndex = first },
+                        shape = SegmentedButtonDefaults.itemShape(set - 1, 3), icon = {}) { Text("Set $set") }
+                }
+            }
+        }
+
+        // ---------- Swipe to match ----------
+        item {
+            Header("Pick together")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(extras.swipeDecks.keys.toList()) { key ->
-                    FilterChip(selected = selectedDeck == key, onClick = { selectedDeck = key }, label = { Text(key.replace('_', ' ')) })
+                    FilterChip(selected = selectedDeck == key, onClick = { selectedDeck = key },
+                        label = { Text(key.replace('_', ' ').replaceFirstChar { it.uppercase() }) })
                 }
             }
         }
-
-        if (matches.isNotEmpty()) {
-            item {
-                WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                    Text("Mutual matches in $selectedDeck", style = MaterialTheme.typography.titleSmall)
-                    matches.forEach { m -> Text("${m.emoji} ${m.title}", style = MaterialTheme.typography.bodyMedium) }
-                }
-            }
-        }
-
         val nextCard = deckCards.firstOrNull { it.id !in myVotes }
         item {
-            WarmElevatedCard {
-                if (nextCard != null) {
-                    Text("${nextCard.emoji} ${nextCard.title}", style = MaterialTheme.typography.headlineSmall)
-                    Text(nextCard.subtitle, style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                        OutlinedButton(
-                            onClick = { viewModel.repo.swipeVote(uiState.viewer, selectedDeck, nextCard.id, "no") },
-                            modifier = Modifier.weight(1f)
-                        ) { Text("Pass") }
-                        Button(
-                            onClick = { viewModel.repo.swipeVote(uiState.viewer, selectedDeck, nextCard.id, "yes") },
-                            modifier = Modifier.weight(1f)
-                        ) { Text("Yes") }
+            GroupedCard {
+                Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (nextCard != null) {
+                        Text(nextCard.emoji, style = MaterialTheme.typography.displayMedium)
+                        Spacer(Modifier.height(8.dp))
+                        Text(nextCard.title, style = MaterialTheme.typography.titleLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        Text(nextCard.subtitle, style = MaterialTheme.typography.bodyMedium, color = muted, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        Spacer(Modifier.height(20.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                            FilledTonalIconButton(onClick = { viewModel.repo.swipeVote(uiState.viewer, selectedDeck, nextCard.id, "no") }, modifier = Modifier.size(64.dp)) {
+                                Icon(Icons.Filled.Close, contentDescription = "Pass", modifier = Modifier.size(28.dp))
+                            }
+                            FilledIconButton(onClick = { viewModel.repo.swipeVote(uiState.viewer, selectedDeck, nextCard.id, "yes") }, modifier = Modifier.size(64.dp)) {
+                                Icon(Icons.Filled.Favorite, contentDescription = "Yes", modifier = Modifier.size(28.dp))
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text("${myVotes.size} of ${deckCards.size} picked", style = MaterialTheme.typography.bodySmall, color = muted)
+                    } else {
+                        Text("You've been through every card in this deck.", style = MaterialTheme.typography.bodyLarge, color = muted,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
-                } else {
-                    Text("You swiped through all cards in $selectedDeck!", style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
-
-        item { SectionHeader("36 Closeness Questions", "3 progressive sets for deep conversations") }
-        items(extras.the36Questions, key = { it.number }) { q ->
-            WarmElevatedCard {
-                PillBadge(text = "Set ${q.set} • #${q.number}")
-                Spacer(Modifier.height(8.dp))
-                Text(pickText(uiState.lang, q.en, q.fr, q.darija), style = MaterialTheme.typography.bodyLarge)
+        if (matches.isNotEmpty()) item {
+            Header("You both said yes · ${matches.size}")
+            GroupedCard {
+                matches.forEachIndexed { i, m ->
+                    if (i > 0) RowDivider()
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(m.emoji, style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.width(12.dp))
+                        Text(m.title, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
             }
         }
     }

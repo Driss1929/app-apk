@@ -1,5 +1,7 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.unit.sp
@@ -63,22 +65,8 @@ fun ProfileCareScreen(
     viewModel: UniverseViewModel
 ) {
     var subTab by remember { mutableStateOf("cycle") }
-    val signOutContext = androidx.compose.ui.platform.LocalContext.current
-    val signOutScope = androidx.compose.runtime.rememberCoroutineScope()
-    val signOutCredentials = androidx.compose.runtime.remember(signOutContext) {
-        androidx.credentials.CredentialManager.create(signOutContext)
-    }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.End
-        ) {
-            OutlinedButton(
-                onClick = { signOutFromUniverse(signOutCredentials, signOutScope) },
-                modifier = Modifier.testTag("profile_sign_out_btn")
-            ) { Text("Sign out") }
-        }
         SubTabStrip(
             tabs = listOf(
                 "cycle" to "Cycle",
@@ -349,12 +337,48 @@ private fun ThemesStatsTab(uiState: UniverseUiState, viewModel: UniverseViewMode
 }
 
 @Composable
+private fun SettingsHeader(t: String) = Text(t.uppercase(), style = MaterialTheme.typography.labelMedium,
+    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
+
+@Composable
+private fun SettingsFooter(t: String) = Text(t, style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
+
+/** An iOS-style tappable row: accent text for actions, red for destructive ones. */
+@Composable
+private fun ActionRow(label: String, onClick: () -> Unit, tag: String? = null, destructive: Boolean = false, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, enabled: Boolean = true) {
+    val c = when { !enabled -> MaterialTheme.colorScheme.onSurfaceVariant; destructive -> MaterialTheme.colorScheme.error; else -> MaterialTheme.colorScheme.primary }
+    Row(
+        Modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null) { Icon(icon, contentDescription = null, tint = c, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)) }
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = c)
+    }
+}
+
+@Composable
+private fun ValueRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    }
+}
+
+@Composable
+private fun FormBlock(content: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+
+@Composable
 private fun WellnessEmergencySupportTab(uiState: UniverseUiState, viewModel: UniverseViewModel) {
     val viewer = uiState.viewer
     val partner = uiState.partner
     val partnerConsent = uiState.raw.consents[partner] ?: ConsentSettings()
     val partnerCard = if (partnerConsent.emergencyCardVisible) uiState.raw.emergencyCards[partner] else null
     val myCard = uiState.raw.emergencyCards[viewer] ?: EmergencyCardData(viewer)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val num = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal)
 
     var blood by remember(viewer) { mutableStateOf(myCard.bloodType) }
     var allergies by remember(viewer) { mutableStateOf(myCard.allergies) }
@@ -364,81 +388,86 @@ private fun WellnessEmergencySupportTab(uiState: UniverseUiState, viewModel: Uni
     var walk by remember { mutableStateOf("20") }
     var reflTitle by remember { mutableStateOf("") }
     var reflBody by remember { mutableStateOf("") }
+    var agTitle by remember { mutableStateOf("") }
+    var agBody by remember { mutableStateOf("") }
 
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
         item {
-            WarmElevatedCard {
-                SectionHeader("Habits")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(water, { water = it }, label = { Text("Water") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(sleep, { sleep = it }, label = { Text("Sleep h") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(walk, { walk = it }, label = { Text("Walk m") }, singleLine = true, modifier = Modifier.weight(1f))
+            SettingsHeader("Today")
+            GroupedCard {
+                FormBlock {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(water, { water = it }, label = { Text("Water (glasses)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                        OutlinedTextField(sleep, { sleep = it }, label = { Text("Sleep (h)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                        OutlinedTextField(walk, { walk = it }, label = { Text("Walk (min)") }, singleLine = true, keyboardOptions = num, modifier = Modifier.weight(1f))
+                    }
                 }
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = { viewModel.repo.logHabit(viewer, water.toIntOrNull() ?: 6, sleep.toDoubleOrNull() ?: 7.5, walk.toIntOrNull() ?: 20, "") },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Log Today's Wellness") }
+                RowDivider()
+                ActionRow("Log today", { viewModel.repo.logHabit(viewer, water.toIntOrNull() ?: 6, sleep.toDoubleOrNull() ?: 7.5, walk.toIntOrNull() ?: 20, ""); viewModel.showBanner("Logged.") })
             }
         }
         item {
-            WarmElevatedCard {
-                SectionHeader("Emergency Card")
-                OutlinedTextField(blood, { blood = it }, label = { Text("Blood Type") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(4.dp))
-                OutlinedTextField(allergies, { allergies = it }, label = { Text("Allergies / Meds") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(4.dp))
-                OutlinedTextField(contact, { contact = it }, label = { Text("Emergency Contact") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = { viewModel.repo.saveEmergencyCard(viewer, myCard.copy(bloodType = blood, allergies = allergies, emergencyContact = contact)); viewModel.showBanner("Emergency card saved.") },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Save My Emergency Card") }
-                if (partnerCard != null) {
-                    Spacer(Modifier.height(8.dp))
-                    Text("${partner.displayName}'s Shared Card: Blood ${partnerCard.bloodType} • Allergies ${partnerCard.allergies} • ICE ${partnerCard.emergencyContact}", style = MaterialTheme.typography.bodySmall)
+            SettingsHeader("My emergency card")
+            GroupedCard {
+                FormBlock {
+                    OutlinedTextField(blood, { blood = it }, label = { Text("Blood type") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(allergies, { allergies = it }, label = { Text("Allergies & medication") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(contact, { contact = it }, label = { Text("Emergency contact") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
+                RowDivider()
+                ActionRow("Save card", { viewModel.repo.saveEmergencyCard(viewer, myCard.copy(bloodType = blood, allergies = allergies, emergencyContact = contact)); viewModel.showBanner("Emergency card saved.") })
+            }
+            SettingsFooter("${partner.displayName} sees this only if you allow it under Sharing.")
+        }
+        if (partnerCard != null) item {
+            SettingsHeader("${partner.displayName}'s emergency card")
+            GroupedCard {
+                ValueRow("Blood type", partnerCard.bloodType.ifBlank { "—" })
+                RowDivider(); ValueRow("Allergies", partnerCard.allergies.ifBlank { "—" })
+                RowDivider(); ValueRow("Contact", partnerCard.emergencyContact.ifBlank { "—" })
             }
         }
         item {
-            WarmElevatedCard {
-                SectionHeader("Weekly Reflection")
-                OutlinedTextField(reflTitle, { reflTitle = it }, label = { Text("Reflection / Boundary Topic") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(4.dp))
-                OutlinedTextField(reflBody, { reflBody = it }, label = { Text("Gentle thoughts") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = { viewModel.repo.addSupportReflection(viewer, "weekly_reflection", reflTitle, reflBody); reflTitle = ""; reflBody = "" },
-                    enabled = reflTitle.isNotBlank() && reflBody.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Save Reflection") }
+            SettingsHeader("Weekly reflection")
+            GroupedCard {
                 uiState.raw.supportReflections.take(5).forEach { r ->
-                    Text("${r.title} (${r.authorUsername.displayName}): ${r.body}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        Text(r.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                        Text(r.body, style = MaterialTheme.typography.bodyMedium, color = muted, maxLines = 3)
+                        Text(r.authorUsername.displayName, style = MaterialTheme.typography.labelSmall, color = muted)
+                    }
+                    RowDivider()
                 }
+                FormBlock {
+                    OutlinedTextField(reflTitle, { reflTitle = it }, label = { Text("Topic") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(reflBody, { reflBody = it }, label = { Text("Your thoughts") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                }
+                RowDivider()
+                ActionRow("Save reflection", { viewModel.repo.addSupportReflection(viewer, "weekly_reflection", reflTitle, reflBody); reflTitle = ""; reflBody = "" },
+                    enabled = reflTitle.isNotBlank() && reflBody.isNotBlank())
             }
         }
         item {
-            var agTitle by remember { mutableStateOf("") }
-            var agBody by remember { mutableStateOf("") }
-            WarmElevatedCard {
-                SectionHeader("Agreements", "Living vows & agreements with version history")
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(agTitle, { agTitle = it }, label = { Text("Agreement Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(4.dp))
-                OutlinedTextField(agBody, { agBody = it }, label = { Text("Our Promise") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = { viewModel.repo.addAgreement(viewer, agTitle, agBody); agTitle = ""; agBody = "" },
-                    enabled = agTitle.isNotBlank() && agBody.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Save Digital Promise") }
+            SettingsHeader("Our agreements")
+            GroupedCard {
                 uiState.raw.agreements.forEach { ag ->
-                    Spacer(Modifier.height(8.dp))
-                    Text(ag.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    Text(ag.promiseText, style = MaterialTheme.typography.bodySmall)
-                    Text("Updated by ${ag.updatedBy.displayName} • ${ag.versionHistory.size} previous revision(s)", style = MaterialTheme.typography.labelSmall)
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        Text(ag.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                        Text(ag.promiseText, style = MaterialTheme.typography.bodyMedium, color = muted)
+                        Text("Updated by ${ag.updatedBy.displayName} · ${ag.versionHistory.size} earlier version${if (ag.versionHistory.size == 1) "" else "s"}",
+                            style = MaterialTheme.typography.labelSmall, color = muted)
+                    }
+                    RowDivider()
                 }
+                FormBlock {
+                    OutlinedTextField(agTitle, { agTitle = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(agBody, { agBody = it }, label = { Text("Our promise") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                }
+                RowDivider()
+                ActionRow("Add agreement", { viewModel.repo.addAgreement(viewer, agTitle, agBody); agTitle = ""; agBody = "" },
+                    enabled = agTitle.isNotBlank() && agBody.isNotBlank())
             }
+            SettingsFooter("Editing an agreement keeps the earlier versions.")
         }
     }
 }
@@ -449,197 +478,151 @@ private fun AuditAndBackupTab(uiState: UniverseUiState, viewModel: UniverseViewM
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
     val currentUser = remember { Firebase.auth.currentUser }
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     var joinWsId by remember { mutableStateOf("") }
     var joinCode by remember { mutableStateOf("") }
     var confirmWipe by remember { mutableStateOf(false) }
+    var confirmRestore by remember { mutableStateOf(false) }
+    var confirmSignOut by remember { mutableStateOf(false) }
+    var showLog by remember { mutableStateOf(false) }
 
     val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            val content = runCatching {
-                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-            }.getOrNull()
-            if (!content.isNullOrBlank() && viewModel.repo.importPortableBackupJson(content)) {
-                viewModel.showBanner("Portable JSON backup restored successfully.")
-            } else {
-                viewModel.showBanner("Invalid backup file.")
-            }
+            val content = runCatching { context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } }.getOrNull()
+            viewModel.showBanner(if (!content.isNullOrBlank() && viewModel.repo.importPortableBackupJson(content)) "Backup restored." else "That file isn't a valid backup.")
         }
     }
 
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        // ---------- Account ----------
         item {
-            WarmElevatedCard(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)) {
-                SectionHeader("Sync & Pairing", "Live Firestore sync backed by your Google account")
-                Spacer(Modifier.height(8.dp))
-                Text("Signed in as: ${currentUser?.email ?: currentUser?.displayName ?: "Authenticated Partner"}", style = MaterialTheme.typography.bodySmall)
-                Text(
-                    text = "Wake streaks: Idriss ${uiState.raw.wakeStreaks.idrissStreak}d · Imane ${uiState.raw.wakeStreaks.imaneStreak}d · Mutual ${uiState.raw.wakeStreaks.mutualStreak}d",
-                    style = MaterialTheme.typography.labelMedium
-                )
-                Spacer(Modifier.height(8.dp))
-                when (val cs = uiState.cloudSyncStatus) {
-                    CloudSyncStatus.Loading -> Text("Syncing workspace status...", style = MaterialTheme.typography.bodySmall)
-                    is CloudSyncStatus.Error -> Text("Cloud notice: ${cs.message}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                    is CloudSyncStatus.Synced -> {
-                        val ws = cs.workspace
-                        if (ws != null) {
-                            Text("Workspace ID: ${ws.id}", style = MaterialTheme.typography.labelMedium)
-                            Text("Invite Code: ${ws.inviteCode} · Members: ${ws.memberUids.size}/2 · Rev ${ws.syncRevision}", style = MaterialTheme.typography.labelSmall)
-                            val qrBmp = remember(ws.id, ws.inviteCode) {
-                                QrAndExportHelper.generateQrBitmap("i2universe://pair?ws=${ws.id}&code=${ws.inviteCode}", 360)
-                            }
-                            if (qrBmp != null) {
-                                Spacer(Modifier.height(8.dp))
-                                Image(
-                                    bitmap = qrBmp.asImageBitmap(),
-                                    contentDescription = "Partner Pairing QR Code",
-                                    modifier = Modifier
-                                        .size(140.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(Color.White)
-                                        .padding(8.dp)
-                                )
+            SettingsHeader("Account")
+            GroupedCard {
+                ValueRow("Signed in as", currentUser?.email?.substringBefore('@') ?: currentUser?.displayName ?: uiState.viewer.displayName)
+                RowDivider()
+                val status = when (val cs = uiState.cloudSyncStatus) {
+                    CloudSyncStatus.Loading -> "Syncing…"
+                    is CloudSyncStatus.Error -> "Problem"
+                    is CloudSyncStatus.Synced -> if (cs.workspace != null) "Up to date" else "Not paired"
+                }
+                ValueRow("Sync", status)
+                (uiState.cloudSyncStatus as? CloudSyncStatus.Error)?.let {
+                    Text(it.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+                }
+                RowDivider()
+                ActionRow("Sync now", { viewModel.syncCurrentWorkspaceNow(quiet = false) }, tag = "sync_now_btn")
+                RowDivider()
+                ActionRow("Restore from cloud", { confirmRestore = true }, tag = "restore_cloud_btn")
+            }
+            SettingsFooter("Restore replaces what's on this phone with the last copy saved to your shared space.")
+        }
+        // ---------- Pairing ----------
+        item {
+            SettingsHeader("Pairing")
+            GroupedCard {
+                val ws = (uiState.cloudSyncStatus as? CloudSyncStatus.Synced)?.workspace
+                if (ws != null) {
+                    ValueRow("Members", "${ws.memberUids.size} of 2")
+                    RowDivider(); ValueRow("Invite code", ws.inviteCode)
+                    RowDivider()
+                    val qrBmp = remember(ws.id, ws.inviteCode) { QrAndExportHelper.generateQrBitmap("i2universe://pair?ws=${ws.id}&code=${ws.inviteCode}", 360) }
+                    if (qrBmp != null) {
+                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                            Image(bitmap = qrBmp.asImageBitmap(), contentDescription = "Pairing QR code",
+                                modifier = Modifier.size(160.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).padding(8.dp))
+                        }
+                        RowDivider()
+                    }
+                }
+                FormBlock {
+                    OutlinedTextField(joinWsId, { joinWsId = it }, label = { Text("Partner's workspace ID") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(joinCode, { joinCode = it }, label = { Text("Invite code") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                }
+                RowDivider()
+                ActionRow("Join partner's space", { viewModel.joinPartnerWorkspace(joinWsId, joinCode); joinWsId = ""; joinCode = "" },
+                    enabled = joinWsId.isNotBlank() && joinCode.isNotBlank())
+            }
+            SettingsFooter("Scan the QR code on your partner's phone, or type their workspace ID and code.")
+        }
+        // ---------- Backup ----------
+        item {
+            SettingsHeader("Backup & export")
+            GroupedCard {
+                ActionRow("Export backup (JSON)", {
+                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "application/json"
+                        putExtra(Intent.EXTRA_SUBJECT, "I² Universe backup")
+                        putExtra(Intent.EXTRA_TEXT, viewModel.repo.exportPortableBackupJson())
+                    }
+                    context.startActivity(Intent.createChooser(sendIntent, "Export backup"))
+                }, tag = "export_backup_btn", icon = Icons.Filled.Download)
+                RowDivider()
+                ActionRow("Export summary (PDF)", {
+                    if (!QrAndExportHelper.exportCoupleSummaryPdf(context, uiState.raw, uiState.viewer)) viewModel.showBanner("Couldn't create the PDF.")
+                }, tag = "export_pdf_btn", icon = Icons.Filled.PictureAsPdf)
+                RowDivider()
+                ActionRow("Restore from a file", { restoreLauncher.launch(arrayOf("application/json", "text/*")) }, icon = Icons.Filled.UploadFile)
+            }
+        }
+        // ---------- Activity ----------
+        item {
+            SettingsHeader("Activity")
+            GroupedCard {
+                Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { showLog = !showLog }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Access log", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Text("${uiState.raw.accessLogs.size + uiState.raw.notificationLogs.size}", style = MaterialTheme.typography.bodyLarge, color = muted)
+                    Icon(if (showLog) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = if (showLog) "Hide" else "Show", tint = muted)
+                }
+                if (showLog) {
+                    (uiState.raw.notificationLogs.take(15).map { Triple(it.title, it.body, it.createdAt) } +
+                        uiState.raw.accessLogs.take(30).map { Triple("${it.actorUsername.displayName} · ${it.action}", it.detail, it.createdAt) })
+                        .sortedByDescending { it.third }.forEach { (t, d, at) ->
+                            RowDivider()
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                                Text(t, style = MaterialTheme.typography.bodyMedium)
+                                if (d.isNotBlank()) Text(d, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 2)
+                                Text(at.take(16).replace('T', ' '), style = MaterialTheme.typography.labelSmall, color = muted)
                             }
                         }
-                    }
                 }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    Button(
-                        onClick = { viewModel.syncCurrentWorkspaceNow(quiet = false) },
-                        modifier = Modifier.weight(1f).testTag("sync_now_btn")
-                    ) { Text("Sync Snapshot Now") }
-                    OutlinedButton(
-                        onClick = { signOutFromUniverse(credentialManager, scope) },
-                        modifier = Modifier.weight(1f).testTag("sign_out_btn")
-                    ) { Text("Sign Out") }
-                }
-                Spacer(Modifier.height(8.dp))
-                var confirmRestore by remember { mutableStateOf(false) }
-                OutlinedButton(
-                    onClick = { confirmRestore = true },
-                    modifier = Modifier.fillMaxWidth().testTag("restore_cloud_btn")
-                ) { Text("Restore from cloud") }
-                if (confirmRestore) {
-                    AlertDialog(
-                        onDismissRequest = { confirmRestore = false },
-                        title = { Text("Restore from cloud?") },
-                        text = { Text("This replaces everything on this phone with the last copy saved to your shared space. Use it after reinstalling or if data went missing.") },
-                        confirmButton = {
-                            TextButton(onClick = { confirmRestore = false; viewModel.restoreFromCloud() }) { Text("Restore") }
-                        },
-                        dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text("Cancel") } }
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
-                Text("Pair with Partner's Workspace", style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(joinWsId, { joinWsId = it }, label = { Text("Workspace ID") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(joinCode, { joinCode = it }, label = { Text("Invite Code") }, singleLine = true, modifier = Modifier.width(120.dp))
-                }
-                Spacer(Modifier.height(8.dp))
-                FilledTonalButton(
-                    onClick = {
-                        viewModel.joinPartnerWorkspace(joinWsId, joinCode)
-                        joinWsId = ""; joinCode = ""
-                    },
-                    enabled = joinWsId.isNotBlank() && joinCode.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Join Partner Workspace") }
             }
         }
+        // ---------- Destructive, last ----------
         item {
-            WarmElevatedCard {
-                SectionHeader("Backup & Export", "Archive JSON, generate PDF keepsakes, restore, or erase private data")
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    Button(
-                        onClick = {
-                            val jsonText = viewModel.repo.exportPortableBackupJson()
-                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                type = "application/json"
-                                putExtra(Intent.EXTRA_SUBJECT, "I2 Universe Backup")
-                                putExtra(Intent.EXTRA_TEXT, jsonText)
-                            }
-                            context.startActivity(Intent.createChooser(sendIntent, "Export I² Universe Backup"))
-                        },
-                        modifier = Modifier.weight(1f).testTag("export_backup_btn")
-                    ) {
-                        Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("JSON")
-                    }
-                    FilledTonalButton(
-                        onClick = {
-                            if (!QrAndExportHelper.exportCoupleSummaryPdf(context, uiState.raw, uiState.viewer)) {
-                                viewModel.showBanner("Could not create PDF summary.")
-                            }
-                        },
-                        modifier = Modifier.weight(1f).testTag("export_pdf_btn")
-                    ) {
-                        Icon(Icons.Filled.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("PDF")
-                    }
-                    OutlinedButton(
-                        onClick = { restoreLauncher.launch(arrayOf("application/json", "text/*")) },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(Icons.Filled.UploadFile, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Restore")
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                TextButton(
-                    onClick = { confirmWipe = true },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Filled.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Erase ${uiState.viewer.displayName}'s Private Records", color = MaterialTheme.colorScheme.error)
-                }
+            GroupedCard {
+                ActionRow("Sign out", { confirmSignOut = true }, tag = "sign_out_btn", destructive = true)
+                RowDivider()
+                ActionRow("Erase my private records", { confirmWipe = true }, destructive = true, icon = Icons.Filled.DeleteForever)
             }
-        }
-        if (uiState.raw.notificationLogs.isNotEmpty()) {
-            item { SectionHeader("Notification History (${uiState.raw.notificationLogs.size})") }
-            items(uiState.raw.notificationLogs.take(15), key = { it.id }) { n ->
-                WarmElevatedCard {
-                    Text(n.title, style = MaterialTheme.typography.titleSmall)
-                    Text(n.body, style = MaterialTheme.typography.bodySmall)
-                    Text(n.createdAt.take(19).replace('T', ' '), style = MaterialTheme.typography.labelSmall)
-                }
-            }
-        }
-        item { SectionHeader("Access Log") }
-        items(uiState.raw.accessLogs, key = { it.id }) { log ->
-            WarmElevatedCard {
-                Text("${log.actorUsername.displayName} • ${log.action}", style = MaterialTheme.typography.titleSmall)
-                Text(log.detail, style = MaterialTheme.typography.bodySmall)
-                Text(log.createdAt.take(19).replace('T', ' '), style = MaterialTheme.typography.labelSmall)
-            }
+            SettingsFooter("Erasing removes your private journals, vault items and emergency card from this phone.")
         }
     }
 
-    if (confirmWipe) {
-        AlertDialog(
-            onDismissRequest = { confirmWipe = false },
-            title = { Text("Erase Private Records?") },
-            text = { Text("This deletes ${uiState.viewer.displayName}'s private journals, private vault items, and private emergency card on this device.") },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.repo.wipePersonalPrivateData(uiState.viewer)
-                        confirmWipe = false
-                        viewModel.showBanner("Private records erased.")
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) { Text("Erase") }
-            },
-            dismissButton = { TextButton(onClick = { confirmWipe = false }) { Text("Cancel") } }
-        )
-    }
+    if (confirmRestore) AlertDialog(
+        onDismissRequest = { confirmRestore = false },
+        title = { Text("Restore from cloud?") },
+        text = { Text("This replaces everything on this phone with the last copy saved to your shared space. Use it after reinstalling or if data went missing.") },
+        confirmButton = { TextButton(onClick = { confirmRestore = false; viewModel.restoreFromCloud() }) { Text("Restore") } },
+        dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text("Cancel") } }
+    )
+    if (confirmSignOut) AlertDialog(
+        onDismissRequest = { confirmSignOut = false },
+        title = { Text("Sign out?") },
+        text = { Text("Your data stays in your shared space. Sign in again to get it back.") },
+        confirmButton = { TextButton(onClick = { confirmSignOut = false; signOutFromUniverse(credentialManager, scope) }) { Text("Sign out", color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmSignOut = false }) { Text("Cancel") } }
+    )
+    if (confirmWipe) AlertDialog(
+        onDismissRequest = { confirmWipe = false },
+        title = { Text("Erase private records?") },
+        text = { Text("This deletes ${uiState.viewer.displayName}'s private journals, private vault items and private emergency card on this phone.") },
+        confirmButton = {
+            TextButton(onClick = { viewModel.repo.wipePersonalPrivateData(uiState.viewer); confirmWipe = false; viewModel.showBanner("Private records erased.") }) {
+                Text("Erase", color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = { TextButton(onClick = { confirmWipe = false }) { Text("Cancel") } }
+    )
 }
 
 /** The swatch shows each theme's accent: the preset backgrounds are near-white and vanish on a white card. */

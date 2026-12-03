@@ -1,5 +1,9 @@
 package com.aistudio.i2universe.ui.screens
 
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -66,49 +70,94 @@ private fun ListsAndNotesTab(uiState: UniverseUiState, viewModel: UniverseViewMo
     var itemTitle by remember { mutableStateOf("") }
     var noteTitle by remember { mutableStateOf("") }
     var noteContent by remember { mutableStateOf("") }
+    val accent = MaterialTheme.colorScheme.primary
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val types = listOf("task" to "Tasks", "grocery" to "Groceries", "packing" to "Packing")
+    val all = uiState.raw.tasks.filter { it.listType == listType }
+    val open = all.filter { !it.completed }
+    val done = all.filter { it.completed }
 
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    @Composable
+    fun Header(t: String) = Text(t.uppercase(), style = MaterialTheme.typography.labelMedium, color = muted,
+        modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
+
+    @Composable
+    fun TaskRow(title: String, completed: Boolean, onToggle: () -> Unit) {
+        Row(
+            Modifier.fillMaxWidth().clickable(role = Role.Checkbox, onClick = onToggle).padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                if (completed) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+                contentDescription = if (completed) "Done" else "Not done",
+                tint = if (completed) accent else MaterialTheme.colorScheme.outline,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = if (completed) muted else MaterialTheme.colorScheme.onSurface,
+                textDecoration = if (completed) androidx.compose.ui.text.style.TextDecoration.LineThrough else null, modifier = Modifier.weight(1f))
+        }
+    }
+
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
         item {
-            WarmElevatedCard {
-                SectionHeader("Shared Lists")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("task" to "Tasks", "grocery" to "Grocery", "packing" to "Packing").forEach { (k, lbl) ->
-                        FilterChip(selected = listType == k, onClick = { listType = k }, label = { Text(lbl) })
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                types.forEachIndexed { i, (k, lbl) ->
+                    SegmentedButton(selected = listType == k, onClick = { listType = k },
+                        shape = SegmentedButtonDefaults.itemShape(i, types.size), icon = {}) { Text(lbl) }
+                }
+            }
+        }
+        item {
+            Header("${types.first { it.first == listType }.second} · ${open.size} to do")
+            GroupedCard {
+                open.forEachIndexed { i, t ->
+                    if (i > 0) RowDivider()
+                    TaskRow(t.title, false) { viewModel.repo.toggleTask(t.id) }
+                }
+                if (open.isNotEmpty()) RowDivider()
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.AddCircle, contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(12.dp))
+                    androidx.compose.foundation.text.BasicTextField(
+                        value = itemTitle, onValueChange = { itemTitle = it }, singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(accent),
+                        modifier = Modifier.weight(1f).padding(vertical = 12.dp),
+                        decorationBox = { inner -> if (itemTitle.isEmpty()) Text("New item", style = MaterialTheme.typography.bodyLarge, color = muted); inner() }
+                    )
+                    TextButton(onClick = { viewModel.repo.addTask(uiState.viewer, itemTitle.trim(), listType); itemTitle = "" }, enabled = itemTitle.isNotBlank()) { Text("Add") }
+                }
+            }
+        }
+        if (done.isNotEmpty()) item {
+            Header("Completed · ${done.size}")
+            GroupedCard {
+                done.forEachIndexed { i, t ->
+                    if (i > 0) RowDivider()
+                    TaskRow(t.title, true) { viewModel.repo.toggleTask(t.id) }
+                }
+            }
+        }
+        item {
+            Header("Notes")
+            GroupedCard {
+                uiState.raw.notes.forEachIndexed { i, n ->
+                    if (i > 0) RowDivider()
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        Text(n.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                        if (n.content.isNotBlank()) Text(n.content, style = MaterialTheme.typography.bodyMedium, color = muted, maxLines = 3)
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(itemTitle, { itemTitle = it }, label = { Text("New item") }, singleLine = true, modifier = Modifier.weight(1f))
-                    Button(onClick = { viewModel.repo.addTask(uiState.viewer, itemTitle, listType); itemTitle = "" }, enabled = itemTitle.isNotBlank()) { Text("Add") }
+                if (uiState.raw.notes.isNotEmpty()) RowDivider()
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(noteTitle, { noteTitle = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(noteContent, { noteContent = it }, label = { Text("Note") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                    TextButton(
+                        onClick = { viewModel.repo.addNote(uiState.viewer, noteTitle, noteContent); noteTitle = ""; noteContent = "" },
+                        enabled = noteTitle.isNotBlank(), modifier = Modifier.align(Alignment.End)
+                    ) { Text("Add note") }
                 }
-            }
-        }
-        items(uiState.raw.tasks.filter { it.listType == listType }, key = { it.id }) { t ->
-            WarmElevatedCard(onClick = { viewModel.repo.toggleTask(t.id) }) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Checkbox(checked = t.completed, onCheckedChange = { viewModel.repo.toggleTask(t.id) })
-                    Text(t.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                }
-            }
-        }
-        item {
-            WarmElevatedCard {
-                SectionHeader("Sticky Notes")
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(noteTitle, { noteTitle = it }, label = { Text("Note Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(4.dp))
-                OutlinedTextField(noteContent, { noteContent = it }, label = { Text("Content") }, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = { viewModel.repo.addNote(uiState.viewer, noteTitle, noteContent); noteTitle = ""; noteContent = "" },
-                    enabled = noteTitle.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Pin Note") }
-            }
-        }
-        items(uiState.raw.notes, key = { it.id }) { n ->
-            WarmElevatedCard {
-                Text(n.title, style = MaterialTheme.typography.titleSmall)
-                if (n.content.isNotBlank()) Text(n.content, style = MaterialTheme.typography.bodyMedium)
             }
         }
         item {
@@ -128,117 +177,126 @@ private fun MoroccoAndMapTab(uiState: UniverseUiState, viewModel: UniverseViewMo
     val dishes = uiState.extras?.moroccoDishes.orEmpty()
     val visited = uiState.raw.connection.moroccoVisitedCities
     val tried = uiState.raw.connection.moroccoTriedDishes
+    val accent = MaterialTheme.colorScheme.primary
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     var placeTitle by remember { mutableStateOf("") }
     var placeCity by remember { mutableStateOf("") }
-
+    var showTripForm by remember { mutableStateOf(false) }
     var tripDest by remember { mutableStateOf("") }
     var tripStart by remember { mutableStateOf(LocalDate.now().plusDays(14).toString()) }
     var tripEnd by remember { mutableStateOf(LocalDate.now().plusDays(18).toString()) }
     var tripBudget by remember { mutableStateOf("") }
     var tripNotes by remember { mutableStateOf("") }
 
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    @Composable
+    fun Header(t: String) = Text(t.uppercase(), style = MaterialTheme.typography.labelMedium, color = muted,
+        modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
+
+    @Composable
+    fun CheckRow(title: String, detail: String, checked: Boolean, onToggle: () -> Unit) {
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Checkbox, onClick = onToggle).padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 2)
+            }
+            Icon(if (checked) Icons.Filled.CheckCircle else Icons.Outlined.Circle, contentDescription = if (checked) "Done" else "Not yet",
+                tint = if (checked) accent else MaterialTheme.colorScheme.outline, modifier = Modifier.size(24.dp))
+        }
+    }
+
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        // ---------- Trips ----------
         item {
-            WarmElevatedCard {
-                SectionHeader("City Passport", "${visited.size} / ${cities.size} cities stamped")
-                Spacer(Modifier.height(8.dp))
-                cities.forEach { c ->
-                    val checked = c.slug in visited
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { viewModel.repo.toggleMoroccoVisited(c.slug) }.padding(vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(checked = checked, onCheckedChange = { viewModel.repo.toggleMoroccoVisited(c.slug) })
-                        Column {
-                            Text("${c.emoji} ${c.name} (${c.region})", fontWeight = FontWeight.Medium)
-                            Text(if (uiState.lang == LanguageCode.DARIJA) c.highlightDarija else c.highlightEn, style = MaterialTheme.typography.bodySmall)
+            Header("Trips")
+            GroupedCard {
+                uiState.raw.travelPlans.forEachIndexed { i, tp ->
+                    if (i > 0) RowDivider()
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        Text(tp.destination, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                        Text(listOfNotNull("${tp.startDate} to ${tp.endDate}", tp.estimatedBudgetMad.takeIf { it > 0 }?.let { "${it.toInt()} MAD" },
+                            tp.notes.ifBlank { null }).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = muted)
+                    }
+                }
+                if (uiState.raw.travelPlans.isNotEmpty()) RowDivider()
+                if (!showTripForm) {
+                    Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { showTripForm = true }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.AddCircle, contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Text("Plan a trip", style = MaterialTheme.typography.bodyLarge, color = accent)
+                    }
+                } else {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(tripDest, { tripDest = it }, label = { Text("Destination") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(tripStart, { tripStart = it }, label = { Text("From") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(tripEnd, { tripEnd = it }, label = { Text("To") }, singleLine = true, modifier = Modifier.weight(1f))
+                        }
+                        OutlinedTextField(tripBudget, { tripBudget = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Budget (MAD)") }, singleLine = true,
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(tripNotes, { tripNotes = it }, label = { Text("Notes") }, modifier = Modifier.fillMaxWidth())
+                        Row(Modifier.align(Alignment.End)) {
+                            TextButton(onClick = { showTripForm = false }) { Text("Cancel") }
+                            TextButton(
+                                onClick = {
+                                    viewModel.repo.addTravelPlan(actor = uiState.viewer, destination = tripDest, startDate = tripStart, endDate = tripEnd,
+                                        budgetMad = tripBudget.toDoubleOrNull() ?: 0.0, notes = tripNotes)
+                                    tripDest = ""; tripBudget = ""; tripNotes = ""; showTripForm = false
+                                    viewModel.showBanner("Trip added.")
+                                },
+                                enabled = tripDest.isNotBlank(),
+                                modifier = Modifier.testTag("add_travel_plan_btn")
+                            ) { Text("Save") }
                         }
                     }
                 }
             }
         }
+        // ---------- Places ----------
         item {
-            WarmElevatedCard {
-                SectionHeader("Food Checklist", "${tried.size} / ${dishes.size} dishes tasted")
-                dishes.forEach { d ->
-                    val checked = d.id in tried
-                    Row(modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { viewModel.repo.toggleMoroccoDish(d.id) }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = checked, onCheckedChange = { viewModel.repo.toggleMoroccoDish(d.id) })
-                        Text("${d.emoji} ${d.name} · ${d.regionNote}", style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-        }
-        item {
-            WarmElevatedCard {
-                SectionHeader("Trips", "Plan future getaways, dates & MAD budget")
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(tripDest, { tripDest = it }, label = { Text("Destination (e.g., Chefchaouen)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(tripStart, { tripStart = it }, label = { Text("Start Date") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(tripEnd, { tripEnd = it }, label = { Text("End Date") }, singleLine = true, modifier = Modifier.weight(1f))
-                }
-                Spacer(Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(tripBudget, { tripBudget = it }, label = { Text("Budget (MAD)") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(tripNotes, { tripNotes = it }, label = { Text("Itinerary notes") }, singleLine = true, modifier = Modifier.weight(1.4f))
-                }
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = {
-                        viewModel.repo.addTravelPlan(
-                            actor = uiState.viewer,
-                            destination = tripDest,
-                            startDate = tripStart,
-                            endDate = tripEnd,
-                            budgetMad = tripBudget.toDoubleOrNull() ?: 0.0,
-                            notes = tripNotes
-                        )
-                        tripDest = ""
-                        tripBudget = ""
-                        tripNotes = ""
-                        viewModel.showBanner("Trip itinerary added.")
-                    },
-                    enabled = tripDest.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth().testTag("add_travel_plan_btn")
-                ) { Text("Save Trip Itinerary") }
-                if (uiState.raw.travelPlans.isNotEmpty()) {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                    uiState.raw.travelPlans.forEach { tp ->
-                        Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                            Text(
-                                "🧳 ${tp.destination} (${tp.startDate} → ${tp.endDate})",
-                                style = MaterialTheme.typography.titleSmall
-                            )
-                            Text(
-                                "Budget: ${tp.estimatedBudgetMad.toInt()} MAD • ${tp.notes.ifBlank { "No notes" }} • by ${tp.createdBy.displayName}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+            Header("Our places")
+            GroupedCard {
+                uiState.raw.loveMapPlaces.forEachIndexed { i, p ->
+                    if (i > 0) RowDivider()
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Place, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(p.title, style = MaterialTheme.typography.bodyLarge)
+                            Text("${p.city} · ${p.visitedDate}", style = MaterialTheme.typography.bodySmall, color = muted)
                         }
                     }
                 }
-            }
-        }
-        item {
-            WarmElevatedCard {
-                SectionHeader("Places")
-                OutlinedTextField(placeTitle, { placeTitle = it }, label = { Text("Meaningful Spot") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (uiState.raw.loveMapPlaces.isNotEmpty()) RowDivider()
+                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(placeTitle, { placeTitle = it }, label = { Text("Place") }, singleLine = true, modifier = Modifier.weight(1.3f))
                     OutlinedTextField(placeCity, { placeCity = it }, label = { Text("City") }, singleLine = true, modifier = Modifier.weight(1f))
-                    Button(
-                        onClick = { viewModel.repo.addLoveMapPlace(uiState.viewer, placeTitle, placeCity, 33.5731, -7.5898, ""); placeTitle = ""; placeCity = "" },
-                        enabled = placeTitle.isNotBlank() && placeCity.isNotBlank()
-                    ) { Text("Pin") }
                 }
-                uiState.raw.loveMapPlaces.forEach { p ->
-                    Text("${p.title}, ${p.city} · ${p.visitedDate}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+                TextButton(
+                    onClick = { viewModel.repo.addLoveMapPlace(uiState.viewer, placeTitle, placeCity, 33.5731, -7.5898, ""); placeTitle = ""; placeCity = "" },
+                    enabled = placeTitle.isNotBlank() && placeCity.isNotBlank(),
+                    modifier = Modifier.align(Alignment.End).padding(end = 8.dp, bottom = 4.dp)
+                ) { Text("Add place") }
+            }
+        }
+        // ---------- Passport ----------
+        item {
+            Header("City passport · ${visited.size} of ${cities.size}")
+            GroupedCard {
+                cities.forEachIndexed { i, c ->
+                    if (i > 0) RowDivider()
+                    CheckRow("${c.emoji} ${c.name}", "${c.region} · ${c.highlightEn}", c.slug in visited) { viewModel.repo.toggleMoroccoVisited(c.slug) }
                 }
             }
         }
         item {
+            Header("Food to try · ${tried.size} of ${dishes.size}")
+            GroupedCard {
+                dishes.forEachIndexed { i, d ->
+                    if (i > 0) RowDivider()
+                    CheckRow("${d.emoji} ${d.name}", d.regionNote, d.id in tried) { viewModel.repo.toggleMoroccoDish(d.id) }
+                }
+            }
         }
     }
 }
