@@ -418,7 +418,14 @@ data class CycleInsights(
     val estimatedNextPeriodStart: String?,
     val estimatedNextPeriodWindowEnd: String?,
     val estimatedOvulationDate: String?,
-    val disclaimer: String
+    val disclaimer: String,
+    /** Days past the estimated start with no new period logged; 0 when not late. */
+    val daysLate: Int = 0,
+    /** Estimated fertile window: 5 days before estimated ovulation through 1 day after. */
+    val fertileWindowStart: String? = null,
+    val fertileWindowEnd: String? = null,
+    /** Estimated start dates for the next few periods, nearest first. */
+    val upcomingPeriodStarts: List<String> = emptyList()
 )
 
 data class PartnerCycleSummary(
@@ -471,12 +478,14 @@ object CycleEngine {
             val gap = ChronoUnit.DAYS.between(prev, curr).toInt()
             if (gap in 15..65) cycleLengths.add(gap)
         }
-        val avgCycle = if (cycleLengths.isNotEmpty()) cycleLengths.average().roundToInt() else 28
+        // Recent cycles predict best, as in drip and GoFlo; the median resists one unusual cycle.
+        val recentCycles = cycleLengths.takeLast(RECENT_CYCLES)
+        val avgCycle = if (recentCycles.isNotEmpty()) median(recentCycles) else DEFAULT_CYCLE_DAYS
 
-        var uncertainty = if (cycleLengths.isEmpty()) 4 else 2
+        var uncertainty = if (recentCycles.isEmpty()) 4 else 2
         var irregular = false
-        if (cycleLengths.size >= 2) {
-            val spread = (cycleLengths.maxOrNull() ?: 28) - (cycleLengths.minOrNull() ?: 28)
+        if (recentCycles.size >= 2) {
+            val spread = recentCycles.max() - recentCycles.min()
             if (spread > 7) {
                 irregular = true
                 uncertainty = min(8, (spread + 1) / 2)
@@ -485,16 +494,22 @@ object CycleEngine {
 
         val latestStart = runCatching { LocalDate.parse(sorted.last().startDate) }.getOrNull() ?: today
         val cycleDay = max(1, ChronoUnit.DAYS.between(latestStart, today).toInt() + 1)
+
+        val nextStart = latestStart.plusDays(avgCycle.toLong())
+        val nextEnd = nextStart.plusDays(uncertainty.toLong())
+        val ovulation = nextStart.minusDays(LUTEAL_PHASE_DAYS)
+        val daysLate = max(0, ChronoUnit.DAYS.between(nextStart, today).toInt())
+
         val phase = when {
+            daysLate > 0 -> "late"
             cycleDay <= avgPeriod -> "menstrual"
             cycleDay < max(avgPeriod + 1, avgCycle - 16) -> "follicular"
             cycleDay <= avgCycle - 11 -> "ovulatory_window"
             else -> "luteal"
         }
-
-        val nextStart = latestStart.plusDays(avgCycle.toLong())
-        val nextEnd = nextStart.plusDays(uncertainty.toLong())
-        val ovulation = nextStart.minusDays(14)
+        val upcoming = (0 until FORECAST_CYCLES).map { n ->
+            nextStart.plusDays(avgCycle.toLong() * n).toString()
+        }
 
         return CycleInsights(
             hasEnoughData = true,
@@ -508,8 +523,23 @@ object CycleEngine {
             estimatedNextPeriodStart = nextStart.toString(),
             estimatedNextPeriodWindowEnd = nextEnd.toString(),
             estimatedOvulationDate = ovulation.toString(),
-            disclaimer = DISCLAIMER
+            disclaimer = DISCLAIMER,
+            daysLate = daysLate,
+            fertileWindowStart = ovulation.minusDays(5).toString(),
+            fertileWindowEnd = ovulation.plusDays(1).toString(),
+            upcomingPeriodStarts = upcoming
         )
+    }
+
+    private const val RECENT_CYCLES = 6
+    private const val DEFAULT_CYCLE_DAYS = 28
+    private const val LUTEAL_PHASE_DAYS = 14L
+    private const val FORECAST_CYCLES = 3
+
+    internal fun median(values: List<Int>): Int {
+        val s = values.sorted()
+        val mid = s.size / 2
+        return if (s.size % 2 == 1) s[mid] else ((s[mid - 1] + s[mid]) / 2.0).roundToInt()
     }
 
     fun filterForPartner(
@@ -529,7 +559,9 @@ object CycleEngine {
 
         val latest = wellness.maxByOrNull { it.dateKey }
         val supportReq = if (imaneConsent.cycleSupport) latest?.supportRequest?.takeIf { it.isNotBlank() } else null
-        val phase = if (imaneConsent.cyclePhase) insights.estimatedPhase else null
+        // A late period is more sensitive than a general phase: never shared, even implicitly.
+        val isLate = insights.daysLate > 0
+        val phase = if (imaneConsent.cyclePhase && !isLate) insights.estimatedPhase else null
 
         val tips = buildList {
             if (!supportReq.isNullOrBlank()) add("Requested support: \"$supportReq\"")
@@ -541,8 +573,8 @@ object CycleEngine {
         return PartnerCycleSummary(
             sharedAny = true,
             estimatedPhase = phase,
-            estimatedNextPeriodStart = if (imaneConsent.cycleNextPeriod) insights.estimatedNextPeriodStart else null,
-            uncertaintyDays = if (imaneConsent.cycleNextPeriod) insights.uncertaintyDays else null,
+            estimatedNextPeriodStart = if (imaneConsent.cycleNextPeriod && !isLate) insights.estimatedNextPeriodStart else null,
+            uncertaintyDays = if (imaneConsent.cycleNextPeriod && !isLate) insights.uncertaintyDays else null,
             latestWellness = if (imaneConsent.cycleWellness) latest else null,
             sharedSymptoms = if (imaneConsent.cycleSymptoms && latest != null) latest.symptoms else null,
             supportRequest = supportReq,
@@ -580,8 +612,18 @@ object CycleEngine {
         "cravings" to "Cravings",
         "mood_swings" to "Mood Swings",
         "nausea" to "Nausea",
-        "sleep_trouble" to "Restless Sleep"
+        "sleep_trouble" to "Restless Sleep",
+        "breast_tenderness" to "Breast Tenderness",
+        "appetite_change" to "Appetite Change",
+        "stress" to "Stress"
     )
+
+    /** Custom symptoms are stored with this prefix so they stay distinct from the built-in keys. */
+    const val CUSTOM_SYMPTOM_PREFIX = "custom:"
+
+    fun symptomLabel(key: String): String =
+        allSymptomOptions.firstOrNull { it.first == key }?.second
+            ?: key.removePrefix(CUSTOM_SYMPTOM_PREFIX)
 
     fun computeMonthlyCalendar(
         month: java.time.YearMonth,
@@ -595,17 +637,20 @@ object CycleEngine {
                 ?: s.plusDays(((insights.averagePeriodLength ?: 5) - 1).toLong())
             s to e
         }
-        val predStart = insights.estimatedNextPeriodStart?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        val predEnd = predStart?.plusDays(((insights.averagePeriodLength ?: 5) - 1).toLong())
-        val ovulDate = insights.estimatedOvulationDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        val periodDays = ((insights.averagePeriodLength ?: 5) - 1).toLong()
+        val forecastStarts = insights.upcomingPeriodStarts
+            .ifEmpty { listOfNotNull(insights.estimatedNextPeriodStart) }
+            .mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }
+        val predictedRanges = forecastStarts.map { it to it.plusDays(periodDays) }
+        val ovulationDates = forecastStarts.map { it.minusDays(LUTEAL_PHASE_DAYS) }
         val wellnessDates = wellness.map { it.dateKey }.toSet()
 
         return (1..month.lengthOfMonth()).map { day ->
             val d = month.atDay(day)
             val isLogged = periodRanges.any { (s, e) -> !d.isBefore(s) && !d.isAfter(e) }
-            val isPred = predStart != null && predEnd != null && !d.isBefore(predStart) && !d.isAfter(predEnd)
-            val isOv = ovulDate != null && d == ovulDate
-            val isFertile = ovulDate != null && !d.isBefore(ovulDate.minusDays(4)) && !d.isAfter(ovulDate.plusDays(1))
+            val isPred = !isLogged && predictedRanges.any { (s, e) -> !d.isBefore(s) && !d.isAfter(e) }
+            val isOv = d in ovulationDates
+            val isFertile = ovulationDates.any { ov -> !d.isBefore(ov.minusDays(5)) && !d.isAfter(ov.plusDays(1)) }
             CycleDayMarker(
                 date = d,
                 isPeriod = isLogged,

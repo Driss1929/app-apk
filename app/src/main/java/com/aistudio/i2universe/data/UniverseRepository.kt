@@ -1738,6 +1738,23 @@ class UniverseRepository(
         }
     }
 
+    /** Corrects a past period entry in place, keeping its id and creation time. */
+    fun updateCyclePeriod(periodId: Long, startDate: String, endDate: String?, flow: String, notes: String) {
+        if (startDate.isBlank()) return
+        scope.launch {
+            update(PartnerUsername.IMANE, "cycle", "Period entry corrected") { s ->
+                s.copy(cyclePeriods = s.cyclePeriods.map { p ->
+                    if (p.id == periodId) p.copy(
+                        startDate = startDate.trim(),
+                        endDate = endDate?.takeIf { it.isNotBlank() }?.trim(),
+                        flow = flow,
+                        notes = notes.trim()
+                    ) else p
+                })
+            }
+        }
+    }
+
     fun deleteAllCycleData() {
         scope.launch {
             update(PartnerUsername.IMANE, "cycle", "All cycle & comfort records erased") { s ->
